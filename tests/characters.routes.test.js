@@ -8,8 +8,10 @@ process.env.DATABASE_URL ||= "postgres://niyya_test:niyya_test@127.0.0.1:5432/ni
 const database = require("../src/config/database");
 let queryResult = { rows: [] };
 let lastQuery = null;
+const queryCalls = [];
 database.query = async (sql, params) => {
   lastQuery = { sql, params };
+  queryCalls.push(lastQuery);
   return queryResult;
 };
 
@@ -150,6 +152,7 @@ test("Le refus utilise des statuts SQL littéraux, conserve le personnage privé
     publication_status: "rejected", visibility: "private", published_at: null
   }] };
   lastQuery = null;
+  queryCalls.length = 0;
   const req = {
     params: { characterId: CHARACTER_ID },
     body: { decision: "reject", reason: "Contenu à retravailler." },
@@ -159,12 +162,13 @@ test("Le refus utilise des statuts SQL littéraux, conserve le personnage privé
   await moderationHandler(req, res);
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.success, true);
-  assert.match(lastQuery.sql, /publication_status='rejected'/);
-  assert.match(lastQuery.sql, /visibility='private'/);
-  assert.match(lastQuery.sql, /published_at=NULL/);
+  const decisionQuery = queryCalls[0];
+  assert.match(decisionQuery.sql, /publication_status='rejected'/);
+  assert.match(decisionQuery.sql, /visibility='private'/);
+  assert.match(decisionQuery.sql, /published_at=NULL/);
   assert.match(lastQuery.sql, /moderation_reason=\$2/);
   assert.doesNotMatch(lastQuery.sql, /publication_status=\$2/);
-  assert.deepEqual(lastQuery.params, [CHARACTER_ID, "Contenu à retravailler.", "admin-id"]);
+  assert.deepEqual(decisionQuery.params, [CHARACTER_ID, "Contenu à retravailler.", "admin-id"]);
 });
 
 test("L'approbation utilise des statuts SQL littéraux et rend le personnage public", async () => {
@@ -173,6 +177,7 @@ test("L'approbation utilise des statuts SQL littéraux et rend le personnage pub
     publication_status: "approved", visibility: "public", published_at: new Date()
   }] };
   lastQuery = null;
+  queryCalls.length = 0;
   const req = {
     params: { characterId: CHARACTER_ID },
     body: { decision: "approve", reason: "" },
@@ -182,9 +187,10 @@ test("L'approbation utilise des statuts SQL littéraux et rend le personnage pub
   await moderationHandler(req, res);
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.success, true);
-  assert.match(lastQuery.sql, /publication_status='approved'/);
-  assert.match(lastQuery.sql, /visibility='public'/);
+  const decisionQuery = queryCalls[0];
+  assert.match(decisionQuery.sql, /publication_status='approved'/);
+  assert.match(decisionQuery.sql, /visibility='public'/);
   assert.match(lastQuery.sql, /published_at=NOW\(\)/);
   assert.doesNotMatch(lastQuery.sql, /publication_status=\$2/);
-  assert.deepEqual(lastQuery.params, [CHARACTER_ID, "admin-id"]);
+  assert.deepEqual(decisionQuery.params, [CHARACTER_ID, "admin-id"]);
 });
