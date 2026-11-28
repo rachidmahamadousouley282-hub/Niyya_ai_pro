@@ -21,7 +21,7 @@ const SHELL_URLS = [
   "/styles/experience.css?v=niyya-workspace-nav-v1-20261128",
   "/styles/comfort.css?v=niyya-stable-start-nav-v2-20261128",
   "/scripts/community.js?v=moderation-notifications-v1-20261128",
-  "/scripts/pwa.js?v=niyya-pwa-v69-20261128"
+  "/scripts/pwa.js?v=niyya-pwa-v70-20261128"
 ];
 
 self.addEventListener("install", event => {
