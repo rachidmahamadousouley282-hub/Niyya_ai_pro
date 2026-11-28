@@ -1400,9 +1400,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       await ensureGuest();
-      const data = await window.NiyyaAPI.getMyCharacters();
+      const [data, submissionStatus] = await Promise.all([
+        window.NiyyaAPI.getMyCharacters(),
+        window.NiyyaAPI.getCharacterSubmissionStatus().catch(() => null)
+      ]);
       const characters = Array.isArray(data.characters) ? data.characters : [];
       content.replaceChildren();
+      if(submissionStatus){
+        const quotaText=submissionStatus.remaining>0
+          ?"Demandes de vérification restantes : "+submissionStatus.remaining+" sur 2 pour les prochaines 24 heures."
+          :"Limite atteinte : nouvelle demande possible après le "+new Date(submissionStatus.retryAt).toLocaleString("fr-FR")+".";
+        content.append(element("p","creator-note",quotaText));
+      }
       if (!characters.length) {
         content.append(element("p", "empty-state", "Tu n'as pas encore créé de personnage."));
         return;
@@ -1422,6 +1431,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         const status = element("span", "creator-character-status", statusLabels[character.publication_status] || "Statut inconnu");
         row.append(details, status);
+        if(character.publication_status==="rejected"&&character.moderation_reason)row.append(element("p","creator-note","Motif du refus : "+character.moderation_reason));
         const chat = element("button", "chat-send creator-chat-button", "Discuter");
         chat.type = "button";
         chat.addEventListener("click", async () => {
@@ -1688,6 +1698,7 @@ function openCreateMenu() {
         // Do not make saving depend on a second /mine request or a name-based lookup:
         // a failed refresh must never turn a successful save into a displayed failure.
         const savedCharacter = result.character;
+        const submissionStatus = result.canSubmit ? await window.NiyyaAPI.getCharacterSubmissionStatus().catch(() => null) : null;
         const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
         const reviewMessage = result.canSubmit
           ? "Ton personnage est privé. Tu peux demander sa vérification avant de le rendre visible dans Explorer."
@@ -1732,18 +1743,24 @@ function openCreateMenu() {
         const review = element("button", "chat-send creator-submit", "Envoyer en vérification");
         review.type = "button";
         const reviewStatus = element("p", "chat-status", "");
+        if(submissionStatus&&submissionStatus.remaining<=0){
+          review.disabled=true;review.textContent="Limite de demandes atteinte";
+          reviewStatus.textContent="Tu as utilisé tes deux demandes sur 24 heures. Nouvelle demande possible après le "+new Date(submissionStatus.retryAt).toLocaleString("fr-FR")+".";
+        }else if(submissionStatus)reviewStatus.textContent="Il te reste "+submissionStatus.remaining+" demande(s) de vérification sur 2 pour les prochaines 24 heures.";
         form.append(review, reviewStatus);
         review.addEventListener("click", async () => {
           review.disabled = true;
           reviewStatus.textContent = "Envoi de la demande…";
           try {
             await window.NiyyaAPI.submitCharacter(savedCharacter.id);
-            reviewStatus.textContent = "Demande envoyée. Le personnage restera privé pendant sa vérification. Limite : 2 demandes sur 24 h.";
-            review.textContent = "Demande envoyée";review.disabled=true;
+            const updatedQuota=await window.NiyyaAPI.getCharacterSubmissionStatus().catch(()=>null);
+            reviewStatus.textContent="Demande envoyée. Le personnage restera privé pendant sa vérification."+(updatedQuota?" Il te reste "+updatedQuota.remaining+" demande(s) sur 2 pour les prochaines 24 heures.":"");
+            review.textContent="Demande envoyée";review.disabled=true;
             window.dispatchEvent(new CustomEvent("niyya:data-changed",{detail:{resource:"characters"}}));
           } catch (error) {
-            review.disabled = false;
-            reviewStatus.textContent = error.message || "Impossible d'envoyer la demande.";
+            review.disabled=error.code==="character_submission_daily_limit";
+            reviewStatus.textContent=error.message||"Impossible d'envoyer la demande.";
+            if(error.retryAt)reviewStatus.textContent+=" Nouvelle demande possible après le "+new Date(error.retryAt).toLocaleString("fr-FR")+".";
           }
         });
       } catch (error) {

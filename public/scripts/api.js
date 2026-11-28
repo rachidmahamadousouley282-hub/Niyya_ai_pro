@@ -116,6 +116,9 @@
     getMyCharacters() {
       return request("/characters/mine");
     },
+    getCharacterSubmissionStatus() {
+      return request("/characters/submission-status");
+    },
 
     createCharacter(character) {
       return request("/characters", { method: "POST", body: character });

@@ -4,6 +4,7 @@ const express = require("express");
 const { query } = require("../config/database");
 const { requireAuth, optionalAuth } = require("../middleware/auth.middleware");
 const safetyEngine = require("../engines/safety.engine");
+const { publishCommunityEvent } = require("../services/community-events.service");
 
 const router = express.Router();
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -118,6 +119,7 @@ function ownCharacter(character) {
     avatar_url: character.avatar_url,
     visibility: character.visibility,
     publication_status: character.publication_status,
+    moderation_reason: character.moderation_reason || null,
     created_at: character.created_at,
     updated_at: character.updated_at
   };
@@ -171,7 +173,7 @@ router.get("/mine", requireAuth, async (req, res) => {
     const result = await query(
       `SELECT id, name, tagline, short_bio, backstory, personality_prompt,
               scenario, greeting, category, personality_traits, tags, avatar_url,
-              visibility, publication_status, created_at, updated_at
+              visibility, publication_status, moderation_reason, created_at, updated_at
        FROM public.characters
        WHERE owner_user_id = $1 AND is_system = FALSE
        ORDER BY updated_at DESC LIMIT 50`,
@@ -183,6 +185,17 @@ router.get("/mine", requireAuth, async (req, res) => {
     return res.status(500).json({ error: "Impossible de charger tes créations." });
   }
 });
+
+// GET /api/characters/submission-status — quota personnel sur 24 heures.
+router.get("/submission-status",requireAuth,async(req,res)=>{
+  try{
+    const result=await query(`SELECT COUNT(*)::integer AS used,MIN(submitted_at)+INTERVAL '24 hours' AS retry_at
+      FROM public.character_submission_events WHERE user_id=$1 AND submitted_at>=NOW()-INTERVAL '24 hours'`,[req.user.id]);
+    const used=Number(result.rows[0]?.used||0);
+    return res.status(200).json({success:true,limit:2,used,remaining:Math.max(0,2-used),retryAt:used>=2?result.rows[0].retry_at:null,windowHours:24});
+  }catch(error){console.error("Erreur du quota de publication :",error.message);return res.status(500).json({error:"Impossible de vérifier tes demandes de publication."});}
+});
+
 
 // POST /api/characters — crée un brouillon privé.
 router.post("/", requireAuth, requireSameOrigin, async (req, res) => {
@@ -390,12 +403,14 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
         INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id)
         SELECT owner_user_id,$5,$6,id FROM decided RETURNING id
       )
-      SELECT d.id,d.name,d.publication_status,d.visibility,d.published_at
+      SELECT d.id,d.owner_user_id,d.name,d.publication_status,d.visibility,d.published_at
       FROM decided d LEFT JOIN notified n ON TRUE`,
       [characterId,approved?"approved":"rejected",approved?"public":"private",approved?null:reason,req.user.id,approved?"char_approved":"char_rejected"]
     );
     if(!result.rows.length)return res.status(404).json({error:"Demande introuvable ou déjà traitée."});
-    return res.status(200).json({success:true,character:result.rows[0]});
+    await publishCommunityEvent(result.rows[0].owner_user_id,"activity");
+    const {owner_user_id,...character}=result.rows[0];
+    return res.status(200).json({success:true,character});
   } catch (error) {
     console.error("Erreur de décision de modération :", error.message);
     return res.status(500).json({ error: "Impossible d'enregistrer cette décision." });
