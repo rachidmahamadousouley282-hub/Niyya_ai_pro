@@ -391,22 +391,40 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
   if(decision==="reject"&&(reason.length<5||reason.length>500))return res.status(400).json({error:"Explique le refus en 5 à 500 caractères pour aider le créateur à corriger son personnage."});
   try{
     const approved=decision==="approve";
-    const result=await query(
-      `WITH decided AS (
-        UPDATE public.characters SET publication_status=$2,visibility=$3,
-          published_at=CASE WHEN $2='approved' THEN NOW() ELSE NULL END,
-          moderation_reason=$4,updated_at=NOW()
-        WHERE id=$1 AND is_system=FALSE AND visibility='private'
-          AND publication_status='pending' AND status='active'
-        RETURNING id,owner_user_id,name,publication_status,visibility,published_at
-      ), notified AS (
-        INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id)
-        SELECT owner_user_id,$5,$6,id FROM decided RETURNING id
-      )
-      SELECT d.id,d.owner_user_id,d.name,d.publication_status,d.visibility,d.published_at
-      FROM decided d LEFT JOIN notified n ON TRUE`,
-      [characterId,approved?"approved":"rejected",approved?"public":"private",approved?null:reason,req.user.id,approved?"char_approved":"char_rejected"]
-    );
+    // Use separate fixed SQL branches: publication_status may be an enum while
+    // published_at logic previously forced PostgreSQL to infer one parameter
+    // as both enum and text, causing "inconsistent types deduced for parameter $2".
+    const result=approved
+      ? await query(
+          `WITH decided AS (
+            UPDATE public.characters SET publication_status='approved',visibility='public',
+              published_at=NOW(),moderation_reason=NULL,updated_at=NOW()
+            WHERE id=$1 AND is_system=FALSE AND visibility='private'
+              AND publication_status='pending' AND status='active'
+            RETURNING id,owner_user_id,name,publication_status,visibility,published_at
+          ), notified AS (
+            INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id)
+            SELECT owner_user_id,$2,'char_approved',id FROM decided RETURNING id
+          )
+          SELECT d.id,d.owner_user_id,d.name,d.publication_status,d.visibility,d.published_at
+          FROM decided d LEFT JOIN notified n ON TRUE`,
+          [characterId,req.user.id]
+        )
+      : await query(
+          `WITH decided AS (
+            UPDATE public.characters SET publication_status='rejected',visibility='private',
+              published_at=NULL,moderation_reason=$2,updated_at=NOW()
+            WHERE id=$1 AND is_system=FALSE AND visibility='private'
+              AND publication_status='pending' AND status='active'
+            RETURNING id,owner_user_id,name,publication_status,visibility,published_at
+          ), notified AS (
+            INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id)
+            SELECT owner_user_id,$3,'char_rejected',id FROM decided RETURNING id
+          )
+          SELECT d.id,d.owner_user_id,d.name,d.publication_status,d.visibility,d.published_at
+          FROM decided d LEFT JOIN notified n ON TRUE`,
+          [characterId,reason,req.user.id]
+        );
     if(!result.rows.length)return res.status(404).json({error:"Demande introuvable ou déjà traitée."});
     await publishCommunityEvent(null,"character_moderation");
     const {owner_user_id,...character}=result.rows[0];

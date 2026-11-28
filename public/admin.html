@@ -1,139 +1,661 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d0b14">
-  <title>NIYYA.ai — Dashboard Direction</title>
-  <link rel="stylesheet" href="/styles/main.css">
-  <link rel="stylesheet" href="/styles/components.css">
-  <link rel="stylesheet" href="/styles/admin.css?v=character-review-v1-20261128">
-</head>
-<body>
-  <main class="admin-shell">
-    <header class="admin-header">
-      <a class="brand" href="/"><span class="brand-icon">N</span><span>NIYYA<span class="brand-ai">.ai</span></span></a>
-      <span class="admin-chip">ESPACE DIRECTION</span>
-    </header>
-    <section class="admin-intro">
-      <span class="eyebrow">PILOTAGE · PLATEFORME</span>
-      <h1>Dashboard de NIYYA.ai</h1>
-      <p>Pilote les usages, la communauté, la sécurité et les performances de NIYYA.ai.</p>
-      <div class="admin-period" role="group" aria-label="Période des statistiques">
-        <button type="button" data-days="7">7 jours</button>
-        <button type="button" data-days="30" class="active">30 jours</button>
-        <button type="button" data-days="90">90 jours</button>
-      </div>
-    </section>
-    <section id="admin-status" class="admin-status" role="status" aria-live="polite">Ouverture du tableau de bord…</section>
-    <section id="admin-dashboard" hidden>
-      <section class="admin-panel">
-        <div class="admin-panel-heading"><div><span class="eyebrow">VUE D’ENSEMBLE</span><h2>Statistiques globales de NIYYA.ai</h2></div></div>
-        <div class="admin-metrics admin-global-metrics">
-          <article class="admin-metric"><span>Membres inscrits</span><strong id="global-members">—</strong><small>Comptes non invités</small></article>
-          <article class="admin-metric"><span>Membres actifs</span><strong id="global-active-members">—</strong><small>Conversation, message ou action communautaire</small></article>
-          <article class="admin-metric"><span>Membres déjà inscrits actifs</span><strong id="global-returning-members">—</strong><small>Membres inscrits avant la période, actifs pendant celle-ci</small></article>
-          <article class="admin-metric"><span>Nouveaux membres</span><strong id="global-new-members">—</strong><small>Inscriptions sur la période choisie</small></article>
-          <article class="admin-metric"><span>Conversations</span><strong id="global-conversations">—</strong><small id="global-conversations-note">Total historique</small></article>
-          <article class="admin-metric"><span>Messages</span><strong id="global-messages">—</strong><small>Total historique</small></article>
-          <article class="admin-metric"><span>Messages sur la période</span><strong id="global-period-messages">—</strong><small>Comptes inscrits uniquement</small></article>
-          <article class="admin-metric"><span>Publications sur la période</span><strong id="global-period-posts">—</strong><small>Publications approuvées</small></article>
-          <article class="admin-metric"><span>Publications</span><strong id="global-posts">—</strong><small>Communauté, publiées</small></article>
-          <article class="admin-metric"><span>Commentaires</span><strong id="global-comments">—</strong><small>Communauté, publiés · total historique</small></article>
-          <article class="admin-metric"><span>Commentaires sur la période</span><strong id="global-period-comments">—</strong><small>Communauté, publiés</small></article>
-          <article class="admin-metric"><span>J’aime</span><strong id="global-likes">—</strong><small>Total des réactions</small></article>
-          <article class="admin-metric"><span>J’aime sur la période</span><strong id="global-period-likes">—</strong><small>Réactions enregistrées</small></article>
-          <article class="admin-metric"><span>Abonnements</span><strong id="global-follows">—</strong><small>Relations entre membres · total historique</small></article>
-          <article class="admin-metric"><span>Nouveaux abonnements</span><strong id="global-period-follows">—</strong><small>Relations créées sur la période</small></article>
-          <article class="admin-metric"><span>Vues de personnages</span><strong id="global-views">—</strong><small>Pas les visites du site</small></article>
-        </div>
-        <p id="global-analytics-status" class="admin-inline-status" role="status">Chargement des statistiques globales…</p>
-        <p class="admin-footnote">Un membre actif a réalisé au moins une action mesurée pendant la période. Les visites globales du site et le temps passé ne sont pas encore collectés : aucun chiffre historique n’est inventé.</p>
-      </section>
-      <div class="admin-metrics">
-        <article class="admin-metric"><span>Consultations uniques</span><strong id="metric-views">—</strong><small>Une consultation par compte et par jour</small></article>
-        <article class="admin-metric"><span>J'aime reçus</span><strong id="metric-likes">—</strong><small>Total des réactions enregistrées</small></article>
-        <article class="admin-metric"><span>Conversations lancées</span><strong id="metric-chats">—</strong><small>Sur la période choisie</small></article>
-        <article class="admin-metric"><span>Personnages publics</span><strong id="metric-characters">—</strong><small>Disponibles dans Explorer</small></article>
-      </div>
-      <section class="admin-panel">
-        <div class="admin-panel-heading"><div><span class="eyebrow">CLASSEMENT</span><h2>Personnages les plus populaires</h2></div><button id="export-csv" type="button" class="admin-export">Exporter CSV</button></div>
-        <div class="admin-table-wrap">
-          <table class="admin-table">
-            <thead><tr><th>Personnage</th><th>Consultations</th><th>J'aime</th><th>Conversations</th></tr></thead>
-            <tbody id="character-ranking"><tr><td colspan="4">Chargement…</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-      <section class="admin-panel" id="site-traffic">
-        <div class="admin-panel-heading"><div><span class="eyebrow">ACQUISITION · FRÉQUENTATION</span><h2>Visites de NIYYA.ai</h2></div></div>
-        <div class="admin-metrics admin-global-metrics">
-          <article class="admin-metric"><span>Pages vues</span><strong id="traffic-page-views">—</strong><small id="traffic-page-views-growth">Comparaison avec la période précédente</small></article>
-          <article class="admin-metric"><span>Navigateurs uniques estimés</span><strong id="traffic-unique-visitors">—</strong><small id="traffic-unique-growth">Visiteurs distincts sur la période</small></article>
-        </div>
-        <p id="traffic-analytics-status" class="admin-inline-status" role="status">Chargement de la fréquentation…</p>
-        <p class="admin-footnote" id="traffic-period-note">Comparaison avec la période précédente de même durée.</p>
-        <div class="admin-table-wrap"><table class="admin-table">
-          <thead><tr><th>Page consultée</th><th>Pages vues</th><th>Visiteurs uniques</th></tr></thead>
-          <tbody id="traffic-top-pages"><tr><td colspan="3">Chargement…</td></tr></tbody>
-        </table></div>
-        <p class="admin-footnote">La mesure commence après son activation : les visites antérieures ne peuvent pas être reconstituées. Un identifiant aléatoire pseudonymisé est utilisé ; aucune adresse IP ni aucun agent utilisateur n'est enregistré.</p>
-      </section>
-      <section class="admin-panel">
-        <span class="eyebrow">ÉVOLUTION</span><h2>Activité quotidienne</h2>
-        <div id="daily-activity" class="daily-activity"></div>
-      </section>
-      <section class="admin-panel" id="system-status-panel">
-        <span class="eyebrow">CONFIGURATION</span>
-        <h2>État du moteur IA</h2>
-        <div id="ai-provider-status" class="admin-system-status" role="status">
-          Vérification de la configuration IA…
-        </div>
-      </section>
-      <section class="admin-panel" id="official-announcements">
-        <div class="admin-panel-heading">
-          <div><span class="eyebrow">COMMUNICATION</span><h2>Compte NIYYA Officiel</h2></div>
-          <button id="reload-official-announcements" type="button" class="admin-export">Actualiser</button>
-        </div>
-        <form id="official-announcement-form" class="admin-announcement-form">
-          <label for="official-announcement-body">Nouvelle annonce publique</label>
-          <textarea id="official-announcement-body" name="body" rows="4" maxlength="600" placeholder="Écris une annonce pour les membres de NIYYA…"></textarea>
-          <label class="admin-image-picker" for="official-announcement-image">Ajouter une image (facultatif)</label>
-          <input id="official-announcement-image" class="admin-image-input" type="file" accept="image/jpeg,image/png,image/webp,image/*">
-          <div id="official-announcement-image-preview" class="admin-image-preview" hidden></div>
-          <div class="admin-announcement-footer">
-            <small id="official-announcement-count">0 / 600</small>
-            <button type="submit" class="admin-export">Publier sur NIYYA Officiel</button>
-          </div>
-          <p id="official-announcement-feedback" class="admin-report-feedback" role="status" aria-live="polite"></p>
-        </form>
-        <div class="admin-announcement-history">
-          <h3>Dernières annonces publiées</h3>
-          <div id="official-announcement-list" class="admin-announcement-list"><p class="admin-report-empty">Chargement des annonces…</p></div>
-        </div>
-      </section>
-      <section class="admin-panel" id="character-moderation">
-        <div class="admin-panel-heading"><div><span class="eyebrow">CRÉATEURS · MODÉRATION</span><h2>Personnages à vérifier</h2></div><button id="reload-pending-characters" type="button" class="admin-export">Actualiser</button></div>
-        <p class="admin-footnote">Les personnages restent privés jusqu’à leur approbation. Chaque créateur peut envoyer deux demandes au maximum sur 24 heures.</p>
-        <div id="pending-characters" class="admin-pending-characters" aria-live="polite"><p class="admin-report-empty">Chargement des demandes…</p></div>
-      </section>
+(() => {
+  "use strict";
+  const status = document.getElementById("admin-status");
+  const dashboard = document.getElementById("admin-dashboard");
+  const number = value => new Intl.NumberFormat("fr-FR").format(Number(value || 0));
+  let currentData = null;
+  let currentDays = 30;
 
-      <section class="admin-panel" id="community-moderation">
-        <div class="admin-panel-heading">
-          <div><span class="eyebrow">SÉCURITÉ</span><h2>Signalements de la communauté</h2></div>
-          <button id="reload-community-reports" type="button" class="admin-export">Actualiser</button>
-        </div>
-        <div id="community-reports" class="admin-reports" aria-live="polite">
-          <p class="admin-report-empty">Chargement des signalements…</p>
-        </div>
-      </section>
-      <section class="admin-panel" id="admin-support">
-        <div class="admin-panel-heading"><div><span class="eyebrow">RELATION MEMBRES</span><h2>Centre d’assistance privé</h2></div><button id="reload-support-tickets" type="button" class="admin-export">Actualiser</button></div>
-        <div class="admin-support-layout"><div id="admin-support-list" class="admin-support-list"><p class="admin-report-empty">Chargement des demandes…</p></div><div id="admin-support-detail" class="admin-support-detail"><p class="admin-report-empty">Sélectionne une demande pour consulter l’échange privé.</p></div></div>
-      </section>
-      <p class="admin-footnote">Les demandes sont privées et visibles uniquement par le membre concerné et les administrateurs autorisés.</p>
-    </section>
-  </main>
-  <script src="/scripts/admin.js?v=dashboard-live-refresh-v1-20261128"></script>
-</body>
-</html>
+
+  async function loadSupportTickets() {
+    const box=document.getElementById("admin-support-list"); if(!box)return;
+    box.replaceChildren(); const loading=document.createElement("p");loading.className="admin-report-empty";loading.textContent="Chargement…";box.append(loading);
+    try {
+      const r=await fetch("/api/admin/support/tickets",{credentials:"same-origin",headers:{Accept:"application/json"},cache:"no-store"});
+      const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Impossible de charger les demandes.");
+      box.replaceChildren();if(!d.tickets.length){const empty=document.createElement("p");empty.className="admin-report-empty";empty.textContent="Aucune demande pour le moment.";box.append(empty);return;}
+      d.tickets.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="admin-support-ticket";const title=document.createElement("strong");title.textContent=t.subject;const meta=document.createElement("small");meta.textContent=(t.member_name||"Membre")+" · "+({open:"En attente",in_progress:"En cours",resolved:"Résolue",closed:"Clôturée"}[t.status]||t.status);const excerpt=document.createElement("span");excerpt.textContent=String(t.last_message||"").slice(0,100);b.append(title,meta,excerpt);b.addEventListener("click",()=>openSupportTicket(t.id));box.append(b);});
+    }catch(e){box.replaceChildren();const p=document.createElement("p");p.className="admin-report-empty";p.textContent=e.message;box.append(p);}
+  }
+  async function openSupportTicket(id) {
+    const box=document.getElementById("admin-support-detail");box.replaceChildren();const wait=document.createElement("p");wait.className="admin-report-empty";wait.textContent="Chargement de l’échange privé…";box.append(wait);
+    try{
+      const r=await fetch("/api/admin/support/tickets/"+encodeURIComponent(id),{credentials:"same-origin",headers:{Accept:"application/json"},cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Impossible d’ouvrir la demande.");
+      box.replaceChildren();const title=document.createElement("h3");title.textContent=d.ticket.subject;const meta=document.createElement("p");meta.className="admin-report-meta";meta.textContent=(d.ticket.member_name||"Membre")+" · "+new Date(d.ticket.created_at).toLocaleString("fr-FR");const messages=document.createElement("div");messages.className="admin-support-messages";
+      d.messages.forEach(m=>{const card=document.createElement("article");card.className="admin-support-message "+m.sender_role;const who=document.createElement("strong");who.textContent=m.sender_role==="admin"?"Équipe NIYYA":(m.sender_name||"Membre");const body=document.createElement("p");body.textContent=m.body;const date=document.createElement("small");date.textContent=new Date(m.created_at).toLocaleString("fr-FR");card.append(who,body,date);messages.append(card);});
+      const controls=document.createElement("div");controls.className="admin-support-controls";const select=document.createElement("select");select.setAttribute("aria-label","Statut de la demande");[["open","En attente"],["in_progress","En cours"],["resolved","Résolue"],["closed","Clôturée"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;o.selected=v===d.ticket.status;select.append(o);});
+      const save=document.createElement("button");save.type="button";save.className="admin-export";save.textContent="Enregistrer le statut";save.addEventListener("click",async()=>{save.disabled=true;try{const q=await fetch("/api/admin/support/tickets/"+encodeURIComponent(id),{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({status:select.value})});const x=await q.json().catch(()=>({}));if(!q.ok)throw new Error(x.error||"Échec de mise à jour.");await loadSupportTickets();await openSupportTicket(id);}catch(e){feedback.textContent=e.message;}finally{save.disabled=false;}});controls.append(select,save);
+      const form=document.createElement("form");form.className="admin-support-reply";const area=document.createElement("textarea");area.rows=4;area.maxLength=5000;area.minLength=2;area.required=true;area.placeholder="Répondre au membre…";area.disabled=d.ticket.status==="closed";const send=document.createElement("button");send.type="submit";send.className="admin-export";send.textContent="Envoyer la réponse";send.disabled=d.ticket.status==="closed";const feedback=document.createElement("p");feedback.className="admin-report-feedback";feedback.setAttribute("role","status");form.append(area,send,feedback);form.addEventListener("submit",async e=>{e.preventDefault();send.disabled=true;try{const q=await fetch("/api/admin/support/tickets/"+encodeURIComponent(id)+"/messages",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({body:area.value})});const x=await q.json().catch(()=>({}));if(!q.ok)throw new Error(x.error||"Échec de l’envoi.");await loadSupportTickets();await openSupportTicket(id);}catch(e){feedback.textContent=e.message;}finally{send.disabled=false;}});
+      box.append(title,meta,messages,controls,form);
+    }catch(e){box.replaceChildren();const p=document.createElement("p");p.className="admin-report-empty";p.textContent=e.message;box.append(p);}
+  }
+
+  const reportReasons = {
+    spam: "Spam",
+    harassment: "Harcèlement",
+    unsafe: "Contenu dangereux",
+    personal_info: "Informations personnelles",
+    other: "Autre motif"
+  };
+
+  async function loadCommunityReports() {
+    const container = document.getElementById("community-reports");
+    container.replaceChildren();
+    const loading = document.createElement("p");
+    loading.className = "admin-report-empty";
+    loading.textContent = "Chargement des signalements…";
+    container.append(loading);
+    try {
+      const response = await fetch("/api/community/moderation/reports", {
+        credentials: "same-origin",
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Impossible de charger les signalements.");
+      renderCommunityReports(data.reports || []);
+    } catch (error) {
+      container.replaceChildren();
+      const message = document.createElement("p");
+      message.className = "admin-report-empty";
+      message.textContent = error.message || "Erreur de chargement des signalements.";
+      container.append(message);
+    }
+  }
+
+  function renderCommunityReports(reports) {
+    const container = document.getElementById("community-reports");
+    container.replaceChildren();
+    if (!reports.length) {
+      const empty = document.createElement("p");
+      empty.className = "admin-report-empty";
+      empty.textContent = "Aucun signalement en attente. La communauté est à jour.";
+      container.append(empty);
+      return;
+    }
+    reports.forEach(report => {
+      const card = document.createElement("article");
+      card.className = "admin-report-card";
+      const heading = document.createElement("div");
+      heading.className = "admin-report-heading";
+      const title = document.createElement("strong");
+      title.textContent = report.target_type === "comment" ? "Commentaire signalé" : "Publication signalée";
+      const reason = document.createElement("span");
+      reason.className = "admin-report-reason";
+      reason.textContent = reportReasons[report.reason] || "Autre motif";
+      heading.append(title, reason);
+      const excerpt = document.createElement("p");
+      excerpt.className = "admin-report-body";
+      excerpt.textContent = report.target_body || "Contenu signalé sans texte (image ou contenu indisponible).";
+      const meta = document.createElement("p");
+      meta.className = "admin-report-meta";
+      const date = report.created_at ? new Date(report.created_at).toLocaleString("fr-FR") : "Date inconnue";
+      meta.textContent = "Signalé par " + (report.reporter_name || "un membre") + " · " + date;
+      const actions = document.createElement("div");
+      actions.className = "admin-report-actions";
+      const keep = document.createElement("button");
+      keep.type = "button";
+      keep.className = "admin-report-keep";
+      keep.textContent = "Conserver";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "admin-report-remove";
+      remove.textContent = "Retirer le contenu";
+      const feedback = document.createElement("span");
+      feedback.className = "admin-report-feedback";
+      async function decide(decision, button) {
+        if (keep.disabled || remove.disabled) return;
+        keep.disabled = true;
+        remove.disabled = true;
+        feedback.textContent = "Enregistrement…";
+        try {
+          const response = await fetch("/api/community/moderation/reports/" + encodeURIComponent(report.id), {
+            method: "PATCH",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ decision })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || "Impossible d'enregistrer cette décision.");
+          card.remove();
+          if (!container.querySelector(".admin-report-card")) {
+            const empty = document.createElement("p");
+            empty.className = "admin-report-empty";
+            empty.textContent = "Aucun signalement en attente. La communauté est à jour.";
+            container.append(empty);
+          }
+        } catch (error) {
+          feedback.textContent = error.message || "Erreur.";
+          keep.disabled = false;
+          remove.disabled = false;
+        }
+      }
+      keep.addEventListener("click", () => decide("keep", keep));
+      remove.addEventListener("click", () => decide("remove", remove));
+      actions.append(keep, remove, feedback);
+      card.append(heading, excerpt, meta, actions);
+      container.append(card);
+    });
+  }
+
+
+  async function requestJson(url, timeoutMs = 12000) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        signal: controller.signal
+      });
+      const data = await response.json().catch(() => ({}));
+      return { response, data };
+    } catch (error) {
+      if (error.name === "AbortError") throw new Error("Le serveur met trop de temps à répondre. Tu peux réessayer.");
+      throw new Error("Connexion impossible. Vérifie Internet puis réessaie.");
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function showDashboardMessage(message, retry = false, isError = false) {
+    status.hidden = false;
+    status.replaceChildren(document.createTextNode(message));
+    status.dataset.state = isError ? "error" : "loading";
+    if (retry) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "admin-retry";
+      button.textContent = "Réessayer";
+      button.addEventListener("click", () => load(currentDays));
+      status.append(document.createTextNode(" "), button);
+    }
+  }
+
+  function showPanelError(id, message) {
+    const node = document.getElementById(id);
+    if (!node) return;
+    node.textContent = message;
+    node.dataset.state = "error";
+  }
+
+  async function loadSystemStatus() {
+    const container = document.getElementById("ai-provider-status");
+    if (!container) return;
+    container.textContent = "Vérification de la configuration IA…";
+    try {
+      const { response, data } = await requestJson("/api/admin/system-status");
+      if (!response.ok) throw new Error(data.error || "Configuration IA indisponible.");
+      const ai = data.ai || {};
+      if (ai.provider === "mock") {
+        container.textContent = "Mode simulation actif : les réponses sont des réponses de démonstration, pas celles d'un fournisseur IA externe.";
+        container.dataset.state = "warning";
+      } else if (ai.provider === "cloudflare" && ai.configured) {
+        container.textContent = "Cloudflare Workers AI est configuré. Mode : " + ai.mode + ".";
+        container.dataset.state = "ready";
+      } else {
+        container.textContent = "Le fournisseur IA sélectionné n'est pas configuré ou n'est pas disponible en mode gratuit. Aucun fournisseur payant n'est activé automatiquement.";
+        container.dataset.state = "warning";
+      }
+    } catch (error) {
+      container.textContent = error.message || "Impossible de vérifier le moteur IA.";
+      container.dataset.state = "error";
+    }
+  }
+
+  function renderPlatformAnalytics(data) {
+    const totals = data.totals || {};
+    const setMetric = (id, value) => {
+      const node = document.getElementById(id);
+      if (node) node.textContent = number(value);
+    };
+    setMetric("global-members", totals.members_total);
+    setMetric("global-active-members", totals.active_members);
+    setMetric("global-returning-members", totals.returning_members_period);
+    setMetric("global-period-comments", totals.comments_period);
+    setMetric("global-period-likes", totals.likes_period);
+    setMetric("global-period-follows", totals.follows_period);
+    setMetric("global-new-members", totals.new_members_period);
+    setMetric("global-conversations", totals.conversations_total);
+    setMetric("global-messages", totals.messages_total);
+    setMetric("global-period-messages", totals.messages_period);
+    setMetric("global-period-posts", totals.posts_period);
+    setMetric("global-posts", totals.posts_total);
+    setMetric("global-comments", totals.comments_total);
+    setMetric("global-likes", totals.likes_total);
+    setMetric("global-follows", totals.follows_total);
+    setMetric("global-views", totals.character_views_total);
+    const note = document.getElementById("global-conversations-note");
+    if (note) note.textContent = number(totals.conversations_period) + " sur la période · total historique";
+    const message = document.getElementById("global-analytics-status");
+    if (message) message.textContent = "Statistiques actualisées.";
+  }
+
+  async function load(days = currentDays) {
+    currentDays = days;
+    dashboard.hidden = false;
+    showDashboardMessage("Ouverture du tableau de bord…");
+    async function loadPendingCharacters() {
+    const container=document.getElementById("pending-characters");if(!container)return;
+    container.replaceChildren();const loading=document.createElement("p");loading.className="admin-report-empty";loading.textContent="Chargement des personnages à vérifier…";container.append(loading);
+    try{
+      const response=await fetch("/api/characters/moderation/pending",{credentials:"same-origin",headers:{Accept:"application/json"},cache:"no-store"});
+      const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Impossible de charger les demandes.");
+      renderPendingCharacters(data.characters||[]);
+    }catch(error){container.replaceChildren();const message=document.createElement("p");message.className="admin-report-empty";message.textContent=error.message||"Erreur de chargement.";container.append(message);}
+  }
+  function renderPendingCharacters(items){
+    const container=document.getElementById("pending-characters");container.replaceChildren();
+    if(!items.length){const empty=document.createElement("p");empty.className="admin-report-empty";empty.textContent="Aucun personnage en attente. La file de vérification est à jour.";container.append(empty);return;}
+    items.forEach(character=>{
+      const card=document.createElement("article");card.className="admin-character-review-card";
+      const heading=document.createElement("div");heading.className="admin-character-review-heading";
+      const title=document.createElement("strong");title.textContent=character.name||"Personnage sans nom";
+      const category=document.createElement("span");category.className="admin-report-reason";category.textContent=character.category||"original";heading.append(title,category);
+      const meta=document.createElement("p");meta.className="admin-report-meta";meta.textContent="Créé par "+(character.creator_pseudonym||"Membre")+" · "+(character.created_at?new Date(character.created_at).toLocaleString("fr-FR"):"Date inconnue");
+      const teaser=document.createElement("p");teaser.className="admin-report-body";teaser.textContent=character.tagline||character.short_bio||"Aucune description courte.";
+      const details=document.createElement("details");details.className="admin-character-review-details";
+      const summary=document.createElement("summary");summary.textContent="Lire le dossier complet";details.append(summary);
+      [["Présentation",character.short_bio],["Histoire",character.backstory],["Personnalité",character.personality_prompt],["Scénario",character.scenario],["Message d’accueil",character.greeting],["Traits",(character.personality_traits||[]).join(", ")],["Mots-clés",(character.tags||[]).join(", ")]].forEach(([label,value])=>{
+        const field=document.createElement("div");field.className="admin-character-review-field";
+        const strong=document.createElement("strong");strong.textContent=label;
+        const text=document.createElement("p");text.textContent=value||"Non renseigné.";field.append(strong,text);details.append(field);
+      });
+      const reason=document.createElement("textarea");reason.rows=2;reason.maxLength=500;reason.minLength=5;reason.placeholder="Motif du refus (obligatoire, 5 à 500 caractères)…";reason.setAttribute("aria-label","Motif du refus");
+      const actions=document.createElement("div");actions.className="admin-character-review-actions";
+      const approve=document.createElement("button");approve.type="button";approve.className="admin-character-approve";approve.textContent="Approuver et rendre public";
+      const reject=document.createElement("button");reject.type="button";reject.className="admin-character-reject";reject.textContent="Refuser";
+      const feedback=document.createElement("p");feedback.className="admin-report-feedback";feedback.setAttribute("role","status");
+      const decide=async decision=>{
+        if(approve.disabled||reject.disabled)return;
+        if(decision==="reject"&&reason.value.trim().length<5){feedback.textContent="Ajoute un motif précis pour aider le créateur.";reason.focus();return;}
+        approve.disabled=true;reject.disabled=true;feedback.textContent="Enregistrement de la décision…";
+        try{
+          const response=await fetch("/api/characters/"+encodeURIComponent(character.id)+"/moderation",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({decision,reason:reason.value.trim()})});
+          const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Impossible d’enregistrer la décision.");
+          card.remove();if(!container.querySelector(".admin-character-review-card"))renderPendingCharacters([]);
+        }catch(error){feedback.textContent=error.message||"Erreur.";approve.disabled=false;reject.disabled=false;}
+      };
+      approve.addEventListener("click",()=>decide("approve"));reject.addEventListener("click",()=>decide("reject"));
+      actions.append(approve,reject);card.append(heading,meta,teaser,details,reason,actions,feedback);container.append(card);
+    });
+  }
+
+
+  document.querySelectorAll("[data-days]").forEach(button =>
+      button.classList.toggle("active", Number(button.dataset.days) === days));
+
+    const characterRequest = requestJson("/api/admin/character-analytics?days=" + days);
+    const platformRequest = requestJson("/api/admin/platform-analytics?days=" + days);
+    const trafficRequest = requestJson("/api/admin/site-traffic?days=" + days);
+
+    let characterData = null;
+    try {
+      const { response, data } = await characterRequest;
+      if (response.status === 401) {
+        dashboard.hidden = true;
+        showDashboardMessage("Connecte-toi à ton compte NIYYA.ai, puis ouvre à nouveau ce tableau.", true, true);
+        return;
+      }
+      if (response.status === 403) {
+        dashboard.hidden = true;
+        showDashboardMessage("Accès réservé aux comptes autorisés de la direction NIYYA.ai.", false, true);
+        return;
+      }
+      if (!response.ok) throw new Error(data.error || "Impossible de vérifier les accès au dashboard.");
+
+      currentData = data;
+      characterData = data;
+      const summary = data.summary || {};
+      document.getElementById("metric-views").textContent = number(summary.views);
+      document.getElementById("metric-likes").textContent = number(summary.likes);
+      document.getElementById("metric-chats").textContent = number(summary.conversations_started);
+      document.getElementById("metric-characters").textContent = number(summary.public_characters);
+      renderRanking(data.topCharacters || []);
+      status.hidden = true;
+    } catch (error) {
+      showDashboardMessage(error.message || "Impossible de charger le dashboard.", true, true);
+      return;
+    }
+
+    platformRequest.then(({ response, data }) => {
+      if (!response.ok) throw new Error(data.error || "Statistiques globales indisponibles.");
+      renderPlatformAnalytics(data);
+      return data;
+    }).catch(error => showPanelError("global-analytics-status", error.message || "Erreur de chargement des statistiques globales."));
+
+    trafficRequest.then(({ response, data }) => {
+      if (!response.ok) throw new Error(data.error || "Visites du site indisponibles.");
+      renderTraffic(data);
+      const trafficStatus = document.getElementById("traffic-analytics-status");
+      if (trafficStatus) trafficStatus.textContent = "Fréquentation actualisée.";
+      return data;
+    }).catch(error => showPanelError("traffic-analytics-status", error.message || "Erreur de chargement des visites."));
+
+    loadCommunityReports();
+    loadPendingCharacters();
+    loadSystemStatus();
+    loadSupportTickets();
+
+    Promise.allSettled([platformRequest, trafficRequest]).then(results => {
+      const platform = results[0].status === "fulfilled" && results[0].value.response.ok
+        ? results[0].value.data : null;
+      const traffic = results[1].status === "fulfilled" && results[1].value.response.ok
+        ? results[1].value.data : null;
+      const extra = [];
+      if (traffic) {
+        extra.push(["Pages vues du site", (traffic.daily || []).map(row => ({ day: row.day, count: row.page_views }))]);
+        extra.push(["Navigateurs uniques par jour", (traffic.daily || []).map(row => ({ day: row.day, count: row.unique_visitors }))]);
+      }
+      if (platform) {
+        extra.push(["Nouveaux membres", platform.daily?.registrations || []]);
+        extra.push(["Messages", platform.daily?.messages || []]);
+        extra.push(["Publications", platform.daily?.posts || []]);
+        extra.push(["Membres actifs par jour", platform.daily?.activeMembers || []]);
+        extra.push(["Conversations globales", platform.daily?.conversations || []]);
+        extra.push(["Commentaires", platform.daily?.comments || []]);
+        extra.push(["J’aime sur les publications", platform.daily?.likes || []]);
+        extra.push(["Nouveaux abonnements", platform.daily?.follows || []]);
+      }
+      renderDaily(characterData?.daily || {}, extra);
+    });
+  }
+
+  function renderTraffic(data) {
+    const current = data.current || {};
+    const previous = data.previous || {};
+    const growth = data.growth || {};
+    const views = document.getElementById("traffic-page-views");
+    const visitors = document.getElementById("traffic-unique-visitors");
+    if (views) views.textContent = number(current.page_views);
+    if (visitors) visitors.textContent = number(current.unique_visitors);
+    const formatGrowth = value => value === null || value === undefined
+      ? "Pas de référence sur la période précédente"
+      : (value > 0 ? "+" : "") + String(value).replace(".", ",") + " % vs période précédente";
+    const viewGrowth = document.getElementById("traffic-page-views-growth");
+    const visitorGrowth = document.getElementById("traffic-unique-growth");
+    if (viewGrowth) viewGrowth.textContent = formatGrowth(growth.pageViewsPercent);
+    if (visitorGrowth) visitorGrowth.textContent = formatGrowth(growth.uniqueVisitorsPercent);
+    const note = document.getElementById("traffic-period-note");
+    if (note) note.textContent = "Période actuelle : " + number(current.page_views) + " pages vues et " +
+      number(current.unique_visitors) + " visiteurs uniques · période précédente : " +
+      number(previous.page_views) + " pages vues et " + number(previous.unique_visitors) + " visiteurs uniques.";
+    const body = document.getElementById("traffic-top-pages");
+    if (!body) return;
+    body.replaceChildren();
+    const pages = data.pages || [];
+    if (!pages.length) {
+      const row = document.createElement("tr"), cell = document.createElement("td");
+      cell.colSpan = 3;
+      cell.textContent = "Aucune visite enregistrée depuis l’activation de la mesure.";
+      row.append(cell); body.append(row); return;
+    }
+    pages.forEach(page => {
+      const row = document.createElement("tr");
+      [page.page_path, number(page.page_views), number(page.unique_visitors)].forEach(value => {
+        const cell = document.createElement("td"); cell.textContent = value; row.append(cell);
+      });
+      body.append(row);
+    });
+  }
+
+  function renderRanking(items) {
+    const body = document.getElementById("character-ranking");
+    body.replaceChildren();
+    if (!items.length) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 4;
+      cell.textContent = "Aucune donnée pour le moment.";
+      row.append(cell);
+      body.append(row);
+      return;
+    }
+    items.forEach(item => {
+      const row = document.createElement("tr");
+      [item.name, number(item.views), number(item.likes), number(item.conversations_started)].forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
+      });
+      body.append(row);
+    });
+  }
+
+  function renderDaily(daily, extraGroups = []) {
+    const container = document.getElementById("daily-activity");
+    container.replaceChildren();
+    const groups = [
+      ["Consultations de personnages", daily.views || []],
+      ["J'aime sur personnages", daily.likes || []],
+      ["Conversations lancées", daily.conversations || []],
+      ...extraGroups
+    ];
+    groups.forEach(([label, rows]) => {
+      const section = document.createElement("div");
+      section.className = "daily-group";
+      const heading = document.createElement("h3");
+      heading.textContent = label;
+      section.append(heading);
+      const list = document.createElement("div");
+      list.className = "daily-bars";
+      rows.slice(-currentDays).forEach(row => {
+        const item = document.createElement("div");
+        item.className = "daily-bar-row";
+        const date = document.createElement("span");
+        date.textContent = new Date(row.day).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+        const bar = document.createElement("span");
+        bar.className = "daily-bar-track";
+        const fill = document.createElement("span");
+        fill.className = "daily-bar-fill";
+        const max = Math.max(1, ...rows.map(value => Number(value.count || 0)));
+        fill.style.width = Math.max(2, Number(row.count || 0) / max * 100) + "%";
+        bar.append(fill);
+        const count = document.createElement("strong");
+        count.textContent = number(row.count);
+        item.append(date, bar, count);
+        list.append(item);
+      });
+      if (!rows.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "Pas encore d'activité.";
+        section.append(empty);
+      } else section.append(list);
+      container.append(section);
+    });
+  }
+
+  document.querySelectorAll("[data-days]").forEach(button =>
+    button.addEventListener("click", () => load(Number(button.dataset.days))));
+  document.getElementById("reload-community-reports")?.addEventListener("click", loadCommunityReports);
+  document.getElementById("reload-pending-characters")?.addEventListener("click", loadPendingCharacters);
+  document.getElementById("reload-support-tickets")?.addEventListener("click", loadSupportTickets);
+  document.getElementById("export-csv").addEventListener("click", () => {
+    if (!currentData) return;
+    const rows = [["Personnage", "Consultations", "J'aime", "Conversations"]];
+    (currentData.topCharacters || []).forEach(item =>
+      rows.push([item.name, item.views, item.likes, item.conversations_started]));
+    const csv = rows.map(row => row.map(value =>
+      '"' + String(value ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "niyya-personnages-" + currentDays + "j.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+  async function loadOfficialAnnouncements() {
+    const list = document.getElementById("official-announcement-list");
+    if (!list) return;
+    list.replaceChildren();
+    const loading = document.createElement("p");
+    loading.className = "admin-report-empty";
+    loading.textContent = "Chargement des annonces…";
+    list.append(loading);
+    try {
+      const response = await fetch("/api/admin/official/announcements", {
+        credentials: "same-origin",
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Impossible de charger les annonces.");
+      list.replaceChildren();
+      if (!data.announcements.length) {
+        const empty = document.createElement("p");
+        empty.className = "admin-report-empty";
+        empty.textContent = "Aucune annonce publiée pour le moment.";
+        list.append(empty);
+        return;
+      }
+      data.announcements.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "admin-announcement-item";
+        if (item.has_image) {
+          const image = document.createElement("img");
+          image.className = "admin-announcement-image";
+          image.src = "/api/community/posts/" + encodeURIComponent(item.id) + "/media";
+          image.alt = "Image de l'annonce officielle";
+          image.loading = "lazy";
+          card.append(image);
+        }
+        if (item.body) {
+          const body = document.createElement("p");
+          body.textContent = item.body;
+          card.append(body);
+        }
+        const date = document.createElement("small");
+        date.textContent = new Date(item.created_at).toLocaleString("fr-FR");
+        card.append(date);
+        list.append(card);
+      });
+    } catch (error) {
+      list.replaceChildren();
+      const message = document.createElement("p");
+      message.className = "admin-report-empty";
+      message.textContent = error.message || "Erreur de chargement.";
+      list.append(message);
+    }
+  }
+
+  const announcementForm = document.getElementById("official-announcement-form");
+  const announcementBody = document.getElementById("official-announcement-body");
+  const announcementCount = document.getElementById("official-announcement-count");
+  const announcementFeedback = document.getElementById("official-announcement-feedback");
+  const announcementImage = document.getElementById("official-announcement-image");
+  const announcementPreview = document.getElementById("official-announcement-image-preview");
+  let announcementImageData = null;
+  announcementBody?.addEventListener("input", () => {
+    announcementCount.textContent = announcementBody.value.length + " / 600";
+  });
+  function clearAnnouncementImage() {
+    announcementImageData = null;
+    if (announcementImage) announcementImage.value = "";
+    if (announcementPreview) announcementPreview.replaceChildren();
+    if (announcementPreview) announcementPreview.hidden = true;
+  }
+  function compressAnnouncementImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !String(file.type || "").startsWith("image/")) {
+        reject(new Error("Choisis un fichier image lisible par ton navigateur."));
+        return;
+      }
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = async () => {
+        URL.revokeObjectURL(objectUrl);
+        try {
+          const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Impossible de préparer cette image.");
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          let blob = null;
+          for (const quality of [0.84, 0.76, 0.66, 0.56, 0.46, 0.38]) {
+            blob = await new Promise(done => canvas.toBlob(done, "image/jpeg", quality));
+            if (blob && blob.size <= 1500000) break;
+          }
+          if (!blob || blob.size > 1500000) throw new Error("Cette image est trop volumineuse. Choisis une image plus légère.");
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error("Impossible de lire cette image."));
+          reader.readAsDataURL(blob);
+        } catch (error) { reject(error); }
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error("Cette image ne peut pas être ouverte. Essaie une image JPG ou PNG."));
+      };
+      image.src = objectUrl;
+    });
+  }
+  announcementImage?.addEventListener("change", async () => {
+    const file = announcementImage.files && announcementImage.files[0];
+    if (!file) return;
+    announcementFeedback.textContent = "Préparation de l’image…";
+    try {
+      announcementImageData = await compressAnnouncementImage(file);
+      announcementPreview.replaceChildren();
+      const previewImage = document.createElement("img");
+      previewImage.src = announcementImageData;
+      previewImage.alt = "Aperçu de l'image officielle";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "admin-image-remove";
+      remove.textContent = "Retirer l’image";
+      remove.addEventListener("click", clearAnnouncementImage);
+      announcementPreview.append(previewImage, remove);
+      announcementPreview.hidden = false;
+      announcementFeedback.textContent = "Image prête à être publiée.";
+    } catch (error) {
+      clearAnnouncementImage();
+      announcementFeedback.textContent = error.message || "Impossible de préparer l’image.";
+    }
+  });
+  announcementForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const submit = announcementForm.querySelector('button[type="submit"]');
+    const body = announcementBody.value.trim();
+    if ((body.length < 2 && !announcementImageData) || body.length > 600) {
+      announcementFeedback.textContent = "Ajoute un texte d’au moins 2 caractères ou une image. Le texte est limité à 600 caractères.";
+      return;
+    }
+    submit.disabled = true;
+    announcementFeedback.textContent = "Publication en cours…";
+    try {
+      const response = await fetch("/api/admin/official/announcements", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ body, image: announcementImageData })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Impossible de publier l’annonce.");
+      announcementBody.value = "";
+      announcementCount.textContent = "0 / 600";
+      clearAnnouncementImage();
+      announcementFeedback.textContent = "Publication envoyée sur NIYYA Officiel.";
+      await loadOfficialAnnouncements();
+    } catch (error) {
+      announcementFeedback.textContent = error.message || "Erreur de publication.";
+    } finally { submit.disabled = false; }
+  });
+  document.getElementById("reload-official-announcements")?.addEventListener("click", loadOfficialAnnouncements);
+  loadOfficialAnnouncements();
+
+  let lastAutoRefresh=Date.now();
+  const refreshDashboardOnReturn=()=>{
+    if(document.hidden||Date.now()-lastAutoRefresh<60000)return;
+    lastAutoRefresh=Date.now();load(currentDays);loadOfficialAnnouncements();
+  };
+  window.addEventListener("focus",refreshDashboardOnReturn);
+  document.addEventListener("visibilitychange",refreshDashboardOnReturn);
+  window.setInterval(()=>{
+    if(document.hidden)return;
+    lastAutoRefresh=Date.now();load(currentDays);loadOfficialAnnouncements();
+  },120000);
+  load();
+})();

@@ -134,3 +134,57 @@ test("La route de modification des brouillons existe et est protégée", () => {
   assert.ok(layer, "La route PATCH /:characterId doit exister");
   assert.equal(layer.route.stack.length, 3, "La modification doit passer par authentification et contrôle d'origine");
 });
+
+
+const moderationLayer = router.stack.find(layer =>
+  layer.route &&
+  layer.route.path === "/:characterId/moderation" &&
+  layer.route.methods.patch
+);
+assert.ok(moderationLayer, "La route de décision de modération doit exister");
+const moderationHandler = moderationLayer.route.stack.at(-1).handle;
+
+test("Le refus utilise des statuts SQL littéraux, conserve le personnage privé et enregistre le motif", async () => {
+  queryResult = { rows: [{
+    id: CHARACTER_ID, owner_user_id: "creator-id", name: "Mira",
+    publication_status: "rejected", visibility: "private", published_at: null
+  }] };
+  lastQuery = null;
+  const req = {
+    params: { characterId: CHARACTER_ID },
+    body: { decision: "reject", reason: "Contenu à retravailler." },
+    user: { id: "admin-id", role: "admin" }
+  };
+  const res = createResponse();
+  await moderationHandler(req, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.success, true);
+  assert.match(lastQuery.sql, /publication_status='rejected'/);
+  assert.match(lastQuery.sql, /visibility='private'/);
+  assert.match(lastQuery.sql, /published_at=NULL/);
+  assert.match(lastQuery.sql, /moderation_reason=\$2/);
+  assert.doesNotMatch(lastQuery.sql, /publication_status=\$2/);
+  assert.deepEqual(lastQuery.params, [CHARACTER_ID, "Contenu à retravailler.", "admin-id"]);
+});
+
+test("L'approbation utilise des statuts SQL littéraux et rend le personnage public", async () => {
+  queryResult = { rows: [{
+    id: CHARACTER_ID, owner_user_id: "creator-id", name: "Mira",
+    publication_status: "approved", visibility: "public", published_at: new Date()
+  }] };
+  lastQuery = null;
+  const req = {
+    params: { characterId: CHARACTER_ID },
+    body: { decision: "approve", reason: "" },
+    user: { id: "admin-id", role: "admin" }
+  };
+  const res = createResponse();
+  await moderationHandler(req, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.success, true);
+  assert.match(lastQuery.sql, /publication_status='approved'/);
+  assert.match(lastQuery.sql, /visibility='public'/);
+  assert.match(lastQuery.sql, /published_at=NOW\(\)/);
+  assert.doesNotMatch(lastQuery.sql, /publication_status=\$2/);
+  assert.deepEqual(lastQuery.params, [CHARACTER_ID, "admin-id"]);
+});
