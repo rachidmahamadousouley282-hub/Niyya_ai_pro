@@ -68,11 +68,18 @@ test("La création propose une photo facultative, un aperçu et une compression 
 });
 
 
-test("Character validation sends the saved character to moderation and accepts age-aware onboarded accounts", () => {
+test("Character creation shows private/public choices and only submits after explicit public-review selection", () => {
   const source = fs.readFileSync(path.join(__dirname, "../public/scripts/app.js"), "utf8");
   const route = fs.readFileSync(path.join(__dirname, "../src/routes/characters.routes.js"), "utf8");
-  assert.match(source, /await window\.NiyyaAPI\.submitCharacter\(savedCharacter\.id\)/);
+  assert.match(source, /Garder mon personnage privé/);
+  assert.match(source, /Demander la vérification publique/);
+  assert.match(source, /La soumission à la modération est réservée aux comptes adultes confirmés/);
+  assert.match(source, /await window.NiyyaAPI.submitCharacter\(savedCharacter.id\)/);
   assert.match(source, /DEMANDE ENVOYÉE/);
   assert.match(route, /adult_confirmed_at/);
-  assert.match(route, /return Boolean\(user && user\.onboarded_at && user\.adult_confirmed_at/);
+  assert.match(route, /return Boolean\(user && user.onboarded_at && user.adult_confirmed_at/);
+  const savePosition = source.indexOf("const result = existingCharacter");
+  const choicePosition = source.indexOf("Demander la vérification publique", savePosition);
+  const submitPosition = source.indexOf("submitCharacter(savedCharacter.id)", savePosition);
+  assert.ok(choicePosition >= 0 && submitPosition > choicePosition);
 });
