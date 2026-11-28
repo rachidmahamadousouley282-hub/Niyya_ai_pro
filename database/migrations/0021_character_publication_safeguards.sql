@@ -1,4 +1,4 @@
--- NIYYA.ai V2 — 0019: character publication safeguards and creator feedback.
+-- NIYYA.ai V2 — 0021: character publication safeguards and creator feedback.
 -- Additive only. Existing users, characters and notifications are preserved.
 BEGIN;
 CREATE TABLE IF NOT EXISTS public.character_submission_events (
@@ -15,5 +15,5 @@ ALTER TABLE public.community_notifications DROP CONSTRAINT IF EXISTS community_n
 ALTER TABLE public.community_notifications ADD CONSTRAINT community_notifications_event_type_check
  CHECK(event_type IN ('follow','like','comment','char_approved','char_rejected'));
 CREATE INDEX IF NOT EXISTS community_notifications_character_idx ON public.community_notifications(character_id) WHERE character_id IS NOT NULL;
-INSERT INTO public.schema_migrations(version,description) VALUES('0019','Character submission limits, moderation reasons and creator notifications') ON CONFLICT(version) DO NOTHING;
+INSERT INTO public.schema_migrations(version,description) VALUES('0021','Character submission limits, moderation reasons and creator notifications') ON CONFLICT(version) DO NOTHING;
 COMMIT;

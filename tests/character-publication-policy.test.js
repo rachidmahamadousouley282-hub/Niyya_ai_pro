@@ -1,6 +1,6 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
-const root=path.join(__dirname,".."),routes=fs.readFileSync(path.join(root,"src/routes/characters.routes.js"),"utf8"),migration=fs.readFileSync(path.join(root,"database/migrations/0019_character_publication_safeguards.sql"),"utf8");
+const root=path.join(__dirname,".."),routes=fs.readFileSync(path.join(root,"src/routes/characters.routes.js"),"utf8"),migration=fs.readFileSync(path.join(root,"database/migrations/0021_character_publication_safeguards.sql"),"utf8");
 test("Character publication is limited to two submissions in a rolling 24-hour window on the server",()=>{
  assert.match(routes,/character_submission_events/);assert.match(routes,/FOR UPDATE/);assert.match(routes,/INTERVAL '24 hours'/);assert.match(routes,/submission_count<2/);assert.match(routes,/status\(429\)/);assert.match(routes,/character_submission_daily_limit/);assert.match(routes,/router.get\("\/submission-status"/);assert.match(migration,/CREATE TABLE IF NOT EXISTS public\.character_submission_events/);
 });
