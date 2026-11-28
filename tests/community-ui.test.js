@@ -251,3 +251,16 @@ test("Personal profile badge flags are returned after a pseudonym change", () =>
   const routes = fs.readFileSync(path.join(__dirname, "../src/routes/community.routes.js"), "utf8");
   assert.ok(routes.includes("RETURNING id,pseudonym,bio,created_at,pseudonym_changed_at,(pseudonym_changed_at+INTERVAL '30 days') AS next_pseudonym_change_at,is_official,is_verified,is_founder,(role='admin') AS is_admin"));
 });
+
+
+test("Personal profile post cards include a confirmed delete action", () => {
+  const app = fs.readFileSync(path.join(__dirname, "../public/scripts/app.js"), "utf8");
+  const start = app.indexOf("async function openAccount()");
+  const end = app.indexOf("async function openAccountSettings", start);
+  const profile = app.slice(start, end);
+  assert.match(profile, /niyya-profile-delete-post/);
+  assert.match(profile, /window\.confirm\("Supprimer définitivement cette publication \?"\)/);
+  assert.match(profile, /method: "DELETE"/);
+  assert.match(profile, /\/api\/community\/posts\/" \+ encodeURIComponent\(post\.id\)/);
+  assert.match(profile, /card\.remove\(\)/);
+});

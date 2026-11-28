@@ -1101,6 +1101,38 @@ document.addEventListener("DOMContentLoaded", () => {
             if (post.has_image) card.append(element("span", "niyya-profile-activity-note", "📷 Image jointe"));
             const metrics = element("span", "niyya-profile-activity-note", String(post.like_count || 0) + " J’aime · " + String(post.comment_count || 0) + " commentaires");
             card.append(metrics);
+            const actions = element("div", "niyya-profile-activity-actions");
+            const remove = element("button", "niyya-profile-delete-post", "Supprimer");
+            remove.type = "button";
+            remove.addEventListener("click", async () => {
+              if (!window.confirm("Supprimer définitivement cette publication ?")) return;
+              if (remove.disabled) return;
+              remove.disabled = true;
+              remove.textContent = "Suppression…";
+              try {
+                const response = await fetch("/api/community/posts/" + encodeURIComponent(post.id), {
+                  method: "DELETE",
+                  credentials: "same-origin",
+                  headers: { Accept: "application/json" }
+                });
+                let result = {};
+                try { result = await response.json(); } catch {}
+                if (!response.ok) throw new Error(result.error || "Impossible de supprimer cette publication.");
+                card.remove();
+                const count = stats.children[0]?.querySelector("strong");
+                if (count) count.textContent = String(Math.max(0, (Number(count.textContent) || 0) - 1));
+                if (!postsList.querySelector(".niyya-profile-activity-card")) {
+                  postsList.append(element("p", "niyya-profile-activity-empty", "Tu n'as plus de publication récente à afficher."));
+                }
+                window.dispatchEvent(new CustomEvent("niyya:data-changed", { detail: { resource: "community" } }));
+              } catch (error) {
+                window.alert(error.message);
+                remove.disabled = false;
+                remove.textContent = "Supprimer";
+              }
+            });
+            actions.append(remove);
+            card.append(actions);
             postsList.append(card);
           });
         } else {

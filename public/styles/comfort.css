@@ -502,3 +502,9 @@ html.niyya-create-menu-open { overflow: hidden !important; }
   min-width: 0 !important;
   width: 100% !important;
 }
+
+
+/* Delete controls on posts inside the personal profile. */
+.niyya-profile-activity-actions { display:flex; justify-content:flex-end; padding-top:3px; }
+.niyya-profile-delete-post { min-height:34px; padding:7px 11px; border:1px solid rgba(239,105,105,.24); border-radius:9px; background:rgba(125,36,36,.18); color:#f0aaaa; font-size:12px; font-weight:600; cursor:pointer; }
+.niyya-profile-delete-post:disabled { opacity:.55; cursor:wait; }
