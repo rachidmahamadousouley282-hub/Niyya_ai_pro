@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "niyya-shell-v80";
+const CACHE_NAME = "niyya-shell-v81";
 const SHELL_URLS = [
   "/",
   "/index.html",

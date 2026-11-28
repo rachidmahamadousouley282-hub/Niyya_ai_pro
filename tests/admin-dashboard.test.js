@@ -32,6 +32,13 @@ test("Admin dashboard provides community report review actions", () => {
   assert.match(script, /decision\s*\}\)/);
 });
 
+test("Official announcement form cannot navigate away and binds its handler before dashboard setup", () => {
+  assert.ok(html.includes('id="official-announcement-form" class="admin-announcement-form" onsubmit="return false"'));
+  assert.ok(html.includes("admin-announcement-submit-v4-20261128"));
+  assert.ok(script.includes('announcementForm?.addEventListener("submit", publishOfficialAnnouncement)'));
+  assert.ok(script.indexOf("announcementForm?.addEventListener") < script.indexOf("async function load(days"));
+});
+
 test("Official account announcements can be composed and recent posts reviewed", () => {
   assert.match(html, /id="official-announcement-form"/);
   assert.match(html, /id="official-announcement-body"[^>]*maxlength="600"/);

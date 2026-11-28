@@ -6,6 +6,47 @@
   let currentData = null;
   let currentDays = 7;
 
+  const announcementForm = document.getElementById("official-announcement-form");
+  const announcementBody = document.getElementById("official-announcement-body");
+  const announcementCount = document.getElementById("official-announcement-count");
+  const announcementFeedback = document.getElementById("official-announcement-feedback");
+  const announcementImage = document.getElementById("official-announcement-image");
+  const announcementPreview = document.getElementById("official-announcement-image-preview");
+  let announcementImageData = null;
+
+  async function publishOfficialAnnouncement(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    const submit = announcementForm.querySelector('button[type="submit"]');
+    const body = announcementBody.value.trim();
+    if ((body.length < 2 && !announcementImageData) || body.length > 600) {
+      announcementFeedback.textContent = "Ajoute un texte d’au moins 2 caractères ou une image. Le texte est limité à 600 caractères.";
+      return;
+    }
+    submit.disabled = true;
+    announcementFeedback.textContent = "Publication en cours…";
+    try {
+      const response = await fetch("/api/admin/official/announcements", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ body, image: announcementImageData })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Impossible de publier l’annonce.");
+      announcementBody.value = "";
+      announcementCount.textContent = "0 / 600";
+      clearAnnouncementImage();
+      announcementFeedback.textContent = "Publication envoyée sur NIYYA Officiel.";
+      loadOfficialAnnouncements();
+    } catch (error) {
+      announcementFeedback.textContent = error.message || "Erreur de publication.";
+    } finally { submit.disabled = false; }
+  }
+
+  // Bind publication before analytics and secondary dashboard setup.
+  announcementForm?.addEventListener("submit", publishOfficialAnnouncement);
+
 
   async function loadSupportTickets() {
     const box=document.getElementById("admin-support-list"); if(!box)return;
@@ -538,13 +579,6 @@
     }
   }
 
-  const announcementForm = document.getElementById("official-announcement-form");
-  const announcementBody = document.getElementById("official-announcement-body");
-  const announcementCount = document.getElementById("official-announcement-count");
-  const announcementFeedback = document.getElementById("official-announcement-feedback");
-  const announcementImage = document.getElementById("official-announcement-image");
-  const announcementPreview = document.getElementById("official-announcement-image-preview");
-  let announcementImageData = null;
   announcementBody?.addEventListener("input", () => {
     announcementCount.textContent = announcementBody.value.length + " / 600";
   });
@@ -613,35 +647,6 @@
       clearAnnouncementImage();
       announcementFeedback.textContent = error.message || "Impossible de préparer l’image.";
     }
-  });
-  announcementForm?.addEventListener("submit", async event => {
-    event.preventDefault();
-    event.stopPropagation();
-    const submit = announcementForm.querySelector('button[type="submit"]');
-    const body = announcementBody.value.trim();
-    if ((body.length < 2 && !announcementImageData) || body.length > 600) {
-      announcementFeedback.textContent = "Ajoute un texte d’au moins 2 caractères ou une image. Le texte est limité à 600 caractères.";
-      return;
-    }
-    submit.disabled = true;
-    announcementFeedback.textContent = "Publication en cours…";
-    try {
-      const response = await fetch("/api/admin/official/announcements", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ body, image: announcementImageData })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Impossible de publier l’annonce.");
-      announcementBody.value = "";
-      announcementCount.textContent = "0 / 600";
-      clearAnnouncementImage();
-      announcementFeedback.textContent = "Publication envoyée sur NIYYA Officiel.";
-      loadOfficialAnnouncements();
-    } catch (error) {
-      announcementFeedback.textContent = error.message || "Erreur de publication.";
-    } finally { submit.disabled = false; }
   });
   document.getElementById("reload-official-announcements")?.addEventListener("click", loadOfficialAnnouncements);
   loadOfficialAnnouncements();
