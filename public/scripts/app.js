@@ -820,21 +820,41 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function refreshNotificationBadge() {
-    const badge = document.querySelector('.bottom-nav [data-nav-dot="community"]');
-    if (!badge) return;
+    const homeDot = document.querySelector('.bottom-nav [data-nav-dot="community"]');
+    const discoverDot = document.querySelector('.bottom-nav [data-nav-dot="discover"]');
+    if (!homeDot && !discoverDot) return;
     try {
-      const response = await fetch("/api/community/notifications", { credentials: "same-origin", headers: { Accept: "application/json" }, cache: "no-store" });
-      if (!response.ok) throw new Error("notifications unavailable");
+      const response = await fetch("/api/community/badges", {
+        credentials: "same-origin",
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("badges unavailable");
       const data = await response.json();
-      const count = Math.max(0, Number(data.unread_count) || 0);
-      badge.hidden = count === 0;
-      badge.setAttribute("aria-label", count ? "Nouvelles notifications" : "Aucune nouvelle notification");
-    } catch { badge.hidden = true; }
+      const unread = Math.max(0, Number(data.unread_notifications) || 0);
+      const newPosts = Math.max(0, Number(data.new_posts) || 0);
+      const newCharacters = Math.max(0, Number(data.new_characters) || 0);
+      if (homeDot) {
+        homeDot.hidden = unread + newPosts === 0;
+        homeDot.setAttribute("aria-label", "Nouveautés sur NIYYA");
+      }
+      if (discoverDot) {
+        discoverDot.hidden = newCharacters === 0;
+        discoverDot.setAttribute("aria-label", "Nouveaux personnages à découvrir");
+      }
+      window.dispatchEvent(new CustomEvent("niyya:badges-updated", {
+        detail: { unread_notifications: unread, new_posts: newPosts, new_characters: newCharacters }
+      }));
+    } catch {
+      if (homeDot) homeDot.hidden = true;
+      if (discoverDot) discoverDot.hidden = true;
+    }
   }
   refreshNotificationBadge();
   window.addEventListener("focus", refreshNotificationBadge);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshNotificationBadge(); });
   window.addEventListener("niyya:notifications-updated", refreshNotificationBadge);
+  window.setInterval(refreshNotificationBadge, 60000);
 
   const homeHero = document.querySelector(".home-hero");
   const categorySection = document.querySelector(".category-list")?.closest(".section");
@@ -1833,7 +1853,6 @@ function openCreateMenu() {
   document.getElementById("create-character").addEventListener("click", () => openCreator());
   document.getElementById("home-create-character")?.addEventListener("click", () => openCreator());
 
-  document.getElementById("conversations-button")?.addEventListener("click", openConversationHistory);
   // Nettoyer les vues de travail avant tout changement d'onglet.
   document.querySelector(".bottom-nav")?.addEventListener("click", event => {
     if (!event.target.closest(".nav-item")) return;

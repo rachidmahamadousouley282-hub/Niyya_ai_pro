@@ -348,8 +348,21 @@
       let syncInProgress = false;
       let loading = false;
       const tabItems = [
-        ["all","Pour toi"],["following","Abonnements"],["mine","Mes publications"],["notifications","Notifications"],["search","Découvrir"]
+        ["all","Pour toi"],["search","Découvrir"],["following","Abonnements"],["mine","Mes publications"],["notifications","Notifications"]
       ];
+      let communityBadgeCounts = { unread_notifications: 0, new_posts: 0, new_characters: 0 };
+      function updateCommunityBadges(counts = communityBadgeCounts) {
+        communityBadgeCounts = { ...communityBadgeCounts, ...counts };
+        tabs.querySelectorAll("[data-community-dot]").forEach(dot => {
+          const key = dot.dataset.communityDot;
+          const count = key === "all" ? communityBadgeCounts.new_posts :
+            key === "search" ? communityBadgeCounts.new_characters :
+            key === "notifications" ? communityBadgeCounts.unread_notifications : 0;
+          dot.hidden = !count;
+          dot.setAttribute("aria-label", count ? count + " nouveautés" : "Aucune nouveauté");
+        });
+      }
+      window.addEventListener("niyya:badges-updated", event => updateCommunityBadges(event.detail || {}));
       function setTab(mode) {
         currentMode = mode;
         activeProfileId = null;
@@ -362,8 +375,15 @@
           const button = el("button", "community-tab" + (mode===key?" active":""), label);
           button.type = "button";
           button.addEventListener("click", () => setTab(key));
+          if (["all", "search", "notifications"].includes(key)) {
+            const dot = el("span", "community-tab-dot");
+            dot.dataset.communityDot = key;
+            dot.hidden = true;
+            button.append(dot);
+          }
           tabs.append(button);
         });
+        updateCommunityBadges();
         if (mode === "notifications") loadNotifications();
         else if (mode === "search") renderSearch();
         else if (mode === "image-review") loadImageReviews();
@@ -739,7 +759,7 @@
           data.notifications.forEach(item=>{
             const row=el("button","community-notification"+(!item.read_at?" unread":""));
             row.type="button";
-            const text=item.event_type==="follow"?"a commencé à te suivre":item.event_type==="like"?"a aimé ta publication":item.event_type==="comment"?"a commenté ta publication":item.event_type==="char_approved"?"a validé ton personnage : il est maintenant public.":"a refusé ton personnage. Consulte tes créations pour voir la suite.";
+            const text=item.event_type==="follow"?"a commencé à te suivre":item.event_type==="like"?"a aimé ta publication":item.event_type==="comment"?"a commenté ta publication":item.event_type==="char_approved"?"a validé ton personnage : il est maintenant public.":item.event_type==="char_rejected"?"a refusé ton personnage. Consulte tes créations pour voir la suite.":item.event_type==="account_approved"?"a validé ton compte. Ton badge vérifié est activé.":item.event_type==="account_rejected"?"n’a pas validé ton compte. Consulte les informations de ton profil.":item.event_type==="moderation_removed"?"a retiré l’un de tes contenus après examen d’un signalement.":item.event_type==="image_approved"?"a approuvé ton image : elle est maintenant publiée.":item.event_type==="image_rejected"?"n’a pas approuvé ton image. Elle ne sera pas publiée.":"t’a envoyé une notification.";
             row.append(el("span","community-notification-avatar",initials(item.actor_name)),el("span","community-notification-copy",(item.actor_name||"Un membre")+(item.actor_is_official&&item.actor_is_verified?" ✓":"")+" "+text),el("time","community-date",dateLabel(item.created_at)));
             row.addEventListener("click",()=>{if(item.character_id){window.dispatchEvent(new Event("niyya:open-my-characters"));}else if(item.actor_id)showProfile(item.actor_id);else if(item.post_id)setTab("mine");});
             content.append(row);

@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="/styles/main.css?v=niyya-workspace-nav-v1-20261128">
   <link rel="stylesheet" href="/styles/components.css?v=niyya-workspace-nav-v1-20261128">
   <link rel="stylesheet" href="/styles/responsive.css?v=responsive-safe-area-v1-20261127">
-  <link rel="stylesheet" href="/styles/community.css?v=community-profile-back-v1-20261128">
+  <link rel="stylesheet" href="/styles/community.css?v=community-badges-v2-20261128">
   <link rel="stylesheet" href="/styles/home.css?v=black-minimal-v3-20261126">
   <link rel="stylesheet" href="/styles/experience.css?v=niyya-workspace-nav-v1-20261128">
   <link rel="stylesheet" href="/styles/comfort.css?v=senanimes-red-black-v2-20261128">
@@ -47,8 +47,6 @@
       <div class="header-actions">
         <button class="vip-header-button" id="vip-offer-button" type="button" aria-label="Découvrir l’offre VIP"><span aria-hidden="true">✦</span> Offre VIP</button>
         <span id="quota-balance" class="quota-balance" aria-label="Chargement du quota" title="Chargement du quota" aria-live="polite">…</span>
-        <button class="icon-button messages-button" id="conversations-button" type="button" aria-label="Ouvrir mes conversations" title="Mes conversations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-1 2v-5.2A7.5 7.5 0 1 1 20 11.5Z"></path><path d="M8 10h8M8 14h5"></path></svg><span class="header-action-label">Messages</span></button>
-        <button class="profile-button" id="profile-button" type="button" aria-label="Mon compte" title="Mon compte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></button>
         <button class="icon-button settings-button" id="settings-button" type="button" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"></path><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.9 7.9 0 0 1-1.5.9l-.2 1.5h-3l-.3-1.5a7.9 7.9 0 0 1-1.5-.9l-1.4.5-1.5-2.6 1.1-.9a7.4 7.4 0 0 1 0-1.8l-1.1-.9 1.5-2.6 1.4.5a7.9 7.9 0 0 1 1.5-.9l.3-1.5h3l.2 1.5a7.9 7.9 0 0 1 1.5.9l1.4-.5 1.5 2.6-1.1.9a7.4 7.4 0 0 1 0 1.8Z"></path></svg></button>
       </div>
     </header>
@@ -137,11 +135,11 @@
     <nav class="bottom-nav" aria-label="Navigation principale">
       <a class="nav-item selected" href="#community" aria-current="page">
         <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7"></path><path d="M5.5 9.5v11h13v-11M9.5 20.5v-7h5v7"></path></svg></span>
-        <span class="nav-label">Accueil</span>
+        <span class="nav-label">Accueil</span><span class="nav-notification-dot" data-nav-dot="community" hidden aria-label="Nouveautés"></span>
       </a>
       <a class="nav-item" href="#discover">
         <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg></span>
-        <span class="nav-label">Personnages</span>
+        <span class="nav-label">Personnages</span><span class="nav-notification-dot" data-nav-dot="discover" hidden aria-label="Nouveaux personnages"></span>
       </a>
       <a class="nav-item" href="#trending"><span class="nav-icon" aria-hidden="true">↗</span><span class="nav-label">Tendances</span></a>
       <a class="nav-item nav-create" href="#create">
@@ -164,8 +162,8 @@
   <script src="/scripts/analytics.js?v=site-traffic-v1-20261127"></script>
   <script src="/scripts/onboarding.js?v=signup-gate-v1-20261128"></script>
   <script src="/scripts/navigation.js?v=niyya-workspace-nav-v1-20261128"></script>
-  <script src="/scripts/app.js?v=ios-signup-scroll-fix-v1-20261128"></script>
-  <script src="/scripts/community.js?v=community-post-view-count-v2-20261128"></script>
+  <script src="/scripts/app.js?v=home-discover-badges-v2-20261128"></script>
+  <script src="/scripts/community.js?v=community-tabs-badges-v2-20261128"></script>
   <script src="/scripts/pwa.js?v=niyya-pwa-v72-20261128"></script>
 </body>
 </html>

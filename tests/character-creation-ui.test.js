@@ -66,3 +66,13 @@ test("La création propose une photo facultative, un aperçu et une compression 
   assert.ok(source.includes("avatarData: avatarData || undefined"));
   assert.ok(source.includes("removeAvatar"));
 });
+
+
+test("Character validation sends the saved character to moderation and accepts age-aware onboarded accounts", () => {
+  const source = fs.readFileSync(path.join(__dirname, "../public/scripts/app.js"), "utf8");
+  const route = fs.readFileSync(path.join(__dirname, "../src/routes/characters.routes.js"), "utf8");
+  assert.match(source, /await window\.NiyyaAPI\.submitCharacter\(savedCharacter\.id\)/);
+  assert.match(source, /DEMANDE ENVOYÉE/);
+  assert.match(route, /return requireCreatorDraftAccess\(userId\)/);
+  assert.doesNotMatch(route, /adult_confirmed_at &&/);
+});

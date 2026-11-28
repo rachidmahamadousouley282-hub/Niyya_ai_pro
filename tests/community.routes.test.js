@@ -96,3 +96,13 @@ test("Community post view counts are deduplicated per member and day", () => {
   assert.match(source, /author_user_id !== req\.user\.id/);
   assert.match(source, /AS view_count/);
 });
+
+
+test("Community API exposes badge counts and moderation decisions create member notifications", () => {
+  const has = (method, path) => routes.some(route => route.path === path && route.methods.includes(method));
+  assert.equal(has("get", "/badges"), true);
+  const source = fs.readFileSync(path.join(__dirname, "../src/routes/community.routes.js"), "utf8");
+  assert.match(source, /'moderation_removed'/);
+  assert.match(source, /"image_approved"/);
+  assert.match(source, /"image_rejected"/);
+});

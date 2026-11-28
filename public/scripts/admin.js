@@ -319,6 +319,93 @@
   });
   }
 
+  async function loadImagePostQueue() {
+    const box = document.getElementById("image-post-queue");
+    if (!box) return;
+    box.replaceChildren();
+    const loading = document.createElement("p");
+    loading.className = "admin-report-empty";
+    loading.textContent = "Chargement des images à valider…";
+    box.append(loading);
+    try {
+      const response = await fetch("/api/community/moderation/image-posts", {
+        credentials: "same-origin", headers: { Accept: "application/json" }, cache: "no-store"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Impossible de charger les images.");
+      box.replaceChildren();
+      const posts = Array.isArray(data.posts) ? data.posts : [];
+      if (!posts.length) {
+        const empty = document.createElement("p");
+        empty.className = "admin-report-empty";
+        empty.textContent = "Aucune image en attente de validation.";
+        box.append(empty);
+        return;
+      }
+      posts.forEach(post => {
+        const card = document.createElement("article");
+        card.className = "admin-image-review-card";
+        const title = document.createElement("strong");
+        title.textContent = "Publication de " + (post.author_name || "un membre");
+        const body = document.createElement("p");
+        body.className = "admin-report-body";
+        body.textContent = post.body || "Publication avec image sans texte.";
+        const date = document.createElement("p");
+        date.className = "admin-report-meta";
+        date.textContent = post.created_at ? new Date(post.created_at).toLocaleString("fr-FR") : "Date inconnue";
+        const image = document.createElement("img");
+        image.className = "admin-image-review-preview";
+        image.alt = "Image soumise à validation";
+        image.loading = "lazy";
+        image.src = "/api/community/posts/" + encodeURIComponent(post.id) + "/media";
+        const actions = document.createElement("div");
+        actions.className = "admin-registration-actions";
+        const feedback = document.createElement("p");
+        feedback.className = "admin-report-feedback";
+        feedback.setAttribute("role", "status");
+        const decide = async decision => {
+          const buttons = actions.querySelectorAll("button");
+          buttons.forEach(button => { button.disabled = true; });
+          feedback.textContent = "Enregistrement de la décision…";
+          try {
+            const result = await fetch("/api/community/moderation/image-posts/" + encodeURIComponent(post.id), {
+              method: "PATCH", credentials: "same-origin",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ decision })
+            });
+            const payload = await result.json().catch(() => ({}));
+            if (!result.ok) throw new Error(payload.error || "Impossible d’enregistrer la décision.");
+            card.remove();
+            if (!box.querySelector(".admin-image-review-card")) {
+              const empty = document.createElement("p");
+              empty.className = "admin-report-empty";
+              empty.textContent = "Aucune image en attente de validation.";
+              box.append(empty);
+            }
+          } catch (error) {
+            feedback.textContent = error.message || "Erreur de modération.";
+            buttons.forEach(button => { button.disabled = false; });
+          }
+        };
+        const approve = document.createElement("button");
+        approve.type = "button"; approve.className = "admin-registration-approve"; approve.textContent = "Approuver";
+        approve.addEventListener("click", () => decide("approve"));
+        const reject = document.createElement("button");
+        reject.type = "button"; reject.className = "admin-registration-reject"; reject.textContent = "Refuser";
+        reject.addEventListener("click", () => decide("reject"));
+        actions.append(approve, reject);
+        card.append(title, body, date, image, actions, feedback);
+        box.append(card);
+      });
+    } catch (error) {
+      box.replaceChildren();
+      const message = document.createElement("p");
+      message.className = "admin-report-empty";
+      message.textContent = error.message || "Erreur de chargement des images.";
+      box.append(message);
+    }
+  }
+
   async function loadRegistrationQueue() {
     const box = document.getElementById("registration-queue");
     if (!box) return;
@@ -749,6 +836,8 @@
   document.getElementById("reload-official-announcements")?.addEventListener("click", loadOfficialAnnouncements);
   loadOfficialAnnouncements();
 
+  document.getElementById("reload-image-posts")?.addEventListener("click", loadImagePostQueue);
+  loadImagePostQueue();
   loadRegistrationQueue();
 
   // Analytics refresh is user-triggered only; returning from another page must not restart a slow dashboard request.

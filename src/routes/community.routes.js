@@ -419,8 +419,29 @@ router.patch("/moderation/reports/:reportId", requireAuth, sameOrigin, writeLimi
     if (!report.rows.length) return res.status(404).json({ error: "Signalement introuvable." });
     const target = report.rows[0];
     if (decision === "remove") {
-      const table = target.target_type === "post" ? "community_posts" : "community_comments";
-      await query("UPDATE public." + table + " SET status = 'hidden', updated_at = NOW() WHERE id = $1", [target.target_id]);
+      let owner = null;
+      let postId = null;
+      if (target.target_type === "post") {
+        const removed = await query(
+          "UPDATE public.community_posts SET status = 'hidden', updated_at = NOW() WHERE id = $1 RETURNING author_user_id, id",
+          [target.target_id]
+        );
+        owner = removed.rows[0]?.author_user_id || null;
+        postId = removed.rows[0]?.id || null;
+      } else {
+        const removed = await query(
+          "UPDATE public.community_comments SET status = 'hidden', updated_at = NOW() WHERE id = $1 RETURNING author_user_id",
+          [target.target_id]
+        );
+        owner = removed.rows[0]?.author_user_id || null;
+      }
+      if (owner && owner !== req.user.id) {
+        await query(
+          "INSERT INTO public.community_notifications (recipient_user_id, actor_user_id, event_type, post_id) VALUES ($1, $2, 'moderation_removed', $3)",
+          [owner, req.user.id, postId]
+        );
+      }
+      await publishCommunityEvent(null, "feed_changed");
     }
     await query("UPDATE public.community_reports SET status = $2, reviewed_at = NOW(), reviewed_by = $3 WHERE id = $1", [reportId, decision === "remove" ? "resolved" : "dismissed", req.user.id]);
     return res.status(200).json({ success: true, decision });
@@ -451,11 +472,19 @@ router.patch("/moderation/image-posts/:postId", requireAuth, sameOrigin, writeLi
   if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
   if (!validId(req.params.postId) || !["approve", "reject"].includes(req.body && req.body.decision)) return res.status(400).json({ error: "Décision invalide." });
   try {
-    const status = req.body.decision === "approve" ? "published" : "hidden";
-    const result = await query("UPDATE public.community_posts SET status = $2, updated_at = NOW() WHERE id = $1 AND status = 'pending_review' AND media_data IS NOT NULL RETURNING id, status", [req.params.postId, status]);
+    const approved = req.body.decision === "approve";
+    const status = approved ? "published" : "hidden";
+    const result = await query("UPDATE public.community_posts SET status = $2, updated_at = NOW() WHERE id = $1 AND status = 'pending_review' AND media_data IS NOT NULL RETURNING id, status, author_user_id", [req.params.postId, status]);
     if (!result.rows.length) return res.status(404).json({ error: "Cette image n'est plus en attente de validation." });
-    if (status === "published") await publishCommunityEvent(null, "feed_changed");
-    return res.status(200).json({ success: true, post: result.rows[0] });
+    const post = result.rows[0];
+    if (post.author_user_id !== req.user.id) {
+      await query(
+        "INSERT INTO public.community_notifications (recipient_user_id, actor_user_id, event_type, post_id) VALUES ($1, $2, $3, $4)",
+        [post.author_user_id, req.user.id, approved ? "image_approved" : "image_rejected", post.id]
+      );
+    }
+    if (approved) await publishCommunityEvent(null, "feed_changed");
+    return res.status(200).json({ success: true, post: { id: post.id, status: post.status } });
   } catch (error) {
     console.error("Erreur de décision sur une image :", error.message);
     return res.status(500).json({ error: "Impossible d'enregistrer cette décision." });
@@ -563,6 +592,28 @@ router.get("/search", optionalAuth, async (req,res)=>{
       "ORDER BY follower_count DESC,u.pseudonym LIMIT 20",["%"+term+"%",req.user?req.user.id:null]);
     return res.json({success:true,profiles:result.rows});
   }catch(error){return res.status(500).json({error:"Recherche indisponible."});}
+});
+
+router.get("/badges", requireAuth, async (req, res) => {
+  try {
+    const result = await query(
+      `SELECT
+        (SELECT COUNT(*)::int FROM public.community_notifications
+          WHERE recipient_user_id = $1 AND read_at IS NULL) AS unread_notifications,
+        (SELECT COUNT(*)::int FROM public.community_posts
+          WHERE status = 'published' AND visibility = 'public'
+            AND author_user_id <> $1 AND created_at >= NOW() - INTERVAL '24 hours') AS new_posts,
+        (SELECT COUNT(*)::int FROM public.characters
+          WHERE status = 'active' AND is_system = FALSE
+            AND visibility = 'public' AND publication_status = 'approved'
+            AND owner_user_id <> $1 AND created_at >= NOW() - INTERVAL '24 hours') AS new_characters`,
+      [req.user.id]
+    );
+    return res.status(200).json({ success: true, ...result.rows[0] });
+  } catch (error) {
+    console.error("Erreur de compte des nouveautés :", error.message);
+    return res.status(500).json({ error: "Impossible de charger les nouveautés." });
+  }
 });
 
 router.get("/notifications", requireAuth, async(req,res)=>{

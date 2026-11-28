@@ -158,3 +158,11 @@ test("Admin registration queue is protected and supports explicit approve or rej
   assert.match(route, /verification_status = \$2, is_verified = \$3/);
   assert.match(route, /email_verified_at/);
 });
+
+
+test("Admin dashboard includes a dedicated image moderation queue", () => {
+  assert.match(html, /id="image-post-review"/);
+  assert.match(html, /id="image-post-queue"/);
+  assert.match(script, /\/api\/community\/moderation\/image-posts/);
+  assert.match(script, /\/api\/community\/moderation\/image-posts\//);
+});
