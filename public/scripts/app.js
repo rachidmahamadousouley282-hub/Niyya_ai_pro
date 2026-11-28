@@ -1760,76 +1760,53 @@ function openCreateMenu() {
         // a failed refresh must never turn a successful save into a displayed failure.
         const savedCharacter = result.character;
         const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-        let submissionSent = savedCharacter.publication_status === "pending";
-        let submissionError = null;
-        if (result.canSubmit && !submissionSent && ["none", "rejected", null, undefined].includes(savedCharacter.publication_status)) {
-          try {
-            await window.NiyyaAPI.submitCharacter(savedCharacter.id);
-            submissionSent = true;
-            window.dispatchEvent(new CustomEvent("niyya:data-changed", { detail: { resource: "characters" } }));
-          } catch (error) { submissionError = error; }
-        }
-        const reviewMessage = submissionSent
-          ? "Ta demande a bien été envoyée à l’équipe NIYYA. Ton personnage reste privé jusqu’à la décision de modération."
-          : result.canSubmit
-            ? "Ton personnage est enregistré en privé. La demande de validation n’a pas encore été envoyée."
-            : "Ton personnage est enregistré en brouillon privé. La soumission à la modération et la publication publique sont réservées aux comptes adultes.";
-        const successActions = element("div", "creator-success-actions");
-        const chatNow = element("button", "chat-send creator-submit", "Discuter avec mon personnage");
-        chatNow.type = "button";
-        chatNow.addEventListener("click", async () => {
-          chatNow.disabled = true;
-          chatNow.textContent = "Ouverture de la conversation…";
-          try {
-            let chatCharacter = savedCharacter;
-            if (!uuidPattern.test(String(chatCharacter.id || ""))) {
-              // Recover the saved row from the owner's list if an older or stale
-              // response omitted its UUID. The successful save remains successful.
-              const owned = await window.NiyyaAPI.getMyCharacters();
-              const matches = (Array.isArray(owned.characters) ? owned.characters : [])
-                .filter(item => item.name === savedCharacter.name && item.tagline === savedCharacter.tagline);
-              if (matches.length !== 1 || !uuidPattern.test(String(matches[0].id || ""))) {
-                throw new Error("Personnage enregistré, mais identifiant introuvable. Ouvre « Mes créations » puis réessaie.");
-              }
-              chatCharacter = matches[0];
-            }
-            await openChat(chatCharacter, null);
-          } catch (error) {
-            status.textContent = error.message || "Impossible d'ouvrir ce personnage.";
-            chatNow.disabled = false;
-            chatNow.textContent = "Réessayer";
-          }
-        });
-        const viewCreations = element("button", "profile-link-button", "Mes créations");
-        viewCreations.type = "button";
-        viewCreations.addEventListener("click", openMyCharacters);
-        successActions.append(chatNow, viewCreations);
+        const showCompletion = (eyebrow, message) => {
+          const finish = element("button", "profile-link-button", "Mes créations");
+          finish.type = "button";
+          finish.addEventListener("click", openMyCharacters);
+          const actions = element("div", "creator-success-actions");
+          actions.append(finish);
+          form.replaceChildren(element("span", "eyebrow", eyebrow), element("h3", "", savedCharacter.name), element("p", "creator-note", message), actions);
+        };
 
+        const keepPrivate = element("button", "profile-link-button", "Garder mon personnage privé");
+        keepPrivate.type = "button";
+        keepPrivate.addEventListener("click", () => showCompletion("BROUILLON PRIVÉ", "Ton personnage est enregistré en privé. Il reste visible uniquement dans Mes créations et n’apparaît pas dans la découverte publique."));
+
+        const publicReview = element("button", "chat-send creator-submit", "Demander la vérification publique");
+        publicReview.type = "button";
+        const choiceNote = element("p", "creator-note", result.canSubmit ? "L’équipe NIYYA examinera ton personnage. Il restera privé jusqu’à sa décision." : "La demande de publication publique n’est pas disponible pour ce compte. Tu peux conserver ton personnage en privé.");
+        if (!result.canSubmit) {
+          publicReview.disabled = true;
+          publicReview.setAttribute("aria-disabled", "true");
+          choiceNote.textContent += " La soumission à la modération est réservée aux comptes adultes confirmés.";
+        } else {
+          publicReview.addEventListener("click", async () => {
+            if (publicReview.disabled) return;
+            publicReview.disabled = true;
+            publicReview.textContent = "Envoi de la demande…";
+            try {
+              await window.NiyyaAPI.submitCharacter(savedCharacter.id);
+              window.dispatchEvent(new CustomEvent("niyya:data-changed", { detail: { resource: "characters" } }));
+              showCompletion("DEMANDE ENVOYÉE", "Ta demande a bien été envoyée à l’équipe NIYYA. Ton personnage restera privé jusqu’à la décision de modération.");
+            } catch (error) {
+              publicReview.disabled = error.code === "character_submission_daily_limit";
+              publicReview.textContent = "Réessayer la vérification publique";
+              choiceNote.textContent = error.message || "Impossible d’envoyer la demande. Réessaie.";
+              if (error.retryAt) choiceNote.textContent += " Nouvelle demande possible après le " + new Date(error.retryAt).toLocaleString("fr-FR") + ".";
+            }
+          });
+        }
+
+        const choices = element("div", "creator-success-actions");
+        choices.append(keepPrivate, publicReview);
         form.replaceChildren(
-          element("span", "eyebrow", submissionSent ? "DEMANDE ENVOYÉE" : (existingCharacter ? "MODIFICATIONS ENREGISTRÉES" : "PERSONNAGE ENREGISTRÉ")),
+          element("span", "eyebrow", existingCharacter ? "MODIFICATIONS ENREGISTRÉES" : "PERSONNAGE ENREGISTRÉ"),
           element("h3", "", savedCharacter.name),
-          element("p", "creator-note", reviewMessage),
-          successActions
+          element("p", "creator-note", "Ton personnage est sauvegardé. Choisis maintenant s’il doit rester privé ou être proposé à la vérification pour une publication publique."),
+          choices,
+          choiceNote
         );
-        if (!result.canSubmit || submissionSent) return;
-        const review = element("button", "chat-send creator-submit", "Réessayer l’envoi en vérification");
-        review.type = "button";
-        const reviewStatus = element("p", "chat-status", submissionError?.message || "");
-        form.append(review, reviewStatus);
-        review.addEventListener("click", async () => {
-          review.disabled = true;
-          reviewStatus.textContent = "Envoi de la demande…";
-          try {
-            await window.NiyyaAPI.submitCharacter(savedCharacter.id);
-            reviewStatus.textContent = "Demande envoyée. Le personnage restera privé pendant sa vérification.";
-            review.textContent = "Demande envoyée";
-            window.dispatchEvent(new CustomEvent("niyya:data-changed", { detail: { resource: "characters" } }));
-          } catch (error) {
-            review.disabled = error.code === "character_submission_daily_limit";
-            reviewStatus.textContent = error.message || "Impossible d’envoyer la demande.";
-            if (error.retryAt) reviewStatus.textContent += " Nouvelle demande possible après le " + new Date(error.retryAt).toLocaleString("fr-FR") + ".";
-          }
-        });
       } catch (error) {
         status.textContent = error.message || "Impossible d'enregistrer ce personnage.";
         submit.disabled = false;
