@@ -328,7 +328,7 @@ router.patch("/registrations/:id", requireAuth, async (req, res) => {
          RETURNING id, pseudonym, verification_status, is_verified
        ), notified AS (
          INSERT INTO public.community_notifications (recipient_user_id, actor_user_id, event_type)
-         SELECT id, $4, $5 FROM updated
+         SELECT id, $3, $4 FROM updated
          RETURNING recipient_user_id
        )
        SELECT updated.* FROM updated LEFT JOIN notified ON notified.recipient_user_id = updated.id`,
