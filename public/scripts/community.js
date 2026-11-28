@@ -102,7 +102,9 @@
         "Il n'y a pas encore de membres à découvrir.":"There are no members to discover yet.","Voir le profil →":"View profile →",
         "Abonnés":"Followers","Abonnements":"Following","← Retour au profil":"← Back to profile","Bloquer":"Block","Débloquer":"Unblock",
         "Profil du membre":"Member profile","Ce membre n'a pas encore ajouté de présentation.":"This member hasn't added a bio yet.",
-        "Aucune image jointe":"No image attached","Actualiser":"Refresh"
+        "Aucune image jointe":"No image attached","Actualiser":"Refresh",
+        "a validé ton personnage : il est maintenant public.":"approved your character: it is now public.",
+        "a refusé ton personnage. Consulte tes créations pour voir la suite.":"rejected your character. Check your creations for details."
       },
       es: {
         "Ton fil d’actualité":"Tu feed","Découvre les publications des membres, partage tes idées et retrouve les créateurs que tu suis.":"Descubre publicaciones, comparte tus ideas y encuentra creadores a los que seguir.",
@@ -126,7 +128,9 @@
         "Rechercher un pseudo…":"Buscar nombre de usuario…","Rechercher":"Buscar","Aucun compte trouvé. Vérifie le pseudo ou essaie un autre terme.":"No se encontraron cuentas. Comprueba el nombre o prueba otro término.",
         "Il n'y a pas encore de membres à découvrir.":"Todavía no hay miembros para descubrir.","Voir le profil →":"Ver perfil →",
         "Abonnés":"Seguidores","← Retour au profil":"← Volver al perfil","Bloquer":"Bloquear","Débloquer":"Desbloquear",
-        "Profil du membre":"Perfil del miembro","Ce membre n'a pas encore ajouté de présentation.":"Este miembro aún no ha añadido una presentación.","Actualiser":"Actualizar"
+        "Profil du membre":"Perfil del miembro","Ce membre n'a pas encore ajouté de présentation.":"Este miembro aún no ha añadido una presentación.","Actualiser":"Actualizar",
+        "a validé ton personnage : il est maintenant public.":"aprobó tu personaje: ahora es público.",
+        "a refusé ton personnage. Consulte tes créations pour voir la suite.":"rechazó tu personaje. Consulta tus creaciones para más detalles."
       },
       ar: {
         "Ton fil d’actualité":"آخر الأخبار","Découvre les publications des membres, partage tes idées et retrouve les créateurs que tu suis.":"اكتشف منشورات الأعضاء وشارك أفكارك وتابع المبدعين.",
@@ -150,7 +154,9 @@
         "Rechercher un pseudo…":"ابحث عن اسم مستخدم…","Rechercher":"بحث","Aucun compte trouvé. Vérifie le pseudo ou essaie un autre terme.":"لم يتم العثور على حسابات. تحقق من الاسم أو جرّب كلمة أخرى.",
         "Il n'y a pas encore de membres à découvrir.":"لا يوجد أعضاء لاكتشافهم بعد.","Voir le profil →":"عرض الملف الشخصي ←",
         "Abonnés":"المتابعون","← Retour au profil":"← العودة إلى الملف الشخصي","Bloquer":"حظر","Débloquer":"إلغاء الحظر",
-        "Profil du membre":"ملف العضو","Ce membre n'a pas encore ajouté de présentation.":"لم يضف هذا العضو نبذة بعد.","Actualiser":"تحديث"
+        "Profil du membre":"ملف العضو","Ce membre n'a pas encore ajouté de présentation.":"لم يضف هذا العضو نبذة بعد.","Actualiser":"تحديث",
+        "a validé ton personnage : il est maintenant public.":"وافق على شخصيتك وأصبحت عامة الآن.",
+        "a refusé ton personnage. Consulte tes créations pour voir la suite.":"رفض شخصيتك. راجع إبداعاتك لمعرفة التفاصيل."
       }
     };
     const localizeCommunityText = value => {

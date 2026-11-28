@@ -1048,7 +1048,10 @@ document.addEventListener("DOMContentLoaded", () => {
             bio.textContent = profile.bio || "Aucune présentation pour le moment.";
             status.textContent = "Profil mis à jour.";
             window.dispatchEvent(new CustomEvent("niyya:data-changed",{detail:{resource:"profile"}}));
-          } catch (error) { status.textContent = error.message; }
+          } catch (error) {
+            status.textContent=error.message;
+            if(error.retryAt)status.textContent+=" Nouvelle modification possible après le "+new Date(error.retryAt).toLocaleString("fr-FR")+".";
+          }
           finally { save.disabled = false; }
         });
         edit.append(summary, form);
@@ -1781,7 +1784,7 @@ function openCreateMenu() {
   });
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden)return;
-    loadTrending();refreshQuota();refreshNotificationBadge();
+    loadCharacters();loadTrending();refreshQuota();refreshNotificationBadge();
   });
 
   document.getElementById("create-character").addEventListener("click", () => openCreator());
