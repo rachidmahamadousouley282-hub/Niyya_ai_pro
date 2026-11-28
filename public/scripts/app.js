@@ -1505,7 +1505,7 @@ function openCreateMenu() {
       })
     );
     backdrop.append(sheet);
-    backdrop.addEventListener("click", event => { if (event.target === backdrop) close(); });
+    backdrop.addEventListener("click", event => { if (event.target === backdrop) { event.preventDefault(); event.stopPropagation(); } });
     document.body.append(backdrop);
     sheet.querySelector(".niyya-create-choice")?.focus();
   }
