@@ -905,6 +905,11 @@
           communityEventSource.addEventListener("ready", onCommunityEvent);
           communityEventSource.addEventListener("feed_changed", onCommunityEvent);
           communityEventSource.addEventListener("activity", onCommunityEvent);
+          communityEventSource.addEventListener("character_moderation", () => {
+            queueCommunitySync();
+            window.dispatchEvent(new Event("niyya:notifications-updated"));
+            window.dispatchEvent(new CustomEvent("niyya:data-changed", { detail: { resource: "characters" } }));
+          });
         }
         // Reconcile missed events only while the stream is unavailable.
         communitySyncTimer = setInterval(() => {

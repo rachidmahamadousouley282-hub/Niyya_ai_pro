@@ -408,7 +408,7 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
       [characterId,approved?"approved":"rejected",approved?"public":"private",approved?null:reason,req.user.id,approved?"char_approved":"char_rejected"]
     );
     if(!result.rows.length)return res.status(404).json({error:"Demande introuvable ou déjà traitée."});
-    await publishCommunityEvent(result.rows[0].owner_user_id,"activity");
+    await publishCommunityEvent(null,"character_moderation");
     const {owner_user_id,...character}=result.rows[0];
     return res.status(200).json({success:true,character});
   } catch (error) {

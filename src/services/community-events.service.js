@@ -23,7 +23,7 @@ async function connectListener() {
   listener=client;
   client.on("notification",msg=>{
     if(msg.channel!==CHANNEL||!msg.payload)return;
-    try{const event=JSON.parse(msg.payload);if(["activity","feed_changed"].includes(event.type))dispatch(event);}
+    try{const event=JSON.parse(msg.payload);if(["activity","feed_changed","character_moderation"].includes(event.type))dispatch(event);}
     catch(error){console.error("Événement communautaire invalide :",error.message);}
   });
   client.on("error",error=>{console.error("Écoute communautaire interrompue :",error.message);scheduleReconnect(client);});
@@ -44,7 +44,7 @@ function subscribeCommunityUser(userId,res) {
   res.on("close",remove);res.on("error",remove);sendEvent(res,"ready");return true;
 }
 async function publishCommunityEvent(userId,type) {
-  if(!["activity","feed_changed"].includes(type))return;
+  if(!["activity","feed_changed","character_moderation"].includes(type))return;
   try{await query("SELECT pg_notify($1,$2)",[CHANNEL,JSON.stringify({userId:userId?String(userId):null,type})]);}
   catch(error){console.error("Émission communautaire indisponible :",error.message);}
 }
