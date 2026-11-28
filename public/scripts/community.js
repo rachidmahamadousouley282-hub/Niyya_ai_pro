@@ -567,7 +567,7 @@
           try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard){await navigator.clipboard.writeText(shareData.text+" "+shareData.url);share.textContent="Lien copié";}}
           catch{}
         });
-        const views=el("span","community-muted","👁 "+String(post.view_count||0)+" vues");
+        const views=el("span","community-muted",""+String(post.view_count||0)+" vues");
         actions.append(like,commentsButton,share,views);
         if(myId===post.author_id){
           const del=el("button","community-action community-report","Supprimer");
@@ -601,7 +601,7 @@
               const data=await response.json().catch(()=>({}));
               if(response.ok&&Number.isFinite(Number(data.viewCount))){
                 post.view_count=Number(data.viewCount);
-                views.textContent="👁 "+post.view_count+" vues";
+                views.textContent=post.view_count+" vues";
               }
             }).catch(()=>{});
           },{threshold:0.5});
