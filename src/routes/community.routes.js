@@ -162,7 +162,7 @@ router.patch("/profiles/me", requireAuth, sameOrigin, writeLimiter, async (req, 
     values.push(req.user.id);
     const result = await query(
       "UPDATE public.users SET " + updates.join(", ") + ", updated_at = NOW() WHERE id = $" + values.length +
-      " RETURNING id, pseudonym, bio, created_at",
+      " RETURNING id, pseudonym, bio, created_at, is_official, is_verified, is_founder, (role = 'admin') AS is_admin",
       values
     );
     if (!result.rows.length) return res.status(404).json({ error: "Profil introuvable." });

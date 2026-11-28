@@ -268,7 +268,9 @@ router.post("/onboarding", requireAuth, requireSameOrigin, async (req, res) => {
     );
     const outcome = result.rows[0];
     if (!outcome?.ok) {
-      return res.status(400).json({ error: outcome?.message || "Impossible de terminer l’inscription." });
+      const message = outcome?.message || "Impossible de terminer l’inscription.";
+      const status = message.toLowerCase().includes("pseudo") && (message.toLowerCase().includes("pris") || message.toLowerCase().includes("utilisé") || message.toLowerCase().includes("indisponible")) ? 409 : 400;
+      return res.status(status).json({ error: message });
     }
     return res.status(200).json({
       success: true,
