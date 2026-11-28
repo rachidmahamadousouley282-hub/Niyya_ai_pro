@@ -284,9 +284,9 @@ router.get("/registrations", requireAuth, async (req, res) => {
   try {
     const result = await query(
       `SELECT id, email, email_verified_at, pseudonym, age_band, country_code,
-              language_code, created_at, verification_status
+              language_code, created_at, onboarded_at, verification_status
        FROM public.users
-       WHERE is_guest = FALSE AND role = 'user' AND onboarded_at IS NOT NULL
+       WHERE is_guest = FALSE AND role = 'user'
          AND is_verified = FALSE AND verification_status IN ('none', 'pending')
        ORDER BY created_at ASC
        LIMIT 100`

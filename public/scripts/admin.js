@@ -353,7 +353,7 @@
         name.textContent = user.pseudonym || "Pseudo non renseigné";
         const badge = document.createElement("span");
         badge.className = "admin-registration-status";
-        badge.textContent = user.verification_status === "pending" ? "En attente" : "À examiner";
+        badge.textContent = !user.onboarded_at ? "Profil incomplet" : (user.verification_status === "pending" ? "En attente" : "À examiner");
         heading.append(name, badge);
         const details = document.createElement("p");
         details.className = "admin-registration-details";
@@ -366,6 +366,7 @@
         const feedback = document.createElement("p");
         feedback.className = "admin-report-feedback";
         feedback.setAttribute("role", "status");
+        if (!user.onboarded_at) feedback.textContent = "Le membre doit terminer son profil avant examen.";
         const decide = async (decision, button) => {
           if (button.disabled) return;
           const buttons = actions.querySelectorAll("button");
@@ -391,11 +392,13 @@
         approve.type = "button";
         approve.className = "admin-registration-approve";
         approve.textContent = "Approuver";
+        approve.disabled = !user.onboarded_at;
         approve.addEventListener("click", () => decide("approved", approve));
         const reject = document.createElement("button");
         reject.type = "button";
         reject.className = "admin-registration-reject";
         reject.textContent = "Refuser";
+        reject.disabled = !user.onboarded_at;
         reject.addEventListener("click", () => decide("rejected", reject));
         actions.append(approve, reject);
         card.append(heading, details, actions, feedback);
