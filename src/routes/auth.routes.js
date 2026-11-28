@@ -272,6 +272,13 @@ router.post("/onboarding", requireAuth, requireSameOrigin, async (req, res) => {
       const status = message.toLowerCase().includes("pseudo") && (message.toLowerCase().includes("pris") || message.toLowerCase().includes("utilisé") || message.toLowerCase().includes("indisponible")) ? 409 : 400;
       return res.status(status).json({ error: message });
     }
+    await query(
+      `INSERT INTO public.community_notifications (recipient_user_id, actor_user_id, event_type)
+       SELECT admin.id, $1, 'new_member'
+       FROM public.users admin
+       WHERE admin.role = 'admin' AND admin.is_guest = FALSE AND admin.id <> $1`,
+      [req.user.id]
+    );
     return res.status(200).json({
       success: true,
       ageBand: body.ageBand,
