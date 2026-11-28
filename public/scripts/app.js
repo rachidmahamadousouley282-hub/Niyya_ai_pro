@@ -1121,6 +1121,7 @@ document.addEventListener("DOMContentLoaded", () => {
             );
             const statusLabels = { none: "Brouillon privé", pending: "En vérification", approved: "Approuvé", rejected: "À revoir" };
             card.append(copy, element("span", "niyya-profile-activity-note", statusLabels[character.publication_status] || "Personnage"));
+            if(character.publication_status==="rejected"&&character.moderation_reason)card.append(element("p","niyya-profile-activity-note","Motif du refus : "+character.moderation_reason));
             const actions = element("div", "niyya-profile-character-actions");
             const chat = element("button", "profile-link-button", "Discuter");
             chat.type = "button";
@@ -1774,6 +1775,7 @@ function openCreateMenu() {
     });
   }
 
+  window.addEventListener("niyya:open-my-characters",()=>openMyCharacters());
   let lastFreshnessRefresh=0;
   window.addEventListener("niyya:data-changed",event=>{
     const resource=event.detail?.resource||"all",now=Date.now();
@@ -1781,6 +1783,7 @@ function openCreateMenu() {
     lastFreshnessRefresh=now;
     if(["characters","favorites","all"].includes(resource))loadCharacters();
     else if(resource==="chat"){refreshQuota();loadTrending();}
+    else if(resource==="analytics")loadTrending();
     if(["profile","community","all"].includes(resource))refreshNotificationBadge();
   });
   document.addEventListener("visibilitychange",()=>{

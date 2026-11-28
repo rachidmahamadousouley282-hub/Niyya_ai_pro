@@ -53,7 +53,9 @@
       throw error;
     }
     if(config.method!=="GET"){
-      const resource=endpoint.startsWith("/characters")?"characters":endpoint.startsWith("/favorites")?"favorites":endpoint.startsWith("/chat")?"chat":endpoint.startsWith("/community")?"community":"all";
+      const resource=endpoint.startsWith("/characters/")&&endpoint.endsWith("/view")?"analytics":
+        endpoint.startsWith("/characters")?"characters":endpoint.startsWith("/favorites")?"favorites":
+        endpoint.startsWith("/chat")?"chat":endpoint.startsWith("/community")?"community":"all";
       window.dispatchEvent(new CustomEvent("niyya:data-changed",{detail:{resource,method:config.method,endpoint}}));
     }
     return data;
