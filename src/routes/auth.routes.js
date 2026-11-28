@@ -10,6 +10,7 @@ const { createSession } = require("../services/session.service");
 const { setSessionCookie, clearSessionCookie } = require("../utils/cookies");
 const { requireAuth } = require("../middleware/auth.middleware");
 const { isValidEmail } = require("../utils/validation");
+const COUNTRY_CODES = require("../utils/country-codes");
 
 const router = express.Router();
 
@@ -260,6 +261,9 @@ router.post("/onboarding", requireAuth, requireSameOrigin, async (req, res) => {
   const language = typeof body.language === "string" ? body.language.trim() : "";
   const country = typeof body.country === "string" ? body.country.trim().toUpperCase() : "";
   const pseudonym = typeof body.pseudonym === "string" ? body.pseudonym.trim() : "";
+  if (!COUNTRY_CODES.has(country)) {
+    return res.status(400).json({ error: "Choisis un pays valide dans la liste." });
+  }
 
   try {
     const result = await query(
