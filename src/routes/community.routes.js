@@ -51,7 +51,9 @@ async function requireOnboarded(userId) {
 }
 async function getProfile(userId, viewerId) {
   const result = await query(
-    "SELECT u.id, u.pseudonym, u.bio, u.created_at, u.is_official, u.is_verified, u.is_founder, (u.role = 'admin') AS is_admin, " +
+    "SELECT u.id,u.pseudonym,u.bio,u.created_at,u.pseudonym_changed_at," +
+    "CASE WHEN u.pseudonym_changed_at IS NULL THEN NULL ELSE u.pseudonym_changed_at+INTERVAL '30 days' END AS next_pseudonym_change_at," +
+    "u.is_official,u.is_verified,u.is_founder,(u.role='admin') AS is_admin, " +
     "(SELECT COUNT(*)::int FROM public.community_posts p WHERE p.author_user_id = u.id AND p.status = 'published' AND (p.visibility = 'public' OR u.id = $2)) AS post_count, " +
     "(SELECT COUNT(*)::int FROM public.community_follows f WHERE f.followed_user_id = u.id) AS follower_count, " +
     "(SELECT COUNT(*)::int FROM public.community_follows f WHERE f.follower_user_id = u.id) AS following_count, " +
@@ -159,14 +161,28 @@ router.patch("/profiles/me", requireAuth, sameOrigin, writeLimiter, async (req, 
       updates.push("pseudonym_changed_at = NOW()");
     }
 
+    const pseudoParam=hasPseudonym?values.length:null;
+    if(hasPseudonym)updates.push("pseudonym_changed_at=CASE WHEN lower(trim(pseudonym)) IS DISTINCT FROM lower(trim($"+pseudoParam+")) THEN NOW() ELSE pseudonym_changed_at END");
     values.push(req.user.id);
-    const result = await query(
-      "UPDATE public.users SET " + updates.join(", ") + ", updated_at = NOW() WHERE id = $" + values.length +
-      " RETURNING id, pseudonym, bio, created_at, is_official, is_verified, is_founder, (role = 'admin') AS is_admin",
+    let where="id=$"+values.length;
+    if(hasPseudonym)where+=" AND (lower(trim(pseudonym))=lower(trim($"+pseudoParam+")) OR pseudonym_changed_at IS NULL OR pseudonym_changed_at<=NOW()-INTERVAL '30 days')";
+    const result=await query(
+      "UPDATE public.users SET "+updates.join(", ")+",updated_at=NOW() WHERE "+where+
+      " RETURNING id,pseudonym,bio,created_at,pseudonym_changed_at,(pseudonym_changed_at+INTERVAL '30 days') AS next_pseudonym_change_at,is_official,is_verified,is_founder,(role='admin') AS is_admin",
       values
     );
-    if (!result.rows.length) return res.status(404).json({ error: "Profil introuvable." });
-    return res.status(200).json({ success: true, profile: result.rows[0] });
+    if(!result.rows.length){
+      if(hasPseudonym){
+        const current=await query("SELECT pseudonym,pseudonym_changed_at,pseudonym_changed_at+INTERVAL '30 days' AS next_pseudonym_change_at FROM public.users WHERE id=$1 LIMIT 1",[req.user.id]);
+        const account=current.rows[0];
+        if(account&&account.pseudonym_changed_at&&account.pseudonym_changed_at>new Date(Date.now()-30*24*60*60*1000)&&
+          String(account.pseudonym||"").toLowerCase()!==String(body.pseudonym||"").trim().toLowerCase()){
+          return res.status(429).json({error:"Tu peux changer ton pseudo public une fois tous les 30 jours. Tu pourras le modifier à nouveau à la date indiquée.",code:"pseudonym_change_cooldown",nextChangeAt:account.next_pseudonym_change_at});
+        }
+      }
+      return res.status(404).json({error:"Profil introuvable."});
+    }
+    return res.status(200).json({success:true,profile:result.rows[0]});
   } catch (error) {
     if (error.code === "23505") return res.status(409).json({ error: "Ce pseudo est déjà utilisé. Choisis-en un autre." });
     if (/champ|contenu|caractères/i.test(error.message || "")) return res.status(400).json({ error: error.message });
@@ -520,7 +536,7 @@ router.get("/search", optionalAuth, async (req,res)=>{
 router.get("/notifications", requireAuth, async(req,res)=>{
   try{
     const result=await query(
-      "SELECT n.id,n.event_type,n.created_at,n.read_at,n.post_id,u.id AS actor_id,u.pseudonym AS actor_name "+
+      "SELECT n.id,n.event_type,n.created_at,n.read_at,n.post_id,n.character_id,u.id AS actor_id,u.pseudonym AS actor_name "+
       "FROM public.community_notifications n LEFT JOIN public.users u ON u.id=n.actor_user_id "+
       "WHERE n.recipient_user_id=$1 ORDER BY n.created_at DESC LIMIT 40",[req.user.id]);
     return res.json({success:true,notifications:result.rows,unread_count:result.rows.filter(x=>!x.read_at).length});

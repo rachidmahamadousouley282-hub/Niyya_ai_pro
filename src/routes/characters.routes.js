@@ -305,17 +305,43 @@ router.post("/:characterId/submit", requireAuth, requireSameOrigin, async (req, 
       return res.status(403).json({ error: "Termine le parcours d'inscription autorisé avant de publier.", code: "creator_onboarding_required" });
     }
     const result = await query(
-      `UPDATE public.characters
-       SET publication_status = 'pending', visibility = 'private', updated_at = NOW()
-       WHERE id = $1 AND owner_user_id = $2 AND is_system = FALSE
-         AND status = 'active' AND publication_status IN ('none', 'rejected')
-       RETURNING id, name, publication_status, visibility, updated_at`,
-      [characterId, req.user ? req.user.id : null]
+      `WITH locked_user AS MATERIALIZED (SELECT id FROM public.users WHERE id=$2 FOR UPDATE),
+       usage AS MATERIALIZED (
+         SELECT COUNT(e.id)::integer AS submission_count, MIN(e.submitted_at) AS oldest_submission
+         FROM locked_user lu LEFT JOIN public.character_submission_events e
+           ON e.user_id=lu.id AND e.submitted_at>=NOW()-INTERVAL '24 hours'
+       ),
+       updated AS (
+         UPDATE public.characters c SET publication_status='pending',visibility='private',
+           moderation_reason=NULL,updated_at=NOW()
+         FROM locked_user lu,usage u
+         WHERE c.id=$1 AND c.owner_user_id=lu.id AND c.is_system=FALSE
+           AND c.status='active' AND c.publication_status IN ('none','rejected')
+           AND u.submission_count<2
+         RETURNING c.id,c.name,c.publication_status,c.visibility,c.updated_at
+       ),
+       recorded AS (INSERT INTO public.character_submission_events(user_id,character_id)
+         SELECT $2,id FROM updated RETURNING character_id)
+       SELECT 'submitted'::text AS outcome,u.id,u.name,u.publication_status,u.visibility,u.updated_at,
+         NULL::timestamptz AS retry_at FROM updated u JOIN recorded r ON r.character_id=u.id
+       UNION ALL
+       SELECT 'daily_limit',NULL::uuid,NULL::varchar,NULL::varchar,NULL::varchar,NULL::timestamptz,
+         oldest_submission+INTERVAL '24 hours' FROM usage WHERE submission_count>=2
+       UNION ALL
+       SELECT 'not_submittable',NULL::uuid,NULL::varchar,NULL::varchar,NULL::varchar,NULL::timestamptz,NULL::timestamptz
+         FROM usage WHERE submission_count<2 AND NOT EXISTS(SELECT 1 FROM updated)`,
+      [characterId,req.user.id]
     );
-    if (!result.rows.length) {
-      return res.status(409).json({ error: "Ce personnage est introuvable ou déjà en cours de validation." });
-    }
-    return res.status(200).json({ success: true, character: result.rows[0], message: "Demande envoyée. Le personnage restera privé pendant sa vérification." });
+    const outcome=result.rows[0];
+    if(!outcome||outcome.outcome==="not_submittable")return res.status(409).json({error:"Ce personnage est introuvable, déjà en cours de validation ou ne peut pas être soumis."});
+    if(outcome.outcome==="daily_limit")return res.status(429).json({
+      error:"Tu as déjà envoyé deux personnages en vérification sur les dernières 24 heures. Réessaie après la date indiquée.",
+      code:"character_submission_daily_limit",retryAt:outcome.retry_at
+    });
+    return res.status(200).json({
+      success:true,character:{id:outcome.id,name:outcome.name,publication_status:outcome.publication_status,visibility:outcome.visibility,updated_at:outcome.updated_at},
+      message:"Demande envoyée. Le personnage restera privé pendant sa vérification.",submissionsPer24Hours:2
+    });
   } catch (error) {
     console.error("Erreur de soumission du personnage :", error.message);
     return res.status(500).json({ error: "Impossible d'envoyer ce personnage en validation." });
@@ -327,9 +353,9 @@ router.get("/moderation/pending", requireAuth, async (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
   try {
     const result = await query(
-      `SELECT c.id, c.name, c.tagline, c.short_bio, c.backstory,
-              c.personality_prompt, c.scenario, c.greeting, c.category,
-              c.personality_traits, c.tags, c.created_at, u.pseudonym AS creator_pseudonym
+      `SELECT c.id,c.name,c.tagline,c.short_bio,c.backstory,c.personality_prompt,c.scenario,c.greeting,c.category,
+              c.personality_traits,c.tags,c.created_at,c.avatar_status,
+              (c.avatar_url IS NOT NULL) AS has_avatar,c.moderation_reason,u.pseudonym AS creator_pseudonym
        FROM public.characters c JOIN public.users u ON u.id = c.owner_user_id
        WHERE c.is_system = FALSE AND c.visibility = 'private'
          AND c.publication_status = 'pending' AND c.status = 'active'
@@ -346,24 +372,30 @@ router.get("/moderation/pending", requireAuth, async (req, res) => {
 router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
   const { characterId } = req.params;
-  const decision = req.body && req.body.decision;
-  if (!UUID_REGEX.test(characterId) || !["approve", "reject"].includes(decision)) {
-    return res.status(400).json({ error: "Décision de modération invalide." });
-  }
-  try {
-    const approved = decision === "approve";
-    const result = await query(
-      `UPDATE public.characters
-       SET publication_status = $2, visibility = $3,
-           published_at = CASE WHEN $2 = 'approved' THEN NOW() ELSE NULL END,
-           updated_at = NOW()
-       WHERE id = $1 AND is_system = FALSE AND visibility = 'private'
-         AND publication_status = 'pending' AND status = 'active'
-       RETURNING id, name, publication_status, visibility, published_at`,
-      [characterId, approved ? "approved" : "rejected", approved ? "public" : "private"]
+  const decision=req.body&&req.body.decision;
+  const reason=typeof(req.body&&req.body.reason)==="string"?req.body.reason.trim():"";
+  if(!UUID_REGEX.test(characterId)||!["approve","reject"].includes(decision))return res.status(400).json({error:"Décision de modération invalide."});
+  if(decision==="reject"&&(reason.length<5||reason.length>500))return res.status(400).json({error:"Explique le refus en 5 à 500 caractères pour aider le créateur à corriger son personnage."});
+  try{
+    const approved=decision==="approve";
+    const result=await query(
+      `WITH decided AS (
+        UPDATE public.characters SET publication_status=$2,visibility=$3,
+          published_at=CASE WHEN $2='approved' THEN NOW() ELSE NULL END,
+          moderation_reason=$4,updated_at=NOW()
+        WHERE id=$1 AND is_system=FALSE AND visibility='private'
+          AND publication_status='pending' AND status='active'
+        RETURNING id,owner_user_id,name,publication_status,visibility,published_at
+      ), notified AS (
+        INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id)
+        SELECT owner_user_id,$5,$6,id FROM decided RETURNING id
+      )
+      SELECT d.id,d.name,d.publication_status,d.visibility,d.published_at
+      FROM decided d LEFT JOIN notified n ON TRUE`,
+      [characterId,approved?"approved":"rejected",approved?"public":"private",approved?null:reason,req.user.id,approved?"char_approved":"char_rejected"]
     );
-    if (!result.rows.length) return res.status(404).json({ error: "Demande introuvable ou déjà traitée." });
-    return res.status(200).json({ success: true, character: result.rows[0] });
+    if(!result.rows.length)return res.status(404).json({error:"Demande introuvable ou déjà traitée."});
+    return res.status(200).json({success:true,character:result.rows[0]});
   } catch (error) {
     console.error("Erreur de décision de modération :", error.message);
     return res.status(500).json({ error: "Impossible d'enregistrer cette décision." });
@@ -406,56 +438,55 @@ router.post("/:characterId/view", requireAuth, requireSameOrigin, async (req, re
   }
 });
 
-// GET /api/characters/trending — activité réelle des 7 derniers jours.
-router.get("/trending", async (req, res) => {
-  try {
-    const result = await query(
+// GET /api/characters/trending — classement multi-signal sur les 7 derniers jours.
+router.get("/trending",async(req,res)=>{
+  try{
+    const result=await query(
       `WITH eligible AS (
-         SELECT c.id, c.slug, c.name, c.tagline,
-                CASE WHEN c.is_system OR c.avatar_status = 'approved' THEN c.avatar_url ELSE NULL END AS avatar_url,
-                c.short_bio, c.category, c.tags, c.is_system,
-                CASE WHEN c.is_system THEN 'NIYYA.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym
-         FROM public.characters c
-         LEFT JOIN public.users u ON u.id = c.owner_user_id
-         WHERE c.status = 'active'
-           AND (c.is_system = TRUE OR (c.visibility = 'public' AND c.publication_status = 'approved'))
-       ),
-       activity AS (
-         SELECT e.id,
-                COUNT(m.id) FILTER (WHERE m.created_at >= NOW() - INTERVAL '7 days')::integer AS messages_7d,
-                COUNT(DISTINCT cv.id) FILTER (WHERE m.created_at >= NOW() - INTERVAL '7 days')::integer AS conversations_7d,
-                COUNT(DISTINCT cv.user_id) FILTER (WHERE m.created_at >= NOW() - INTERVAL '7 days')::integer AS users_7d,
-                COUNT(m.id) FILTER (WHERE m.created_at >= NOW() - INTERVAL '14 days'
-                  AND m.created_at < NOW() - INTERVAL '7 days')::integer AS messages_previous_7d
-         FROM eligible e
-         LEFT JOIN public.conversations cv ON cv.character_id = e.id
-         LEFT JOIN public.messages m ON m.conversation_id = cv.id AND m.role = 'user'
-           AND m.created_at >= NOW() - INTERVAL '14 days'
-         GROUP BY e.id
-       ),
-       scored AS (
-         SELECT e.*, a.messages_7d, a.conversations_7d, a.users_7d,
-                a.messages_previous_7d,
-                (a.messages_7d + a.conversations_7d * 3) AS trend_score,
-                CASE WHEN a.messages_previous_7d = 0 THEN NULL
-                  ELSE ROUND(((a.messages_7d - a.messages_previous_7d)::numeric /
-                    a.messages_previous_7d::numeric) * 100, 1) END AS growth_pct
-         FROM eligible e JOIN activity a ON a.id = e.id
-       )
-       SELECT * FROM (
-         SELECT scored.*,
-           ROW_NUMBER() OVER (PARTITION BY is_system
-             ORDER BY trend_score DESC, messages_7d DESC, name ASC) AS rank
-         FROM scored WHERE messages_7d > 0
-       ) ranked WHERE rank <= 8
-       ORDER BY is_system DESC, rank ASC`
+        SELECT c.id,c.slug,c.name,c.tagline,
+          CASE WHEN c.is_system OR c.avatar_status='approved' THEN c.avatar_url ELSE NULL END AS avatar_url,
+          c.short_bio,c.category,c.tags,c.is_system,
+          CASE WHEN c.is_system THEN 'NIYYA.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym
+        FROM public.characters c LEFT JOIN public.users u ON u.id=c.owner_user_id
+        WHERE c.status='active' AND (c.is_system=TRUE OR (c.visibility='public' AND c.publication_status='approved'))
+      ), message_activity AS (
+        SELECT cv.character_id,
+          COUNT(m.id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '7 days')::integer AS messages_7d,
+          COUNT(DISTINCT cv.id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '7 days')::integer AS conversations_7d,
+          COUNT(DISTINCT cv.user_id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '7 days')::integer AS users_7d,
+          COUNT(m.id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '14 days' AND m.created_at<NOW()-INTERVAL '7 days')::integer AS messages_previous_7d
+        FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id
+          AND m.role='user' AND m.created_at>=NOW()-INTERVAL '14 days' GROUP BY cv.character_id
+      ), view_activity AS (
+        SELECT character_id,COUNT(*)::integer AS views_7d,COUNT(DISTINCT user_id)::integer AS unique_viewers_7d
+        FROM public.character_view_events WHERE created_at>=NOW()-INTERVAL '7 days' GROUP BY character_id
+      ), favorite_activity AS (
+        SELECT character_id,COUNT(*)::integer AS favorites_7d FROM public.user_favorite_characters
+        WHERE created_at>=NOW()-INTERVAL '7 days' GROUP BY character_id
+      ), scored AS (
+        SELECT e.*,COALESCE(m.messages_7d,0) AS messages_7d,COALESCE(m.conversations_7d,0) AS conversations_7d,
+          COALESCE(m.users_7d,0) AS users_7d,COALESCE(m.messages_previous_7d,0) AS messages_previous_7d,
+          COALESCE(v.views_7d,0) AS views_7d,COALESCE(v.unique_viewers_7d,0) AS unique_viewers_7d,
+          COALESCE(f.favorites_7d,0) AS favorites_7d,
+          (COALESCE(m.messages_7d,0)*0.25+COALESCE(m.conversations_7d,0)*4+COALESCE(m.users_7d,0)*5+
+           COALESCE(v.views_7d,0)*0.15+COALESCE(v.unique_viewers_7d,0)*2+COALESCE(f.favorites_7d,0)*5+
+           LEAST(GREATEST(COALESCE(m.messages_7d,0)-COALESCE(m.messages_previous_7d,0),0),100)*0.5)::numeric AS trend_score,
+          CASE WHEN COALESCE(m.messages_previous_7d,0)=0 THEN NULL
+            ELSE ROUND(((COALESCE(m.messages_7d,0)-m.messages_previous_7d)::numeric/m.messages_previous_7d::numeric)*100,1) END AS growth_pct
+        FROM eligible e LEFT JOIN message_activity m ON m.character_id=e.id
+          LEFT JOIN view_activity v ON v.character_id=e.id LEFT JOIN favorite_activity f ON f.character_id=e.id
+      )
+      SELECT * FROM (
+        SELECT scored.*,ROW_NUMBER() OVER(PARTITION BY is_system ORDER BY trend_score DESC,users_7d DESC,favorites_7d DESC,name ASC) AS rank
+        FROM scored WHERE messages_7d>0 OR views_7d>0 OR favorites_7d>0
+      ) ranked WHERE rank<=8 ORDER BY is_system DESC,rank ASC`
     );
     const map = row => ({
       ...publicCharacter(row),
-      messages_7d: Number(row.messages_7d || 0),
-      conversations_7d: Number(row.conversations_7d || 0),
-      users_7d: Number(row.users_7d || 0),
-      growth_pct: row.growth_pct === null ? null : Number(row.growth_pct),
+      messages_7d:Number(row.messages_7d||0),conversations_7d:Number(row.conversations_7d||0),
+      users_7d:Number(row.users_7d||0),views_7d:Number(row.views_7d||0),
+      unique_viewers_7d:Number(row.unique_viewers_7d||0),favorites_7d:Number(row.favorites_7d||0),
+      trend_score:Number(row.trend_score||0),growth_pct:row.growth_pct===null?null:Number(row.growth_pct),
       rank: Number(row.rank)
     });
     return res.status(200).json({
