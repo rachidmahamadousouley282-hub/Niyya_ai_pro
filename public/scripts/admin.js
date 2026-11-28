@@ -649,13 +649,13 @@
   let lastAutoRefresh=Date.now();
   const refreshDashboardOnReturn=()=>{
     if(document.hidden||Date.now()-lastAutoRefresh<60000)return;
-    lastAutoRefresh=Date.now();load(currentDays);
+    lastAutoRefresh=Date.now();load(currentDays);loadOfficialAnnouncements();
   };
   window.addEventListener("focus",refreshDashboardOnReturn);
   document.addEventListener("visibilitychange",refreshDashboardOnReturn);
   window.setInterval(()=>{
     if(document.hidden)return;
-    lastAutoRefresh=Date.now();load(currentDays);
+    lastAutoRefresh=Date.now();load(currentDays);loadOfficialAnnouncements();
   },120000);
   load();
 })();

@@ -21,6 +21,7 @@ test("Admin dashboard automatically reconciles current moderation and analytics 
   assert.match(script,/refreshDashboardOnReturn/);
   assert.match(script,/visibilitychange/);
   assert.match(script,/setInterval\([\s\S]*?120000/);
+  assert.match(script,/loadOfficialAnnouncements\(\)/);
 });
 test("Admin dashboard provides community report review actions", () => {
   assert.match(html, /id="community-reports"/);
@@ -103,7 +104,7 @@ test("Admin dashboard appears before secondary panels finish loading and offers 
   assert.match(script, /Promise\.allSettled\(\[platformRequest, trafficRequest\]\)/);
   assert.match(script, /Le serveur met trop de temps à répondre/);
   assert.match(script, /button\.textContent = "Réessayer"/);
-  assert.match(html, /admin\.js\?v=dashboard-auto-refresh-v1-20261128/);
+  assert.match(html, /admin\.js\?v=dashboard-live-refresh-v1-20261128/);
 });
 
 
