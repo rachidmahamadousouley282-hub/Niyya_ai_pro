@@ -29,9 +29,9 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /visibilitychange/);
 });
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v83"/);
-  assert.ok(html.includes("/scripts/app.js?v=private-post-view-count-v1-20261128"));
-  assert.ok(html.includes("/scripts/community.js?v=community-post-view-count-v1-20261128"));
+  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v84"/);
+  assert.ok(html.includes("/scripts/app.js?v=private-post-view-count-v2-20261128"));
+  assert.ok(html.includes("/scripts/community.js?v=community-post-view-count-v2-20261128"));
 });
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
@@ -132,7 +132,7 @@ test("Typing a discovery search filters the category row without moving the disc
   assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.match(html, /app\.js\?v=private-post-view-count-v1-20261128/);
+  assert.match(html, /app\.js\?v=private-post-view-count-v2-20261128/);
 });
 
 
