@@ -145,3 +145,15 @@ test("Admin dashboard starts with the responsive 7-day view and avoids repeated 
   assert.match(submitHandler, /loadOfficialAnnouncements\(\)/);
   assert.doesNotMatch(submitHandler, /load\(currentDays\)/);
 });
+
+\ntest("Admin registration queue is protected and supports explicit approve or reject decisions", () => {
+  assert.match(html, /id="registration-review"/);
+  assert.match(html, /id="registration-queue"/);
+  assert.match(script, /\/api\/admin\/registrations/);
+  assert.match(script, /decision\s*\}\)/);
+  assert.match(route, /router\.get\("\/registrations"/);
+  assert.match(route, /router\.patch\("\/registrations\/:id"/);
+  assert.match(route, /req\.user\.role !== "admin"/);
+  assert.match(route, /verification_status = \$2, is_verified = \$3/);
+  assert.match(route, /email_verified_at/);
+});

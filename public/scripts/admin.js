@@ -323,6 +323,98 @@
     currentDays = days;
     dashboard.hidden = false;
     showDashboardMessage("Ouverture du tableau de bord…");
+
+  async function loadRegistrationQueue() {
+    const box = document.getElementById("registration-queue");
+    if (!box) return;
+    box.replaceChildren();
+    const loading = document.createElement("p");
+    loading.className = "admin-report-empty";
+    loading.textContent = "Chargement des profils…";
+    box.append(loading);
+    try {
+      const response = await fetch("/api/admin/registrations", {
+        credentials: "same-origin",
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Impossible de charger les profils.");
+      box.replaceChildren();
+      const registrations = Array.isArray(data.registrations) ? data.registrations : [];
+      if (!registrations.length) {
+        const empty = document.createElement("p");
+        empty.className = "admin-report-empty";
+        empty.textContent = "Aucun profil en attente d’examen.";
+        box.append(empty);
+        return;
+      }
+      registrations.forEach(user => {
+        const card = document.createElement("article");
+        card.className = "admin-registration-card";
+        const heading = document.createElement("div");
+        heading.className = "admin-registration-heading";
+        const name = document.createElement("strong");
+        name.textContent = user.pseudonym || "Pseudo non renseigné";
+        const badge = document.createElement("span");
+        badge.className = "admin-registration-status";
+        badge.textContent = user.verification_status === "pending" ? "En attente" : "À examiner";
+        heading.append(name, badge);
+        const details = document.createElement("p");
+        details.className = "admin-registration-details";
+        const age = ({ "13_15": "13–15 ans", "16_17": "16–17 ans", "18_plus": "18 ans ou plus" })[user.age_band] || "Tranche non renseignée";
+        const emailState = user.email_verified_at ? "E-mail confirmé" : "E-mail non confirmé";
+        const created = user.created_at ? new Date(user.created_at).toLocaleDateString("fr-FR") : "Date inconnue";
+        details.textContent = [user.email || "Sans e-mail", age, user.country_code || "Pays inconnu", user.language_code || "Langue inconnue", emailState, "Inscription : " + created].join(" · ");
+        const actions = document.createElement("div");
+        actions.className = "admin-registration-actions";
+        const feedback = document.createElement("p");
+        feedback.className = "admin-report-feedback";
+        feedback.setAttribute("role", "status");
+        const decide = async (decision, button) => {
+          if (button.disabled) return;
+          const buttons = actions.querySelectorAll("button");
+          buttons.forEach(item => { item.disabled = true; });
+          feedback.textContent = decision === "approved" ? "Validation en cours…" : "Refus en cours…";
+          try {
+            const result = await fetch("/api/admin/registrations/" + encodeURIComponent(user.id), {
+              method: "PATCH",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ decision })
+            });
+            const payload = await result.json().catch(() => ({}));
+            if (!result.ok) throw new Error(payload.error || "Impossible d’enregistrer cette décision.");
+            feedback.textContent = decision === "approved" ? "Profil validé." : "Profil refusé.";
+            await loadRegistrationQueue();
+          } catch (error) {
+            feedback.textContent = error.message || "Erreur de validation.";
+            buttons.forEach(item => { item.disabled = false; });
+          }
+        };
+        const approve = document.createElement("button");
+        approve.type = "button";
+        approve.className = "admin-registration-approve";
+        approve.textContent = "Approuver";
+        approve.addEventListener("click", () => decide("approved", approve));
+        const reject = document.createElement("button");
+        reject.type = "button";
+        reject.className = "admin-registration-reject";
+        reject.textContent = "Refuser";
+        reject.addEventListener("click", () => decide("rejected", reject));
+        actions.append(approve, reject);
+        card.append(heading, details, actions, feedback);
+        box.append(card);
+      });
+    } catch (error) {
+      box.replaceChildren();
+      const message = document.createElement("p");
+      message.className = "admin-report-empty";
+      message.textContent = error.message || "Erreur de chargement.";
+      box.append(message);
+    }
+  }
+
   document.querySelectorAll("[data-days]").forEach(button =>
       button.classList.toggle("active", Number(button.dataset.days) === days));
 
@@ -508,7 +600,7 @@
 
   document.querySelectorAll("[data-days]").forEach(button =>
     button.addEventListener("click", () => load(Number(button.dataset.days))));
-  document.getElementById("reload-community-reports")?.addEventListener("click", loadCommunityReports);
+  document.getElementById("reload-registration-queue")?.addEventListener("click", loadRegistrationQueue);\n  document.getElementById("reload-community-reports")?.addEventListener("click", loadCommunityReports);
   document.getElementById("reload-pending-characters")?.addEventListener("click", loadPendingCharacters);
   document.getElementById("reload-support-tickets")?.addEventListener("click", loadSupportTickets);
   document.getElementById("export-csv").addEventListener("click", () => {

@@ -276,6 +276,67 @@ router.post("/official/announcements", requireAuth, async (req, res) => {
 });
 
 
+
+router.get("/registrations", requireAuth, async (req, res) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ error: "Accès réservé à la direction NIYYA.ai." });
+  }
+  try {
+    const result = await query(
+      `SELECT id, email, email_verified_at, pseudonym, age_band, country_code,
+              language_code, created_at, verification_status
+       FROM public.users
+       WHERE is_guest = FALSE AND role = 'user' AND onboarded_at IS NOT NULL
+         AND is_verified = FALSE AND verification_status IN ('none', 'pending')
+       ORDER BY created_at ASC
+       LIMIT 100`
+    );
+    return res.status(200).json({ success: true, registrations: result.rows });
+  } catch (error) {
+    console.error("Erreur de lecture de la file d’inscription :", error.message);
+    return res.status(500).json({ error: "Impossible de charger les profils à examiner." });
+  }
+});
+
+router.patch("/registrations/:id", requireAuth, async (req, res) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ error: "Accès réservé à la direction NIYYA.ai." });
+  }
+  const origin = req.get("origin");
+  const host = req.get("host");
+  try {
+    if (!origin || !host || new URL(origin).host !== host) {
+      return res.status(403).json({ error: "Origine de requête non autorisée." });
+    }
+  } catch {
+    return res.status(403).json({ error: "Origine de requête invalide." });
+  }
+  const id = String(req.params.id || "");
+  const decision = req.body?.decision;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+    return res.status(400).json({ error: "Identifiant de profil invalide." });
+  }
+  if (!["approved", "rejected"].includes(decision)) {
+    return res.status(400).json({ error: "Choisis une décision valide." });
+  }
+  try {
+    const result = await query(
+      `UPDATE public.users
+       SET verification_status = $2, is_verified = $3, updated_at = NOW()
+       WHERE id = $1 AND is_guest = FALSE AND role = 'user' AND onboarded_at IS NOT NULL
+       RETURNING id, pseudonym, verification_status, is_verified`,
+      [id, decision, decision === "approved"]
+    );
+    if (!result.rows.length) {
+      return res.status(404).json({ error: "Ce profil est introuvable ou ne peut pas être examiné." });
+    }
+    return res.status(200).json({ success: true, registration: result.rows[0] });
+  } catch (error) {
+    console.error("Erreur de décision d’inscription :", error.message);
+    return res.status(500).json({ error: "Impossible d’enregistrer cette décision." });
+  }
+});
+
 module.exports = router;
 
 
