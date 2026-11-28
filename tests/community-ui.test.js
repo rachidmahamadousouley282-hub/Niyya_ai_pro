@@ -234,3 +234,9 @@ test("Guest publication actions open the account or onboarding flow instead of s
   assert.ok(app.includes('window.addEventListener("niyya:community-ready"'));
   assert.ok(!app.includes('showToast("Connecte-toi pour publier dans la communauté.")'));
 });
+
+
+test("Personal profile badge flags are returned after a pseudonym change", () => {
+  const routes = fs.readFileSync(path.join(__dirname, "../src/routes/community.routes.js"), "utf8");
+  assert.ok(routes.includes("RETURNING id, pseudonym, bio, created_at, is_official, is_verified, is_founder, (role = 'admin') AS is_admin"));
+});

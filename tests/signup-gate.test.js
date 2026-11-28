@@ -34,3 +34,9 @@ test("Account creation does not mark an email as verified", () => {
 test("Completing required profile setup reloads the app to hydrate the community identity", () => {
   assert.match(app, /NiyyaOnboarding\.open\(\{ required: true, onComplete: \(\) => window\.location\.reload\(\) \}\)/);
 });
+
+
+test("Onboarding responds with a conflict when a pseudonym is already taken", () => {
+  assert.ok(auth.includes("const status = message.toLowerCase().includes(\"pseudo\")"));
+  assert.ok(auth.includes("return res.status(status).json({ error: message });"));
+});
