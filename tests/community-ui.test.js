@@ -269,10 +269,12 @@ test("Personal profile post cards include a confirmed delete action", () => {
 test("Community post cards display public views and count a post when it enters the viewport", () => {
   const source = fs.readFileSync(path.join(__dirname, "../public/scripts/community.js"), "utf8");
   assert.match(source, /post\.view_count\|\|0/);
+  assert.doesNotMatch(source, /👁/);
   assert.match(source, /new IntersectionObserver/);
   assert.match(source, /\/posts\/"\+encodeURIComponent\(post\.id\)\+"\/view/);
 });
 test("Personal profile displays the view count for each own publication", () => {
   const source = fs.readFileSync(path.join(__dirname, "../public/scripts/app.js"), "utf8");
   assert.match(source, /post\.view_count \|\| 0\) \+ " vues"/);
+  assert.doesNotMatch(source, /👁/);
 });
