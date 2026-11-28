@@ -202,12 +202,21 @@ test("Community composer starts compact and expands only when the member chooses
   assert.match(source, /community-cancel/);
 });
 
+test("Create menu fully blacks out the landing page and blocks background scrolling", () => {
+  const app = fs.readFileSync(path.join(__dirname, "../public/scripts/app.js"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "../public/styles/comfort.css"), "utf8");
+  assert.match(app, /niyya-create-menu-open/);
+  assert.match(app, /document\.body\.classList\.remove\("niyya-create-menu-open"\)/);
+  assert.match(css, /\.niyya-create-menu-backdrop\s*\{[\s\S]*background:\s*#000000\s*!important/);
+  assert.match(css, /backdrop-filter:\s*none\s*!important/);
+  assert.match(css, /body\.niyya-create-menu-open[\s\S]*overflow:\s*hidden/);
+});
 test("Comfort stylesheet is loaded and precached with the app shell", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const worker = fs.readFileSync(path.join(__dirname, "../public/service-worker.js"), "utf8");
-  assert.match(html, /comfort\.css\?v=niyya-stable-start-nav-v2-20261128/);
+  assert.match(html, /comfort\.css\?v=create-blackout-v1-20261128/);
   assert.match(worker, /comfort\.css\?v=niyya-stable-start-nav-v2-20261128/);
-  assert.match(worker, /niyya-shell-v76/);
+  assert.match(worker, /niyya-shell-v77/);
 });
 
 

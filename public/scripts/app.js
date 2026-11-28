@@ -1465,6 +1465,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function openCreateMenu() {
     document.querySelector(".niyya-create-menu-backdrop")?.remove();
+    document.body.classList.add("niyya-create-menu-open");
     const backdrop = element("div", "niyya-create-menu-backdrop");
     backdrop.setAttribute("role", "presentation");
     const sheet = element("section", "niyya-create-menu");
@@ -1482,10 +1483,13 @@ function openCreateMenu() {
       const copy = element("span", "niyya-create-choice-copy");
       copy.append(element("strong", "", title), element("small", "", detail));
       button.append(symbol, copy, element("span", "niyya-create-choice-arrow", "›"));
-      button.addEventListener("click", () => { backdrop.remove(); action(); });
+      button.addEventListener("click", () => { close(); action(); });
       return button;
     };
-    const close = () => backdrop.remove();
+    const close = () => {
+      backdrop.remove();
+      document.body.classList.remove("niyya-create-menu-open");
+    };
     sheet.append(
       handle, heading,
       makeChoice("✦", "Créer un personnage", "Imaginer et configurer un nouveau personnage", () => openCreator()),
