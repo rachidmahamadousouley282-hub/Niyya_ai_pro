@@ -617,6 +617,7 @@
   });
   announcementForm?.addEventListener("submit", async event => {
     event.preventDefault();
+    event.stopPropagation();
     const submit = announcementForm.querySelector('button[type="submit"]');
     const body = announcementBody.value.trim();
     if ((body.length < 2 && !announcementImageData) || body.length > 600) {
@@ -638,7 +639,7 @@
       announcementCount.textContent = "0 / 600";
       clearAnnouncementImage();
       announcementFeedback.textContent = "Publication envoyée sur NIYYA Officiel.";
-      await loadOfficialAnnouncements();
+      loadOfficialAnnouncements();
     } catch (error) {
       announcementFeedback.textContent = error.message || "Erreur de publication.";
     } finally { submit.disabled = false; }
@@ -646,12 +647,6 @@
   document.getElementById("reload-official-announcements")?.addEventListener("click", loadOfficialAnnouncements);
   loadOfficialAnnouncements();
 
-  let lastAutoRefresh=Date.now();
-  const refreshDashboardOnReturn=()=>{
-    if(document.hidden||Date.now()-lastAutoRefresh<60000)return;
-    lastAutoRefresh=Date.now();load(currentDays);loadOfficialAnnouncements();
-  };
-  window.addEventListener("focus",refreshDashboardOnReturn);
-  document.addEventListener("visibilitychange",refreshDashboardOnReturn);
+  // Analytics refresh is user-triggered only; returning from another page must not restart a slow dashboard request.
   load();
 })();

@@ -375,4 +375,5 @@
   margin-right: auto;
 }
 .community-profile-view .community-profile-hero { padding-top: 22px; }
+.community-profile-back { width:min(100%,760px); margin:0 auto 2px; justify-self:start; min-height:40px; }
 .community-profile-view .community-profile-posts { display: grid; gap: 14px; }

@@ -633,6 +633,13 @@
           const p=data.profile;
           const wrap=el("section","community-profile-view");
           wrap.setAttribute("aria-label", "Profil du membre");
+          const back=el("button","community-secondary community-profile-back","← Retour");
+          back.type="button";
+          back.addEventListener("click",()=>{
+            setTab(currentMode);
+            page.scrollIntoView({behavior:"smooth",block:"start"});
+          });
+          wrap.append(back);
           const top=el("div","community-profile-hero");
           const avatar=el("div","community-profile-avatar",initials(p.pseudonym));
           const info=el("div","community-profile-info");

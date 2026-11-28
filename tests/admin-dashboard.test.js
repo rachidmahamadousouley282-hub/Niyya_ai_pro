@@ -18,8 +18,8 @@ test("Admin dashboard exposes a private AI configuration diagnostic", () => {
 });
 
 test("Admin dashboard automatically reconciles current moderation and analytics data", () => {
-  assert.match(script,/refreshDashboardOnReturn/);
-  assert.match(script,/visibilitychange/);
+  assert.doesNotMatch(script,/refreshDashboardOnReturn/);
+  assert.doesNotMatch(script,/addEventListener\("visibilitychange",refreshDashboardOnReturn/);
   assert.doesNotMatch(script,/setInterval\([\s\S]*?120000/);
   assert.match(script,/loadOfficialAnnouncements\(\)/);
 });
@@ -129,6 +129,7 @@ test("Admin dashboard starts with the responsive 7-day view and avoids repeated 
   const submitStart = script.indexOf('announcementForm?.addEventListener("submit"');
   const submitEnd = script.indexOf('document.getElementById("reload-official-announcements")', submitStart);
   const submitHandler = script.slice(submitStart, submitEnd);
-  assert.match(submitHandler, /await loadOfficialAnnouncements\(\)/);
+  assert.match(submitHandler, /event\.stopPropagation\(\)/);
+  assert.match(submitHandler, /loadOfficialAnnouncements\(\)/);
   assert.doesNotMatch(submitHandler, /load\(currentDays\)/);
 });

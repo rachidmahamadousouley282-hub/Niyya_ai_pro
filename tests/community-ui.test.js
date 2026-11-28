@@ -136,10 +136,12 @@ test("Navigation uses a discreet notification dot, not a numeric badge", () => {
   assert.doesNotMatch(app, /9\+/);
   assert.match(css, /\.nav-notification-dot/);
 });
-test("Public member profile has no return-to-feed button and remains full-screen", () => {
+test("Public member profile has an in-page return button and remains full-screen", () => {
   const community = fs.readFileSync(path.join(__dirname, "../public/scripts/community.js"), "utf8");
   const css = fs.readFileSync(path.join(__dirname, "../public/styles/community.css"), "utf8");
-  assert.doesNotMatch(community, /← Retour au fil/);
+  assert.match(community, /community-profile-back/);
+  assert.match(community, /setTab\(currentMode\)/);
+  assert.match(css, /\.community-profile-back/);
   assert.match(css, /\.community-profile-view\s*\{[\s\S]*position:\s*fixed/);
 });
 
