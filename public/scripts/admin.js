@@ -4,7 +4,7 @@
   const dashboard = document.getElementById("admin-dashboard");
   const number = value => new Intl.NumberFormat("fr-FR").format(Number(value || 0));
   let currentData = null;
-  let currentDays = 30;
+  let currentDays = 7;
 
 
   async function loadSupportTickets() {
@@ -139,7 +139,7 @@
   }
 
 
-  async function requestJson(url, timeoutMs = 12000) {
+  async function requestJson(url, timeoutMs = 20000) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -653,9 +653,5 @@
   };
   window.addEventListener("focus",refreshDashboardOnReturn);
   document.addEventListener("visibilitychange",refreshDashboardOnReturn);
-  window.setInterval(()=>{
-    if(document.hidden)return;
-    lastAutoRefresh=Date.now();load(currentDays);loadOfficialAnnouncements();
-  },120000);
   load();
 })();

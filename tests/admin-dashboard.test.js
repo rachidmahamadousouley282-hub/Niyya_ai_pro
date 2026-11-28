@@ -20,7 +20,7 @@ test("Admin dashboard exposes a private AI configuration diagnostic", () => {
 test("Admin dashboard automatically reconciles current moderation and analytics data", () => {
   assert.match(script,/refreshDashboardOnReturn/);
   assert.match(script,/visibilitychange/);
-  assert.match(script,/setInterval\([\s\S]*?120000/);
+  assert.doesNotMatch(script,/setInterval\([\s\S]*?120000/);
   assert.match(script,/loadOfficialAnnouncements\(\)/);
 });
 test("Admin dashboard provides community report review actions", () => {
@@ -118,4 +118,17 @@ test("Official NIYYA announcements support validated images and render their med
   assert.ok(route.includes("imageBytes.length > 1500000"));
   assert.ok(route.includes("INSERT INTO public.community_posts (author_user_id, body, visibility, media_data, media_mime, status)"));
   assert.ok(route.includes('"image/png"'));
+});
+
+test("Admin dashboard starts with the responsive 7-day view and avoids repeated full analytics polling", () => {
+  assert.match(html, /data-days="7" class="active"/);
+  assert.match(html, /data-days="30">30 jours/);
+  assert.match(script, /let currentDays = 7/);
+  assert.match(script, /async function requestJson\(url, timeoutMs = 20000\)/);
+  assert.doesNotMatch(script, /setInterval\([\s\S]*?load\(currentDays\)/);
+  const submitStart = script.indexOf('announcementForm?.addEventListener("submit"');
+  const submitEnd = script.indexOf('document.getElementById("reload-official-announcements")', submitStart);
+  const submitHandler = script.slice(submitStart, submitEnd);
+  assert.match(submitHandler, /await loadOfficialAnnouncements\(\)/);
+  assert.doesNotMatch(submitHandler, /load\(currentDays\)/);
 });
