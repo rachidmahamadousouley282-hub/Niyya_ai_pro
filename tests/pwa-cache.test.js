@@ -22,12 +22,12 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
 });
 
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v72"/);
+  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v73"/);
 });
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
   assert.match(admin, /admin\.css\?v=character-review-v1-20261128/);
-  assert.match(admin, /admin\.js\?v=character-review-v1-20261128/);
+  assert.match(admin, /admin\.js\?v=dashboard-auto-refresh-v1-20261128/);
 });
 
 
@@ -123,7 +123,7 @@ test("Typing a discovery search filters the category row without moving the disc
   assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.match(html, /app\.js\?v=resume-refresh-v1-20261128/);
+  assert.match(html, /app\.js\?v=trend-abuse-caps-v1-20261128/);
 });
 
 

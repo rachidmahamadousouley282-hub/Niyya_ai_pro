@@ -103,7 +103,7 @@ test("Admin dashboard appears before secondary panels finish loading and offers 
   assert.match(script, /Promise\.allSettled\(\[platformRequest, trafficRequest\]\)/);
   assert.match(script, /Le serveur met trop de temps à répondre/);
   assert.match(script, /button\.textContent = "Réessayer"/);
-  assert.match(html, /admin\.js\?v=character-review-v1-20261128/);
+  assert.match(html, /admin\.js\?v=dashboard-auto-refresh-v1-20261128/);
 });
 
 
