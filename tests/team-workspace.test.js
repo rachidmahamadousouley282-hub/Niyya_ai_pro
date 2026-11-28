@@ -10,7 +10,7 @@ const route=fs.readFileSync(path.join(root,"src/routes/team.routes.js"),"utf8");
 const migration=fs.readFileSync(path.join(root,"database/migrations/0023_team_workspace.sql"),"utf8");
 test("Team workspace has a desktop-first team and invitation interface",()=>{
  assert.match(html,/Espace de travail privé/i);assert.match(html,/Gestion de l'équipe/);assert.match(html,/team-invite-form/);
- assert.match(js,//api/team/invitations/);assert.match(js,/navigator.clipboard/);
+ assert.match(js,/\\/api\\/team\\/invitations/);assert.match(js,/navigator.clipboard/);
 });
 test("Team invitations are hashed, time-limited and bound to the invited account email",()=>{
  assert.match(route,/randomBytes(32)/);assert.match(route,/createHash("sha256")/);assert.match(route,/INTERVAL '7 days'/);
