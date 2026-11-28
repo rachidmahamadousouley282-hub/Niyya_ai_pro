@@ -1759,11 +1759,21 @@ function openCreateMenu() {
         // Do not make saving depend on a second /mine request or a name-based lookup:
         // a failed refresh must never turn a successful save into a displayed failure.
         const savedCharacter = result.character;
-        const submissionStatus = result.canSubmit ? await window.NiyyaAPI.getCharacterSubmissionStatus().catch(() => null) : null;
         const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-        const reviewMessage = result.canSubmit
-          ? "Ton personnage est privé. Tu peux demander sa vérification avant de le rendre visible dans Explorer."
-          : "Ton personnage est enregistré en brouillon privé. La publication publique et l'envoi en vérification sont réservés aux comptes adultes.";
+        let submissionSent = savedCharacter.publication_status === "pending";
+        let submissionError = null;
+        if (result.canSubmit && !submissionSent && ["none", "rejected", null, undefined].includes(savedCharacter.publication_status)) {
+          try {
+            await window.NiyyaAPI.submitCharacter(savedCharacter.id);
+            submissionSent = true;
+            window.dispatchEvent(new CustomEvent("niyya:data-changed", { detail: { resource: "characters" } }));
+          } catch (error) { submissionError = error; }
+        }
+        const reviewMessage = submissionSent
+          ? "Ta demande a bien été envoyée à l’équipe NIYYA. Ton personnage reste privé jusqu’à la décision de modération."
+          : result.canSubmit
+            ? "Ton personnage est enregistré en privé. La demande de validation n’a pas encore été envoyée."
+            : "Ton personnage est enregistré en brouillon privé. La soumission à la modération et la publication publique sont réservées aux comptes adultes.";
         const successActions = element("div", "creator-success-actions");
         const chatNow = element("button", "chat-send creator-submit", "Discuter avec mon personnage");
         chatNow.type = "button";
@@ -1794,34 +1804,30 @@ function openCreateMenu() {
         viewCreations.type = "button";
         viewCreations.addEventListener("click", openMyCharacters);
         successActions.append(chatNow, viewCreations);
+
         form.replaceChildren(
-          element("span", "eyebrow", existingCharacter ? "MODIFICATIONS ENREGISTRÉES" : "PERSONNAGE ENREGISTRÉ"),
+          element("span", "eyebrow", submissionSent ? "DEMANDE ENVOYÉE" : (existingCharacter ? "MODIFICATIONS ENREGISTRÉES" : "PERSONNAGE ENREGISTRÉ")),
           element("h3", "", savedCharacter.name),
           element("p", "creator-note", reviewMessage),
           successActions
         );
-        if (!result.canSubmit) return;
-        const review = element("button", "chat-send creator-submit", "Envoyer en vérification");
+        if (!result.canSubmit || submissionSent) return;
+        const review = element("button", "chat-send creator-submit", "Réessayer l’envoi en vérification");
         review.type = "button";
-        const reviewStatus = element("p", "chat-status", "");
-        if(submissionStatus&&submissionStatus.remaining<=0){
-          review.disabled=true;review.textContent="Limite de demandes atteinte";
-          reviewStatus.textContent="Tu as utilisé tes deux demandes sur 24 heures. Nouvelle demande possible après le "+new Date(submissionStatus.retryAt).toLocaleString("fr-FR")+".";
-        }else if(submissionStatus)reviewStatus.textContent="Il te reste "+submissionStatus.remaining+" demande(s) de vérification sur 2 pour les prochaines 24 heures.";
+        const reviewStatus = element("p", "chat-status", submissionError?.message || "");
         form.append(review, reviewStatus);
         review.addEventListener("click", async () => {
           review.disabled = true;
           reviewStatus.textContent = "Envoi de la demande…";
           try {
             await window.NiyyaAPI.submitCharacter(savedCharacter.id);
-            const updatedQuota=await window.NiyyaAPI.getCharacterSubmissionStatus().catch(()=>null);
-            reviewStatus.textContent="Demande envoyée. Le personnage restera privé pendant sa vérification."+(updatedQuota?" Il te reste "+updatedQuota.remaining+" demande(s) sur 2 pour les prochaines 24 heures.":"");
-            review.textContent="Demande envoyée";review.disabled=true;
-            window.dispatchEvent(new CustomEvent("niyya:data-changed",{detail:{resource:"characters"}}));
+            reviewStatus.textContent = "Demande envoyée. Le personnage restera privé pendant sa vérification.";
+            review.textContent = "Demande envoyée";
+            window.dispatchEvent(new CustomEvent("niyya:data-changed", { detail: { resource: "characters" } }));
           } catch (error) {
-            review.disabled=error.code==="character_submission_daily_limit";
-            reviewStatus.textContent=error.message||"Impossible d'envoyer la demande.";
-            if(error.retryAt)reviewStatus.textContent+=" Nouvelle demande possible après le "+new Date(error.retryAt).toLocaleString("fr-FR")+".";
+            review.disabled = error.code === "character_submission_daily_limit";
+            reviewStatus.textContent = error.message || "Impossible d’envoyer la demande.";
+            if (error.retryAt) reviewStatus.textContent += " Nouvelle demande possible après le " + new Date(error.retryAt).toLocaleString("fr-FR") + ".";
           }
         });
       } catch (error) {

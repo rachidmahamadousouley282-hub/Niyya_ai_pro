@@ -73,6 +73,6 @@ test("Character validation sends the saved character to moderation and accepts a
   const route = fs.readFileSync(path.join(__dirname, "../src/routes/characters.routes.js"), "utf8");
   assert.match(source, /await window\.NiyyaAPI\.submitCharacter\(savedCharacter\.id\)/);
   assert.match(source, /DEMANDE ENVOYÉE/);
-  assert.match(route, /return requireCreatorDraftAccess\(userId\)/);
-  assert.doesNotMatch(route, /adult_confirmed_at &&/);
+  assert.match(route, /adult_confirmed_at/);
+  assert.match(route, /return Boolean\(user && user\.onboarded_at && user\.adult_confirmed_at/);
 });

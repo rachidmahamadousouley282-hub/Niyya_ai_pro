@@ -83,9 +83,14 @@ function requireSameOrigin(req, res, next) {
 }
 
 async function requireCreatorAccess(userId) {
-  // Age-aware accounts may submit original characters for moderation.
-  // Public visibility is granted only after the moderation decision.
-  return requireCreatorDraftAccess(userId);
+  const result = await query(
+    `SELECT onboarded_at, adult_confirmed_at, terms_accepted_at, pseudonym
+     FROM public.users WHERE id = $1 LIMIT 1`,
+    [userId]
+  );
+  const user = result.rows[0];
+  return Boolean(user && user.onboarded_at && user.adult_confirmed_at &&
+    user.terms_accepted_at && user.pseudonym);
 }
 
 async function requireCreatorDraftAccess(userId) {
