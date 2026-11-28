@@ -17,6 +17,11 @@ test("Admin dashboard exposes a private AI configuration diagnostic", () => {
   assert.match(route, /req\.user\.role !== "admin"/);
 });
 
+test("Admin dashboard automatically reconciles current moderation and analytics data", () => {
+  assert.match(script,/refreshDashboardOnReturn/);
+  assert.match(script,/visibilitychange/);
+  assert.match(script,/setInterval\([\s\S]*?120000/);
+});
 test("Admin dashboard provides community report review actions", () => {
   assert.match(html, /id="community-reports"/);
   assert.match(html, /id="pending-characters"/);

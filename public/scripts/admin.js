@@ -646,5 +646,16 @@
   document.getElementById("reload-official-announcements")?.addEventListener("click", loadOfficialAnnouncements);
   loadOfficialAnnouncements();
 
+  let lastAutoRefresh=Date.now();
+  const refreshDashboardOnReturn=()=>{
+    if(document.hidden||Date.now()-lastAutoRefresh<60000)return;
+    lastAutoRefresh=Date.now();load(currentDays);
+  };
+  window.addEventListener("focus",refreshDashboardOnReturn);
+  document.addEventListener("visibilitychange",refreshDashboardOnReturn);
+  window.setInterval(()=>{
+    if(document.hidden)return;
+    lastAutoRefresh=Date.now();load(currentDays);
+  },120000);
   load();
 })();

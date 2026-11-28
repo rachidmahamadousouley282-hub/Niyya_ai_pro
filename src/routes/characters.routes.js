@@ -386,7 +386,7 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
   if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
   const { characterId } = req.params;
   const decision=req.body&&req.body.decision;
-  const reason=typeof(req.body&&req.body.reason)==="string"?req.body.reason.trim():"";
+  const reason=typeof(req.body&&req.body.reason)==="string"?safetyEngine.sanitizeText(req.body.reason,500).trim():"";
   if(!UUID_REGEX.test(characterId)||!["approve","reject"].includes(decision))return res.status(400).json({error:"Décision de modération invalide."});
   if(decision==="reject"&&(reason.length<5||reason.length>500))return res.status(400).json({error:"Explique le refus en 5 à 500 caractères pour aider le créateur à corriger son personnage."});
   try{
@@ -483,9 +483,13 @@ router.get("/trending",async(req,res)=>{
           COALESCE(m.users_7d,0) AS users_7d,COALESCE(m.messages_previous_7d,0) AS messages_previous_7d,
           COALESCE(v.views_7d,0) AS views_7d,COALESCE(v.unique_viewers_7d,0) AS unique_viewers_7d,
           COALESCE(f.favorites_7d,0) AS favorites_7d,
-          (COALESCE(m.messages_7d,0)*0.25+COALESCE(m.conversations_7d,0)*4+COALESCE(m.users_7d,0)*5+
-           COALESCE(v.views_7d,0)*0.15+COALESCE(v.unique_viewers_7d,0)*2+COALESCE(f.favorites_7d,0)*5+
-           LEAST(GREATEST(COALESCE(m.messages_7d,0)-COALESCE(m.messages_previous_7d,0),0),100)*0.5)::numeric AS trend_score,
+          (LEAST(COALESCE(m.messages_7d,0),100)*0.25
+           +LEAST(COALESCE(m.conversations_7d,0),20)*4
+           +LEAST(COALESCE(m.users_7d,0),50)*5
+           +LEAST(COALESCE(v.views_7d,0),200)*0.15
+           +LEAST(COALESCE(v.unique_viewers_7d,0),100)*2
+           +LEAST(COALESCE(f.favorites_7d,0),50)*5
+           +LEAST(GREATEST(COALESCE(m.messages_7d,0)-COALESCE(m.messages_previous_7d,0),0),100)*0.5)::numeric AS trend_score,
           CASE WHEN COALESCE(m.messages_previous_7d,0)=0 THEN NULL
             ELSE ROUND(((COALESCE(m.messages_7d,0)-m.messages_previous_7d)::numeric/m.messages_previous_7d::numeric)*100,1) END AS growth_pct
         FROM eligible e LEFT JOIN message_activity m ON m.character_id=e.id

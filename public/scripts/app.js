@@ -119,6 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
       info.append(element("h3", "", character.name));
       info.append(element("p", "", character.tagline || "Personnage à découvrir"));
       info.append(element("span", "trending-metrics", Number(character.messages_7d).toLocaleString() + " messages · 7 j"));
+      info.append(element("span", "trending-metrics", Number(character.users_7d||0).toLocaleString() + " membres · " + Number(character.favorites_7d||0).toLocaleString() + " favoris"));
       if (character.growth_pct !== null && character.growth_pct > 0)
         info.append(element("span", "trending-growth", "↗ +" + character.growth_pct + "%"));
       card.append(rank, art, info);
