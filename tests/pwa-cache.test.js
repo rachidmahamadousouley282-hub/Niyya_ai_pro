@@ -29,13 +29,13 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /visibilitychange/);
 });
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v86"/);
-  assert.ok(html.includes("/scripts/app.js?v=ios-signup-scroll-fix-v1-20261128"));
-  assert.ok(html.includes("/scripts/community.js?v=community-post-view-count-v2-20261128"));
+  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v87"/);
+  assert.ok(html.includes("/scripts/app.js?v=home-discover-badges-v2-20261128"));
+  assert.ok(html.includes("/scripts/community.js?v=community-tabs-badges-v2-20261128"));
 });
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
-  assert.ok(admin.includes("admin.css?v=team-entry-v1-20261128"));
+  assert.ok(admin.includes("admin.css?v=admin-image-review-v1-20261128"));
   assert.match(admin, /admin\.js\?v=admin-announcement-submit-v4-20261128/);
 });
 
