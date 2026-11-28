@@ -34,7 +34,7 @@ test("The app cache version is advanced when shell assets change", () => {
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
   assert.ok(admin.includes("admin.css?v=team-entry-v1-20261128"));
-  assert.match(admin, /admin\.js\?v=admin-dashboard-scope-fix-v3-20261128/);
+  assert.match(admin, /admin\.js\?v=admin-announcement-submit-v4-20261128/);
 });
 
 

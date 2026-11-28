@@ -111,7 +111,7 @@ test("Admin dashboard appears before secondary panels finish loading and offers 
   assert.match(script, /Promise\.allSettled\(\[platformRequest, trafficRequest\]\)/);
   assert.match(script, /Le serveur met trop de temps à répondre/);
   assert.match(script, /button\.textContent = "Réessayer"/);
-  assert.match(html, /admin\.js\?v=admin-dashboard-scope-fix-v3-20261128/);
+  assert.match(html, /admin\.js\?v=admin-announcement-submit-v4-20261128/);
 });
 
 
@@ -138,8 +138,8 @@ test("Admin dashboard starts with the responsive 7-day view and avoids repeated 
   assert.ok(pendingRendererStart >= 0 && pendingRendererStart < loadStart, "pending renderer must be top-level");
   assert.match(script, /async function requestJson\(url, timeoutMs = 20000\)/);
   assert.doesNotMatch(script, /setInterval\([\s\S]*?load\(currentDays\)/);
-  const submitStart = script.indexOf('announcementForm?.addEventListener("submit"');
-  const submitEnd = script.indexOf('document.getElementById("reload-official-announcements")', submitStart);
+  const submitStart = script.indexOf("async function publishOfficialAnnouncement(event)");
+  const submitEnd = script.indexOf("// Bind publication before analytics", submitStart);
   const submitHandler = script.slice(submitStart, submitEnd);
   assert.match(submitHandler, /event\.stopPropagation\(\)/);
   assert.match(submitHandler, /loadOfficialAnnouncements\(\)/);
