@@ -1781,14 +1781,17 @@ function openCreateMenu() {
     const resource=event.detail?.resource||"all",now=Date.now();
     if(now-lastFreshnessRefresh<1200)return;
     lastFreshnessRefresh=now;
-    if(["characters","favorites","all"].includes(resource))loadCharacters();
+    if(["characters","favorites"].includes(resource))refreshDiscoveryQuietly();
+    else if(resource==="all")loadCharacters();
     else if(resource==="chat"){refreshQuota();loadTrending();}
     else if(resource==="analytics")loadTrending();
     if(["profile","community","all"].includes(resource))refreshNotificationBadge();
   });
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden)return;
-    loadCharacters();loadTrending();refreshQuota();refreshNotificationBadge();
+    if(grid.getAttribute("aria-busy")==="true")loadCharacters();
+    else refreshDiscoveryQuietly();
+    loadTrending();refreshQuota();refreshNotificationBadge();
   });
 
   document.getElementById("create-character").addEventListener("click", () => openCreator());
@@ -1928,7 +1931,35 @@ function openCreateMenu() {
     }
   }
 
+  let quietDiscoveryRefreshInProgress=false;
+  async function refreshDiscoveryQuietly(){
+    if(document.hidden||quietDiscoveryRefreshInProgress)return;
+    quietDiscoveryRefreshInProgress=true;
+    try{
+      await accessReady;
+      const data=await window.NiyyaAPI.getCharacters();
+      const nextCharacters=Array.isArray(data.characters)?data.characters:[];
+      let nextFavorites=new Set(favoriteIds);
+      try{
+        await window.NiyyaAPI.getSession();
+        const favorites=await window.NiyyaAPI.getFavorites();
+        nextFavorites=new Set((favorites.favorites||[]).map(character=>character.id));
+      }catch{}
+      const changed=JSON.stringify(nextCharacters)!==JSON.stringify(characters)||
+        JSON.stringify([...nextFavorites].sort())!==JSON.stringify([...favoriteIds].sort());
+      characters=nextCharacters;favoriteIds=nextFavorites;
+      if(changed){renderCategories();renderCharacters();await renderActiveCompanions();}
+      await loadTrending();
+    }catch(error){
+      console.warn("Actualisation silencieuse de la découverte indisponible :",error.message);
+    }finally{quietDiscoveryRefreshInProgress=false;}
+  }
+
   loadCharacters();
+  window.setInterval(()=>{
+    if(document.hidden)return;
+    refreshDiscoveryQuietly();refreshQuota();refreshNotificationBadge();
+  },120000);
 
   console.log("NIYYA.ai V2 — Interface initialisée.");
 });

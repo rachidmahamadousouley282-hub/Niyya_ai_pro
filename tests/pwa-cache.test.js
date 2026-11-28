@@ -21,6 +21,13 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
   }
 });
 
+test("Discovery data refreshes quietly after live changes and when returning to the app", () => {
+  const app = fs.readFileSync(path.join(__dirname, "../public/scripts/app.js"), "utf8");
+  assert.match(app, /refreshDiscoveryQuietly/);
+  assert.match(app, /quietDiscoveryRefreshInProgress/);
+  assert.match(app, /setInterval\([\s\S]*?120000/);
+  assert.match(app, /visibilitychange/);
+});
 test("The app cache version is advanced when shell assets change", () => {
   assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v75"/);
 });
