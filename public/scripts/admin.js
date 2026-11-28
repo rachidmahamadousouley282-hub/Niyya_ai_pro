@@ -232,57 +232,56 @@
     if (message) message.textContent = "Statistiques actualisées.";
   }
 
+  async function loadPendingCharacters() {
+  const container=document.getElementById("pending-characters");if(!container)return;
+  container.replaceChildren();const loading=document.createElement("p");loading.className="admin-report-empty";loading.textContent="Chargement des personnages à vérifier…";container.append(loading);
+  try{
+    const response=await fetch("/api/characters/moderation/pending",{credentials:"same-origin",headers:{Accept:"application/json"},cache:"no-store"});
+    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Impossible de charger les demandes.");
+    renderPendingCharacters(data.characters||[]);
+  }catch(error){container.replaceChildren();const message=document.createElement("p");message.className="admin-report-empty";message.textContent=error.message||"Erreur de chargement.";container.append(message);}
+  }
+  function renderPendingCharacters(items){
+  const container=document.getElementById("pending-characters");container.replaceChildren();
+  if(!items.length){const empty=document.createElement("p");empty.className="admin-report-empty";empty.textContent="Aucun personnage en attente. La file de vérification est à jour.";container.append(empty);return;}
+  items.forEach(character=>{
+    const card=document.createElement("article");card.className="admin-character-review-card";
+    const heading=document.createElement("div");heading.className="admin-character-review-heading";
+    const title=document.createElement("strong");title.textContent=character.name||"Personnage sans nom";
+    const category=document.createElement("span");category.className="admin-report-reason";category.textContent=character.category||"original";heading.append(title,category);
+    const meta=document.createElement("p");meta.className="admin-report-meta";meta.textContent="Créé par "+(character.creator_pseudonym||"Membre")+" · "+(character.created_at?new Date(character.created_at).toLocaleString("fr-FR"):"Date inconnue");
+    const teaser=document.createElement("p");teaser.className="admin-report-body";teaser.textContent=character.tagline||character.short_bio||"Aucune description courte.";
+    const details=document.createElement("details");details.className="admin-character-review-details";
+    const summary=document.createElement("summary");summary.textContent="Lire le dossier complet";details.append(summary);
+    [["Présentation",character.short_bio],["Histoire",character.backstory],["Personnalité",character.personality_prompt],["Scénario",character.scenario],["Message d’accueil",character.greeting],["Traits",(character.personality_traits||[]).join(", ")],["Mots-clés",(character.tags||[]).join(", ")]].forEach(([label,value])=>{
+      const field=document.createElement("div");field.className="admin-character-review-field";
+      const strong=document.createElement("strong");strong.textContent=label;
+      const text=document.createElement("p");text.textContent=value||"Non renseigné.";field.append(strong,text);details.append(field);
+    });
+    const reason=document.createElement("textarea");reason.rows=2;reason.maxLength=500;reason.minLength=5;reason.placeholder="Motif du refus (obligatoire, 5 à 500 caractères)…";reason.setAttribute("aria-label","Motif du refus");
+    const actions=document.createElement("div");actions.className="admin-character-review-actions";
+    const approve=document.createElement("button");approve.type="button";approve.className="admin-character-approve";approve.textContent="Approuver et rendre public";
+    const reject=document.createElement("button");reject.type="button";reject.className="admin-character-reject";reject.textContent="Refuser";
+    const feedback=document.createElement("p");feedback.className="admin-report-feedback";feedback.setAttribute("role","status");
+    const decide=async decision=>{
+      if(approve.disabled||reject.disabled)return;
+      if(decision==="reject"&&reason.value.trim().length<5){feedback.textContent="Ajoute un motif précis pour aider le créateur.";reason.focus();return;}
+      approve.disabled=true;reject.disabled=true;feedback.textContent="Enregistrement de la décision…";
+      try{
+        const response=await fetch("/api/characters/"+encodeURIComponent(character.id)+"/moderation",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({decision,reason:reason.value.trim()})});
+        const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Impossible d’enregistrer la décision.");
+        card.remove();if(!container.querySelector(".admin-character-review-card"))renderPendingCharacters([]);
+      }catch(error){feedback.textContent=error.message||"Erreur.";approve.disabled=false;reject.disabled=false;}
+    };
+    approve.addEventListener("click",()=>decide("approve"));reject.addEventListener("click",()=>decide("reject"));
+    actions.append(approve,reject);card.append(heading,meta,teaser,details,reason,actions,feedback);container.append(card);
+  });
+  }
+
   async function load(days = currentDays) {
     currentDays = days;
     dashboard.hidden = false;
     showDashboardMessage("Ouverture du tableau de bord…");
-    async function loadPendingCharacters() {
-    const container=document.getElementById("pending-characters");if(!container)return;
-    container.replaceChildren();const loading=document.createElement("p");loading.className="admin-report-empty";loading.textContent="Chargement des personnages à vérifier…";container.append(loading);
-    try{
-      const response=await fetch("/api/characters/moderation/pending",{credentials:"same-origin",headers:{Accept:"application/json"},cache:"no-store"});
-      const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Impossible de charger les demandes.");
-      renderPendingCharacters(data.characters||[]);
-    }catch(error){container.replaceChildren();const message=document.createElement("p");message.className="admin-report-empty";message.textContent=error.message||"Erreur de chargement.";container.append(message);}
-  }
-  function renderPendingCharacters(items){
-    const container=document.getElementById("pending-characters");container.replaceChildren();
-    if(!items.length){const empty=document.createElement("p");empty.className="admin-report-empty";empty.textContent="Aucun personnage en attente. La file de vérification est à jour.";container.append(empty);return;}
-    items.forEach(character=>{
-      const card=document.createElement("article");card.className="admin-character-review-card";
-      const heading=document.createElement("div");heading.className="admin-character-review-heading";
-      const title=document.createElement("strong");title.textContent=character.name||"Personnage sans nom";
-      const category=document.createElement("span");category.className="admin-report-reason";category.textContent=character.category||"original";heading.append(title,category);
-      const meta=document.createElement("p");meta.className="admin-report-meta";meta.textContent="Créé par "+(character.creator_pseudonym||"Membre")+" · "+(character.created_at?new Date(character.created_at).toLocaleString("fr-FR"):"Date inconnue");
-      const teaser=document.createElement("p");teaser.className="admin-report-body";teaser.textContent=character.tagline||character.short_bio||"Aucune description courte.";
-      const details=document.createElement("details");details.className="admin-character-review-details";
-      const summary=document.createElement("summary");summary.textContent="Lire le dossier complet";details.append(summary);
-      [["Présentation",character.short_bio],["Histoire",character.backstory],["Personnalité",character.personality_prompt],["Scénario",character.scenario],["Message d’accueil",character.greeting],["Traits",(character.personality_traits||[]).join(", ")],["Mots-clés",(character.tags||[]).join(", ")]].forEach(([label,value])=>{
-        const field=document.createElement("div");field.className="admin-character-review-field";
-        const strong=document.createElement("strong");strong.textContent=label;
-        const text=document.createElement("p");text.textContent=value||"Non renseigné.";field.append(strong,text);details.append(field);
-      });
-      const reason=document.createElement("textarea");reason.rows=2;reason.maxLength=500;reason.minLength=5;reason.placeholder="Motif du refus (obligatoire, 5 à 500 caractères)…";reason.setAttribute("aria-label","Motif du refus");
-      const actions=document.createElement("div");actions.className="admin-character-review-actions";
-      const approve=document.createElement("button");approve.type="button";approve.className="admin-character-approve";approve.textContent="Approuver et rendre public";
-      const reject=document.createElement("button");reject.type="button";reject.className="admin-character-reject";reject.textContent="Refuser";
-      const feedback=document.createElement("p");feedback.className="admin-report-feedback";feedback.setAttribute("role","status");
-      const decide=async decision=>{
-        if(approve.disabled||reject.disabled)return;
-        if(decision==="reject"&&reason.value.trim().length<5){feedback.textContent="Ajoute un motif précis pour aider le créateur.";reason.focus();return;}
-        approve.disabled=true;reject.disabled=true;feedback.textContent="Enregistrement de la décision…";
-        try{
-          const response=await fetch("/api/characters/"+encodeURIComponent(character.id)+"/moderation",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({decision,reason:reason.value.trim()})});
-          const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Impossible d’enregistrer la décision.");
-          card.remove();if(!container.querySelector(".admin-character-review-card"))renderPendingCharacters([]);
-        }catch(error){feedback.textContent=error.message||"Erreur.";approve.disabled=false;reject.disabled=false;}
-      };
-      approve.addEventListener("click",()=>decide("approve"));reject.addEventListener("click",()=>decide("reject"));
-      actions.append(approve,reject);card.append(heading,meta,teaser,details,reason,actions,feedback);container.append(card);
-    });
-  }
-
-
   document.querySelectorAll("[data-days]").forEach(button =>
       button.classList.toggle("active", Number(button.dataset.days) === days));
 

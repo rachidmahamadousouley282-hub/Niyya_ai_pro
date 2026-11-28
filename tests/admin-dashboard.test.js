@@ -124,6 +124,11 @@ test("Admin dashboard starts with the responsive 7-day view and avoids repeated 
   assert.match(html, /data-days="7" class="active"/);
   assert.match(html, /data-days="30">30 jours/);
   assert.match(script, /let currentDays = 7/);
+  const loadStart = script.indexOf("async function load(days = currentDays)");
+  const pendingLoaderStart = script.indexOf("async function loadPendingCharacters()");
+  const pendingRendererStart = script.indexOf("function renderPendingCharacters(items)");
+  assert.ok(pendingLoaderStart >= 0 && pendingLoaderStart < loadStart, "pending loader must be top-level");
+  assert.ok(pendingRendererStart >= 0 && pendingRendererStart < loadStart, "pending renderer must be top-level");
   assert.match(script, /async function requestJson\(url, timeoutMs = 20000\)/);
   assert.doesNotMatch(script, /setInterval\([\s\S]*?load\(currentDays\)/);
   const submitStart = script.indexOf('announcementForm?.addEventListener("submit"');
