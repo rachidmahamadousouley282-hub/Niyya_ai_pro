@@ -13,7 +13,7 @@ test("Team workspace has a desktop-first team and invitation interface",()=>{
  assert.ok(js.includes("/api/team/invitations"));assert.match(js,/navigator.clipboard/);
 });
 test("Team invitations are hashed, time-limited and bound to the invited account email",()=>{
- assert.match(route,/randomBytes(32)/);assert.match(route,/createHash("sha256")/);assert.match(route,/INTERVAL '7 days'/);
+ assert.ok(route.includes("randomBytes(32)"));assert.ok(route.includes('createHash("sha256")'));assert.match(route,/INTERVAL '7 days'/);
  assert.match(route,/req.user.email.*invited_email/);assert.match(route,/accepted_at IS NULL/);
 });
 test("Only founders can manage team members, roles and invitations",()=>{
