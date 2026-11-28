@@ -155,7 +155,8 @@ test("Admin registration queue is protected and supports explicit approve or rej
   assert.match(route, /router\.get\("\/registrations"/);
   assert.match(route, /router\.patch\("\/registrations\/:id"/);
   assert.match(route, /req\.user\.role !== "admin"/);
-  assert.match(route, /SET verification_status = \$2, updated_at = NOW\(\)/);\n  assert.doesNotMatch(route, /SET verification_status = \$2, is_verified/);
+  assert.match(route, /SET verification_status = \$2, updated_at = NOW\(\)/);
+  assert.doesNotMatch(route, /SET verification_status = \$2, is_verified/);
   assert.match(route, /email_verified_at/);
 });
 
@@ -164,5 +165,7 @@ test("Admin dashboard includes a dedicated image moderation queue", () => {
   assert.match(html, /id="image-post-review"/);
   assert.match(html, /id="image-post-queue"/);
   assert.match(script, /\/api\/community\/moderation\/image-posts/);
-  assert.match(script, /\/api\/community\/moderation\/image-posts\//);\n  assert.match(script, /loadImagePostQueue\(\);/);\n  assert.match(script, /reload-image-posts/);
+  assert.match(script, /\/api\/community\/moderation\/image-posts\//);
+  assert.match(script, /loadImagePostQueue\(\);/);
+  assert.match(script, /reload-image-posts/);
 });
