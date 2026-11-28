@@ -14,7 +14,7 @@
       under13: "NIYYA est accessible à partir de 13 ans. Si tu as moins de 13 ans, ne crée pas de compte.",
       pseudo: "Pseudo",
       pseudoHint: "3 à 20 caractères : lettres, chiffres ou _",
-      country: "Code pays (2 lettres)",
+      country: "Pays",
       language: "Langue",
       consent: "J’ai lu et j’accepte les Conditions d’utilisation et la Politique de confidentialité.",
       terms: "Conditions d’utilisation",
@@ -35,7 +35,7 @@
       under13: "NIYYA is available from age 13. If you are under 13, do not create an account.",
       pseudo: "Username",
       pseudoHint: "3–20 characters: letters, numbers or _",
-      country: "Country code (2 letters)",
+      country: "Country",
       language: "Language",
       consent: "I have read and accept the Terms of Use and Privacy Policy.",
       terms: "Terms of Use",
@@ -56,7 +56,7 @@
       under13: "NIYYA está disponible a partir de los 13 años. Si tienes menos de 13, no crees una cuenta.",
       pseudo: "Nombre de usuario",
       pseudoHint: "3–20 caracteres: letras, números o _",
-      country: "Código de país (2 letras)",
+      country: "País",
       language: "Idioma",
       consent: "He leído y acepto los Términos de uso y la Política de privacidad.",
       terms: "Términos de uso",
@@ -77,7 +77,7 @@
       under13: "NIYYA متاحة ابتداءً من عمر 13 عامًا. إذا كان عمرك أقل من 13 عامًا، فلا تنشئ حسابًا.",
       pseudo: "اسم المستخدم",
       pseudoHint: "من 3 إلى 20 حرفًا أو رقمًا أو _",
-      country: "رمز الدولة (حرفان)",
+      country: "الدولة",
       language: "اللغة",
       consent: "قرأت شروط الاستخدام وسياسة الخصوصية وأوافق عليهما.",
       terms: "شروط الاستخدام",
@@ -152,15 +152,32 @@
     const countryLabel = node("label", "onboarding-field");
     countryLabel.append(node("span", "onboarding-label", t.country));
     const country = node("input", "language-select");
-    country.name = "country";
+    country.type = "search";
+    country.name = "countryName";
     country.required = true;
-    country.minLength = 2;
-    country.maxLength = 2;
-    country.pattern = "[A-Za-z]{2}";
-    country.autocomplete = "country";
-    country.placeholder = "NE";
-    country.addEventListener("input", () => { country.value = country.value.toUpperCase(); });
-    countryLabel.append(country);
+    country.autocomplete = "country-name";
+    country.placeholder = language === "en" ? "Search for a country…" : language === "es" ? "Buscar un país…" : language === "ar" ? "ابحث عن دولة…" : "Rechercher un pays…";
+    country.setAttribute("list", "niyya-country-options");
+    const countryOptions = node("datalist");
+    countryOptions.id = "niyya-country-options";
+    const countryCodeByName = new Map();
+    const displayNames = typeof Intl.DisplayNames === "function"
+      ? new Intl.DisplayNames([language], { type: "region" })
+      : null;
+    const countryCodes = ["AD","AE","AF","AG","AI","AL","AM","AO","AQ","AR","AS","AT","AU","AW","AX","AZ","BA","BB","BD","BE","BF","BG","BH","BI","BJ","BL","BM","BN","BO","BQ","BR","BS","BT","BV","BW","BY","BZ","CA","CC","CD","CF","CG","CH","CI","CK","CL","CM","CN","CO","CR","CU","CV","CW","CX","CY","CZ","DE","DJ","DK","DM","DO","DZ","EC","EE","EG","EH","ER","ES","ET","FI","FJ","FK","FM","FO","FR","GA","GB","GD","GE","GF","GG","GH","GI","GL","GM","GN","GP","GQ","GR","GS","GT","GU","GW","GY","HK","HM","HN","HR","HT","HU","ID","IE","IL","IM","IN","IO","IQ","IR","IS","IT","JE","JM","JO","JP","KE","KG","KH","KH","KI","KM","KN","KP","KR","KW","KY","KZ","LA","LB","LC","LI","LK","LR","LS","LT","LU","LV","LY","MA","MC","MD","ME","MF","MG","MH","MK","ML","MM","MN","MO","MP","MQ","MR","MS","MT","MU","MV","MW","MX","MY","MZ","NA","NC","NE","NF","NG","NI","NL","NO","NP","NR","NU","NZ","OM","PA","PE","PF","PG","PH","PK","PL","PM","PN","PR","PS","PT","PW","PY","QA","RE","RO","RS","RU","RW","SA","SB","SC","SD","SE","SG","SH","SI","SJ","SK","SL","SM","SN","SO","SR","SS","ST","SV","SX","SY","SZ","TC","TD","TF","TG","TH","TJ","TK","TL","TM","TN","TO","TR","TT","TV","TW","TZ","UA","UG","UM","US","UY","UZ","VA","VC","VE","VG","VI","VN","VU","WF","WS","YE","YT","ZA","ZM","ZW"];
+    countryCodes.forEach(code => {
+      const name = displayNames ? displayNames.of(code) : code;
+      const option = node("option");
+      option.value = name;
+      countryOptions.append(option);
+      countryCodeByName.set(name.toLocaleLowerCase(), code);
+    });
+    let selectedCountryCode = "";
+    country.addEventListener("input", () => {
+      selectedCountryCode = countryCodeByName.get(country.value.trim().toLocaleLowerCase()) || "";
+      country.setCustomValidity(selectedCountryCode ? "" : (language === "en" ? "Choose a country from the list." : language === "es" ? "Elige un país de la lista." : language === "ar" ? "اختر دولة من القائمة." : "Choisis un pays dans la liste."));
+    });
+    countryLabel.append(country, countryOptions);
 
     const languageLabel = node("label", "onboarding-field");
     languageLabel.append(node("span", "onboarding-label", t.language));
@@ -215,7 +232,7 @@
         await window.NiyyaAPI.completeOnboarding({
           ageBand: age.value,
           pseudonym: pseudo.value.trim(),
-          country: country.value.trim().toUpperCase(),
+          country: selectedCountryCode,
           language: languageSelect.value,
           acceptedTerms: consent.checked
         });
