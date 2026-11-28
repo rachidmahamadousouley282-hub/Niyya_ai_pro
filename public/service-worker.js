@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "niyya-shell-v73";
+const CACHE_NAME = "niyya-shell-v74";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -11,17 +11,17 @@ const SHELL_URLS = [
   "/styles/components.css?v=niyya-workspace-nav-v1-20261128",
   "/styles/responsive.css?v=responsive-safe-area-v1-20261127",
   "/scripts/i18n.js?v=niyya-workspace-nav-v1-20261128",
-  "/scripts/api.js?v=freshness-events-v1-20261128",
+  "/scripts/api.js?v=view-refresh-v1-20261128",
   "/scripts/analytics.js?v=site-traffic-v1-20261127",
   "/scripts/onboarding.js?v=signup-gate-v1-20261128",
   "/scripts/navigation.js?v=niyya-workspace-nav-v1-20261128",
-  "/scripts/app.js?v=trend-abuse-caps-v1-20261128",
+  "/scripts/app.js?v=creator-notifications-v1-20261128",
   "/styles/community.css?v=niyya-workspace-nav-v1-20261128",
   "/styles/home.css?v=black-minimal-v3-20261126",
   "/styles/experience.css?v=niyya-workspace-nav-v1-20261128",
   "/styles/comfort.css?v=niyya-stable-start-nav-v2-20261128",
-  "/scripts/community.js?v=moderation-i18n-v1-20261128",
-  "/scripts/pwa.js?v=niyya-pwa-v71-20261128"
+  "/scripts/community.js?v=creator-notifications-v1-20261128",
+  "/scripts/pwa.js?v=niyya-pwa-v72-20261128"
 ];
 
 self.addEventListener("install", event => {
