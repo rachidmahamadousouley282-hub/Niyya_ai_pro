@@ -48,11 +48,14 @@
     }
 
     if (!response.ok) {
-      throw new Error(
-        data.error || data.message || "Une erreur est survenue."
-      );
+      const error=new Error(data.error||data.message||"Une erreur est survenue.");
+      error.status=response.status;error.code=data.code||null;error.retryAt=data.retryAt||data.nextChangeAt||null;
+      throw error;
     }
-
+    if(config.method!=="GET"){
+      const resource=endpoint.startsWith("/characters")?"characters":endpoint.startsWith("/favorites")?"favorites":endpoint.startsWith("/chat")?"chat":endpoint.startsWith("/community")?"community":"all";
+      window.dispatchEvent(new CustomEvent("niyya:data-changed",{detail:{resource,method:config.method,endpoint}}));
+    }
     return data;
   }
 

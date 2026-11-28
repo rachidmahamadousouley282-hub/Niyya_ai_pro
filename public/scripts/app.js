@@ -1012,7 +1012,13 @@ document.addEventListener("DOMContentLoaded", () => {
         pseudo.value = profile.pseudonym || "";
         pseudo.minLength = 3; pseudo.maxLength = 20; pseudo.required = true;
         pseudo.pattern = "[A-Za-z0-9_]{3,20}";
-        pseudoLabel.append(pseudo);
+        const pseudoCooldown=element("small","account-field-hint","");
+        const nextPseudoChange=profile.next_pseudonym_change_at?new Date(profile.next_pseudonym_change_at):null;
+        if(nextPseudoChange&&nextPseudoChange.getTime()>Date.now()){
+          pseudo.readOnly=true;
+          pseudoCooldown.textContent="Pseudo verrouillé jusqu’au "+nextPseudoChange.toLocaleDateString("fr-FR")+". Ta présentation reste modifiable.";
+        }else pseudoCooldown.textContent="Le pseudo public peut être changé une fois tous les 30 jours.";
+        pseudoLabel.append(pseudo,pseudoCooldown);
         const bioLabel = element("label", "account-field", "Présentation");
         const bioInput = element("textarea", "account-input");
         bioInput.rows = 3; bioInput.maxLength = 180;
@@ -1041,6 +1047,7 @@ document.addEventListener("DOMContentLoaded", () => {
             avatar.textContent = profile.pseudonym.slice(0,1).toUpperCase();
             bio.textContent = profile.bio || "Aucune présentation pour le moment.";
             status.textContent = "Profil mis à jour.";
+            window.dispatchEvent(new CustomEvent("niyya:data-changed",{detail:{resource:"profile"}}));
           } catch (error) { status.textContent = error.message; }
           finally { save.disabled = false; }
         });
@@ -1731,8 +1738,9 @@ function openCreateMenu() {
           reviewStatus.textContent = "Envoi de la demande…";
           try {
             await window.NiyyaAPI.submitCharacter(savedCharacter.id);
-            reviewStatus.textContent = "Demande envoyée. Le personnage restera privé pendant sa vérification.";
-            review.textContent = "Demande envoyée";
+            reviewStatus.textContent = "Demande envoyée. Le personnage restera privé pendant sa vérification. Limite : 2 demandes sur 24 h.";
+            review.textContent = "Demande envoyée";review.disabled=true;
+            window.dispatchEvent(new CustomEvent("niyya:data-changed",{detail:{resource:"characters"}}));
           } catch (error) {
             review.disabled = false;
             reviewStatus.textContent = error.message || "Impossible d'envoyer la demande.";
@@ -1744,6 +1752,20 @@ function openCreateMenu() {
       }
     });
   }
+
+  let lastFreshnessRefresh=0;
+  window.addEventListener("niyya:data-changed",event=>{
+    const resource=event.detail?.resource||"all",now=Date.now();
+    if(now-lastFreshnessRefresh<1200)return;
+    lastFreshnessRefresh=now;
+    if(["characters","favorites","all"].includes(resource))loadCharacters();
+    else if(resource==="chat")refreshQuota();
+    if(["profile","community","all"].includes(resource))refreshNotificationBadge();
+  });
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)return;
+    loadTrending();refreshQuota();refreshNotificationBadge();
+  });
 
   document.getElementById("create-character").addEventListener("click", () => openCreator());
   document.getElementById("home-create-character")?.addEventListener("click", () => openCreator());

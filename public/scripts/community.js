@@ -75,6 +75,7 @@
       let data = {};
       try { data = await response.json(); } catch {}
       if (!response.ok) throw new Error(data.error || "Une erreur est survenue.");
+      if((options.method||"GET")!=="GET")window.dispatchEvent(new CustomEvent("niyya:data-changed",{detail:{resource:"community",endpoint:path}}));
       return data;
     };
     const communityTranslations = {
@@ -705,9 +706,9 @@
           data.notifications.forEach(item=>{
             const row=el("button","community-notification"+(!item.read_at?" unread":""));
             row.type="button";
-            const text=item.event_type==="follow"?"a commencé à te suivre":item.event_type==="like"?"a aimé ta publication":"a commenté ta publication";
+            const text=item.event_type==="follow"?"a commencé à te suivre":item.event_type==="like"?"a aimé ta publication":item.event_type==="comment"?"a commenté ta publication":item.event_type==="char_approved"?"a validé ton personnage : il est maintenant public.":"a refusé ton personnage. Consulte tes créations pour voir la suite.";
             row.append(el("span","community-notification-avatar",initials(item.actor_name)),el("span","community-notification-copy",(item.actor_name||"Un membre")+" "+text),el("time","community-date",dateLabel(item.created_at)));
-            row.addEventListener("click",()=>{if(item.actor_id)showProfile(item.actor_id);else if(item.post_id)setTab("mine");});
+            row.addEventListener("click",()=>{if(item.character_id){window.location.hash="profile";document.getElementById("profile-button")?.click();}else if(item.actor_id)showProfile(item.actor_id);else if(item.post_id)setTab("mine");});
             content.append(row);
           });
         }catch(error){content.replaceChildren(el("p","community-muted",error.message));}
@@ -891,7 +892,10 @@
         communityEventSource = null;
         if ("EventSource" in window) {
           communityEventSource = new EventSource("/api/community/events");
-          const onCommunityEvent = () => { queueCommunitySync(); window.dispatchEvent(new Event("niyya:notifications-updated")); };
+          const onCommunityEvent=()=>{
+            queueCommunitySync();window.dispatchEvent(new Event("niyya:notifications-updated"));
+            window.dispatchEvent(new CustomEvent("niyya:data-changed",{detail:{resource:"community"}}));
+          };
           communityEventSource.addEventListener("ready", onCommunityEvent);
           communityEventSource.addEventListener("feed_changed", onCommunityEvent);
           communityEventSource.addEventListener("activity", onCommunityEvent);
