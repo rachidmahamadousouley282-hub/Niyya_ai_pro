@@ -1776,7 +1776,7 @@ function openCreateMenu() {
     if(now-lastFreshnessRefresh<1200)return;
     lastFreshnessRefresh=now;
     if(["characters","favorites","all"].includes(resource))loadCharacters();
-    else if(resource==="chat")refreshQuota();
+    else if(resource==="chat"){refreshQuota();loadTrending();}
     if(["profile","community","all"].includes(resource))refreshNotificationBadge();
   });
   document.addEventListener("visibilitychange",()=>{

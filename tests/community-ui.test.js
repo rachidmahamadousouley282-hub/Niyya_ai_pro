@@ -238,5 +238,5 @@ test("Guest publication actions open the account or onboarding flow instead of s
 
 test("Personal profile badge flags are returned after a pseudonym change", () => {
   const routes = fs.readFileSync(path.join(__dirname, "../src/routes/community.routes.js"), "utf8");
-  assert.ok(routes.includes("RETURNING id, pseudonym, bio, created_at, is_official, is_verified, is_founder, (role = 'admin') AS is_admin"));
+  assert.ok(routes.includes("RETURNING id,pseudonym,bio,created_at,pseudonym_changed_at,(pseudonym_changed_at+INTERVAL '30 days') AS next_pseudonym_change_at,is_official,is_verified,is_founder,(role='admin') AS is_admin"));
 });
