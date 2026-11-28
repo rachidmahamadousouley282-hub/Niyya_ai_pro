@@ -319,11 +319,6 @@
   });
   }
 
-  async function load(days = currentDays) {
-    currentDays = days;
-    dashboard.hidden = false;
-    showDashboardMessage("Ouverture du tableau de bord…");
-
   async function loadRegistrationQueue() {
     const box = document.getElementById("registration-queue");
     if (!box) return;
@@ -414,6 +409,13 @@
       box.append(message);
     }
   }
+
+
+  async function load(days = currentDays) {
+    currentDays = days;
+    dashboard.hidden = false;
+    showDashboardMessage("Ouverture du tableau de bord…");
+
 
   document.querySelectorAll("[data-days]").forEach(button =>
       button.classList.toggle("active", Number(button.dataset.days) === days));
@@ -600,7 +602,8 @@
 
   document.querySelectorAll("[data-days]").forEach(button =>
     button.addEventListener("click", () => load(Number(button.dataset.days))));
-  document.getElementById("reload-registration-queue")?.addEventListener("click", loadRegistrationQueue);\n  document.getElementById("reload-community-reports")?.addEventListener("click", loadCommunityReports);
+  document.getElementById("reload-registration-queue")?.addEventListener("click", loadRegistrationQueue);
+  document.getElementById("reload-community-reports")?.addEventListener("click", loadCommunityReports);
   document.getElementById("reload-pending-characters")?.addEventListener("click", loadPendingCharacters);
   document.getElementById("reload-support-tickets")?.addEventListener("click", loadSupportTickets);
   document.getElementById("export-csv").addEventListener("click", () => {
@@ -742,6 +745,8 @@
   });
   document.getElementById("reload-official-announcements")?.addEventListener("click", loadOfficialAnnouncements);
   loadOfficialAnnouncements();
+
+  loadRegistrationQueue();
 
   // Analytics refresh is user-triggered only; returning from another page must not restart a slow dashboard request.
   load();
