@@ -323,7 +323,7 @@ router.patch("/registrations/:id", requireAuth, async (req, res) => {
     const result = await query(
       `WITH updated AS (
          UPDATE public.users
-         SET verification_status = $2, is_verified = $3, updated_at = NOW()
+         SET verification_status = $2, updated_at = NOW()
          WHERE id = $1 AND is_guest = FALSE AND role = 'user' AND onboarded_at IS NOT NULL
          RETURNING id, pseudonym, verification_status, is_verified
        ), notified AS (
@@ -332,7 +332,7 @@ router.patch("/registrations/:id", requireAuth, async (req, res) => {
          RETURNING recipient_user_id
        )
        SELECT updated.* FROM updated LEFT JOIN notified ON notified.recipient_user_id = updated.id`,
-      [id, decision, decision === "approved", req.user.id, decision === "approved" ? "account_approved" : "account_rejected"]
+      [id, decision, req.user.id, decision === "approved" ? "account_approved" : "account_rejected"]
     );
     if (!result.rows.length) {
       return res.status(404).json({ error: "Ce profil est introuvable ou ne peut pas être examiné." });
