@@ -47,7 +47,7 @@
       data.invitations.forEach(invite=>{const row=make("div","invitation-row"),info=make("div"),name=make("strong","",invite.invited_email),meta=make("small","",(roleLabels[invite.team_role]||invite.team_role)+" · expire le "+date(invite.expires_at)),cancel=make("button","","Annuler");info.append(name,meta);cancel.type="button";cancel.addEventListener("click",async()=>{cancel.disabled=true;try{await api("/api/team/invitations/"+encodeURIComponent(invite.id),{method:"DELETE"});showOk("Invitation annulée.");await loadInvitations();}catch(e){showError(e.message);cancel.disabled=false;}});row.append(info,cancel);box.append(row);});
     }catch(e){box.replaceChildren(make("p","muted",e.message));}
   }
-  const params=new URLSearchParams(location.search);const inviteToken=params.get("invite");
+  const params=new URLSearchParams(location.search);let inviteToken=params.get("invite");
   let currentMember=null;
   async function start(){
     try{
@@ -64,7 +64,7 @@
   }
   $("team-accept-invite").addEventListener("click",async()=>{
     const button=$("team-accept-invite");button.disabled=true;$("team-invite-feedback").textContent="Vérification de l'invitation…";
-    try{const result=await api("/api/team/invitations/accept",{method:"POST",body:JSON.stringify({token:inviteToken})});$("team-invite-feedback").textContent=result.message;history.replaceState(null,"","/team.html");await start();}
+    try{const result=await api("/api/team/invitations/accept",{method:"POST",body:JSON.stringify({token:inviteToken})});$("team-invite-feedback").textContent=result.message;history.replaceState(null,"","/team.html");inviteToken=null;$("team-invite-accept").hidden=true;await start();}
     catch(e){$("team-invite-feedback").textContent=e.message;}finally{button.disabled=false;}
   });
   $("team-invite-form")?.addEventListener("submit",async event=>{
