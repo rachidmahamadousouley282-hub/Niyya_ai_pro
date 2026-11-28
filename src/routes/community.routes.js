@@ -94,6 +94,7 @@ router.get("/feed", optionalAuth, async (req, res) => {
       "SELECT p.id, p.body, p.visibility, (p.media_data IS NOT NULL) AS has_image, p.media_mime, p.created_at, u.id AS author_id, u.pseudonym AS author_name, u.is_official, u.is_verified, u.is_founder, (u.role = 'admin') AS author_is_admin, " +
       "(SELECT COUNT(*)::int FROM public.community_post_likes l WHERE l.post_id = p.id) AS like_count, " +
       "(SELECT COUNT(*)::int FROM public.community_comments c WHERE c.post_id = p.id AND c.status = 'published') AS comment_count, " +
+      "(SELECT COUNT(*)::int FROM public.community_post_view_events v WHERE v.post_id = p.id) AS view_count, " +
       "EXISTS (SELECT 1 FROM public.community_post_likes l WHERE l.post_id = p.id AND l.user_id = $3) AS liked_by_me, " +
       "EXISTS (SELECT 1 FROM public.community_follows f WHERE f.follower_user_id = $3 AND f.followed_user_id = u.id) AS is_following " +
       "FROM public.community_posts p JOIN public.users u ON u.id = p.author_user_id " +
@@ -300,6 +301,36 @@ router.post("/posts/:postId/like", requireAuth, sameOrigin, writeLimiter, async 
   }
 });
 
+router.post("/posts/:postId/view", requireAuth, sameOrigin, writeLimiter, async (req, res) => {
+  if (!validId(req.params.postId)) return res.status(400).json({ error: "Publication invalide." });
+  try {
+    const target = await query(
+      "SELECT p.id, p.author_user_id FROM public.community_posts p " +
+      "WHERE p.id=$1 AND p.status='published' AND p.visibility='public' " +
+      "AND NOT EXISTS (SELECT 1 FROM public.community_blocks b WHERE " +
+      "(b.blocker_user_id=$2 AND b.blocked_user_id=p.author_user_id) OR " +
+      "(b.blocker_user_id=p.author_user_id AND b.blocked_user_id=$2)) LIMIT 1",
+      [req.params.postId, req.user.id]
+    );
+    if (!target.rows.length) return res.status(404).json({ error: "Publication introuvable." });
+    if (target.rows[0].author_user_id !== req.user.id) {
+      await query(
+        "INSERT INTO public.community_post_view_events (user_id, post_id) VALUES ($1,$2) " +
+        "ON CONFLICT (user_id, post_id, view_date) DO NOTHING",
+        [req.user.id, req.params.postId]
+      );
+    }
+    const count = await query(
+      "SELECT COUNT(*)::int AS view_count FROM public.community_post_view_events WHERE post_id=$1",
+      [req.params.postId]
+    );
+    return res.status(200).json({ success: true, counted: target.rows[0].author_user_id !== req.user.id, viewCount: count.rows[0].view_count });
+  } catch (error) {
+    console.error("Erreur de comptage des vues :", error.message);
+    return res.status(500).json({ error: "Impossible d'enregistrer cette vue." });
+  }
+});
+
 router.get("/posts/:postId/comments", optionalAuth, async (req, res) => {
   if (!validId(req.params.postId)) return res.status(400).json({ error: "Publication invalide." });
   try {
@@ -486,6 +517,7 @@ router.get("/profiles/:userId/posts", optionalAuth, async (req,res) => {
       "SELECT p.id,p.body,p.visibility,(p.media_data IS NOT NULL) AS has_image,p.media_mime,p.created_at,u.id AS author_id,u.pseudonym AS author_name,u.is_founder,"+
       "(SELECT COUNT(*)::int FROM public.community_post_likes l WHERE l.post_id=p.id) AS like_count,"+
       "(SELECT COUNT(*)::int FROM public.community_comments c WHERE c.post_id=p.id AND c.status='published') AS comment_count,"+
+      "(SELECT COUNT(*)::int FROM public.community_post_view_events v WHERE v.post_id=p.id) AS view_count,"+
       "EXISTS(SELECT 1 FROM public.community_post_likes l WHERE l.post_id=p.id AND l.user_id=$2) AS liked_by_me "+
       "FROM public.community_posts p JOIN public.users u ON u.id=p.author_user_id "+
       "WHERE p.author_user_id=$1 AND p.status='published' AND (p.visibility='public' OR $1=$2) "+

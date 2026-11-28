@@ -20,6 +20,7 @@ test("Community API exposes feed, profiles, posts, comments, follows and reports
   assert.equal(has("post", "/posts"), true);
   assert.equal(has("post", "/profiles/:userId/follow"), true);
   assert.equal(has("post", "/posts/:postId/like"), true);
+  assert.equal(has("post", "/posts/:postId/view"), true);
   assert.equal(has("get", "/posts/:postId/comments"), true);
   assert.equal(has("post", "/posts/:postId/comments"), true);
   assert.equal(has("post", "/posts/:postId/report"), true);
@@ -84,4 +85,14 @@ test("Profile PATCH returns identity flags needed to preserve badges immediately
   assert.match(source,/pseudonym_changed_at<=NOW\(\)-INTERVAL '30 days'/);
   assert.match(source,/pseudonym_change_cooldown/);
   assert.match(source,/next_pseudonym_change_at/);
+});
+
+
+test("Community post view counts are deduplicated per member and day", () => {
+  const migration = fs.readFileSync(path.join(__dirname, "../database/migrations/0024_community_post_views.sql"), "utf8");
+  const source = fs.readFileSync(path.join(__dirname, "../src/routes/community.routes.js"), "utf8");
+  assert.match(migration, /PRIMARY KEY \(user_id, post_id, view_date\)/);
+  assert.match(source, /ON CONFLICT \(user_id, post_id, view_date\) DO NOTHING/);
+  assert.match(source, /author_user_id !== req\.user\.id/);
+  assert.match(source, /AS view_count/);
 });

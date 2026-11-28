@@ -1099,7 +1099,7 @@ document.addEventListener("DOMContentLoaded", () => {
             );
             card.append(meta, element("p", "niyya-profile-post-body", post.body || ""));
             if (post.has_image) card.append(element("span", "niyya-profile-activity-note", "📷 Image jointe"));
-            const metrics = element("span", "niyya-profile-activity-note", String(post.like_count || 0) + " J’aime · " + String(post.comment_count || 0) + " commentaires");
+            const metrics = element("span", "niyya-profile-activity-note", String(post.like_count || 0) + " J’aime · " + String(post.comment_count || 0) + " commentaires · 👁 " + String(post.view_count || 0) + " vues");
             card.append(metrics);
             const actions = element("div", "niyya-profile-activity-actions");
             const remove = element("button", "niyya-profile-delete-post", "Supprimer");

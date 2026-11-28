@@ -567,7 +567,8 @@
           try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard){await navigator.clipboard.writeText(shareData.text+" "+shareData.url);share.textContent="Lien copié";}}
           catch{}
         });
-        actions.append(like,commentsButton,share);
+        const views=el("span","community-muted","👁 "+String(post.view_count||0)+" vues");
+        actions.append(like,commentsButton,share,views);
         if(myId===post.author_id){
           const del=el("button","community-action community-report","Supprimer");
           del.type="button";del.addEventListener("click",async()=>{
@@ -587,6 +588,25 @@
         const comments=el("div","community-comments");comments.hidden=true;
         commentsButton.addEventListener("click",async()=>{comments.hidden=!comments.hidden;if(!comments.hidden&&!comments.dataset.loaded)await loadComments(post,comments);});
         card.append(comments);
+        if(post.visibility==="public" && typeof IntersectionObserver==="function"){
+          let recorded=false;
+          const observer=new IntersectionObserver(entries=>{
+            if(recorded)return;
+            const visible=entries.some(entry=>entry.isIntersecting&&entry.intersectionRatio>=0.5);
+            if(!visible)return;
+            recorded=true;observer.disconnect();
+            fetch("/api/community/posts/"+encodeURIComponent(post.id)+"/view",{
+              method:"POST",credentials:"same-origin",headers:{Accept:"application/json"}
+            }).then(async response=>{
+              const data=await response.json().catch(()=>({}));
+              if(response.ok&&Number.isFinite(Number(data.viewCount))){
+                post.view_count=Number(data.viewCount);
+                views.textContent="👁 "+post.view_count+" vues";
+              }
+            }).catch(()=>{});
+          },{threshold:0.5});
+          observer.observe(card);
+        }
         return card;
       }
 
