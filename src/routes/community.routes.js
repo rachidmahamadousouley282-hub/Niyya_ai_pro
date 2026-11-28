@@ -536,7 +536,7 @@ router.get("/search", optionalAuth, async (req,res)=>{
 router.get("/notifications", requireAuth, async(req,res)=>{
   try{
     const result=await query(
-      "SELECT n.id,n.event_type,n.created_at,n.read_at,n.post_id,n.character_id,u.id AS actor_id,u.pseudonym AS actor_name "+
+      "SELECT n.id,n.event_type,n.created_at,n.read_at,n.post_id,n.character_id,u.id AS actor_id,CASE WHEN u.is_official THEN 'NIYYA OFFICIEL' ELSE u.pseudonym END AS actor_name,u.is_official AS actor_is_official,u.is_verified AS actor_is_verified "+
       "FROM public.community_notifications n LEFT JOIN public.users u ON u.id=n.actor_user_id "+
       "WHERE n.recipient_user_id=$1 ORDER BY n.created_at DESC LIMIT 40",[req.user.id]);
     return res.json({success:true,notifications:result.rows,unread_count:result.rows.filter(x=>!x.read_at).length});

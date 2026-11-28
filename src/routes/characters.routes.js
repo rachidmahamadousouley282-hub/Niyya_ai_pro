@@ -403,8 +403,8 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
               AND publication_status='pending' AND status='active'
             RETURNING id,owner_user_id,name,publication_status,visibility,published_at
           ), notified AS (
-            INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id)
-            SELECT owner_user_id,$2,'char_approved',id FROM decided RETURNING id
+            INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id,moderator_user_id)
+            SELECT owner_user_id,'00000000-0000-4000-8000-000000000015'::uuid,'char_approved',id,$2 FROM decided RETURNING id
           )
           SELECT d.id,d.owner_user_id,d.name,d.publication_status,d.visibility,d.published_at
           FROM decided d LEFT JOIN notified n ON TRUE`,
@@ -418,8 +418,8 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
               AND publication_status='pending' AND status='active'
             RETURNING id,owner_user_id,name,publication_status,visibility,published_at
           ), notified AS (
-            INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id)
-            SELECT owner_user_id,$3,'char_rejected',id FROM decided RETURNING id
+            INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id,moderator_user_id)
+            SELECT owner_user_id,'00000000-0000-4000-8000-000000000015'::uuid,'char_rejected',id,$3 FROM decided RETURNING id
           )
           SELECT d.id,d.owner_user_id,d.name,d.publication_status,d.visibility,d.published_at
           FROM decided d LEFT JOIN notified n ON TRUE`,

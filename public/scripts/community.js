@@ -713,7 +713,7 @@
             const row=el("button","community-notification"+(!item.read_at?" unread":""));
             row.type="button";
             const text=item.event_type==="follow"?"a commencé à te suivre":item.event_type==="like"?"a aimé ta publication":item.event_type==="comment"?"a commenté ta publication":item.event_type==="char_approved"?"a validé ton personnage : il est maintenant public.":"a refusé ton personnage. Consulte tes créations pour voir la suite.";
-            row.append(el("span","community-notification-avatar",initials(item.actor_name)),el("span","community-notification-copy",(item.actor_name||"Un membre")+" "+text),el("time","community-date",dateLabel(item.created_at)));
+            row.append(el("span","community-notification-avatar",initials(item.actor_name)),el("span","community-notification-copy",(item.actor_name||"Un membre")+(item.actor_is_official&&item.actor_is_verified?" ✓":"")+" "+text),el("time","community-date",dateLabel(item.created_at)));
             row.addEventListener("click",()=>{if(item.character_id){window.dispatchEvent(new Event("niyya:open-my-characters"));}else if(item.actor_id)showProfile(item.actor_id);else if(item.post_id)setTab("mine");});
             content.append(row);
           });

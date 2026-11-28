@@ -168,6 +168,8 @@ test("Le refus utilise des statuts SQL littéraux, conserve le personnage privé
   assert.match(decisionQuery.sql, /published_at=NULL/);
   assert.match(decisionQuery.sql, /moderation_reason=\$2/);
   assert.doesNotMatch(decisionQuery.sql, /publication_status=\$2/);
+  assert.match(decisionQuery.sql, /moderator_user_id/);
+  assert.match(decisionQuery.sql, /00000000-0000-4000-8000-000000000015/);
   assert.deepEqual(decisionQuery.params, [CHARACTER_ID, "Contenu à retravailler.", "admin-id"]);
 });
 
@@ -192,5 +194,7 @@ test("L'approbation utilise des statuts SQL littéraux et rend le personnage pub
   assert.match(decisionQuery.sql, /visibility='public'/);
   assert.match(decisionQuery.sql, /published_at=NOW\(\)/);
   assert.doesNotMatch(decisionQuery.sql, /publication_status=\$2/);
+  assert.match(decisionQuery.sql, /moderator_user_id/);
+  assert.match(decisionQuery.sql, /00000000-0000-4000-8000-000000000015/);
   assert.deepEqual(decisionQuery.params, [CHARACTER_ID, "admin-id"]);
 });
