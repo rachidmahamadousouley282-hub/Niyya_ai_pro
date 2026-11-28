@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>NIYYA — Espace équipe</title>
+  <link rel="stylesheet" href="/styles/team.css?v=team-workspace-v1">
+</head>
+<body>
+  <main class="team-shell">
+    <header class="team-topbar">
+      <a class="team-brand" href="/"><span class="team-mark">N</span><span>NIYYA <small>ESPACE ÉQUIPE</small></span></a>
+      <a class="team-home" href="/">Retour à NIYYA ↗</a>
+    </header>
+    <section class="team-heading">
+      <div><p class="eyebrow">ESPACE DE TRAVAIL PRIVÉ</p><h1>Équipe NIYYA</h1><p class="subheading">Un espace de travail distinct pour les personnes autorisées à faire fonctionner la plateforme.</p></div>
+      <div id="team-current-role" class="role-chip">Vérification des accès…</div>
+    </section>
+    <section id="team-status" class="team-status" role="status" aria-live="polite">Vérification de ta session…</section>
+    <section id="team-invite-accept" class="team-panel" hidden>
+      <p class="eyebrow">INVITATION PERSONNELLE</p><h2>Rejoindre l'équipe NIYYA</h2>
+      <p id="team-invite-copy">Cette invitation est liée à une adresse e-mail précise.</p>
+      <button id="team-accept-invite" class="primary-button" type="button">Accepter l'invitation</button>
+      <p id="team-invite-feedback" class="feedback" role="status"></p>
+    </section>
+    <section id="team-workspace" hidden>
+      <div class="team-layout">
+        <aside class="team-sidebar">
+          <div class="sidebar-label">ESPACE DE TRAVAIL</div>
+          <a class="sidebar-item active" href="#overview">Vue d'ensemble</a>
+          <a class="sidebar-item" href="#members" data-founder-only hidden>Gestion de l'équipe</a>
+          <a class="sidebar-item" href="#invitations" data-founder-only hidden>Invitations</a>
+          <div class="sidebar-note"><span class="online-dot"></span> Accès sécurisé par compte personnel</div>
+        </aside>
+        <div class="team-content">
+          <section id="overview" class="team-panel">
+            <p class="eyebrow">BIENVENUE DANS TON ESPACE</p><h2 id="team-welcome">Ton espace de travail</h2>
+            <p class="panel-copy">Ton compte personnel reste le tien. Tes actions dans NIYYA sont enregistrées sous ton identité d'équipe.</p>
+            <div class="role-cards">
+              <article><span class="role-icon">✦</span><strong>Fondateur</strong><small>Gestion de l'équipe, des accès et de la plateforme.</small></article>
+              <article><span class="role-icon">◈</span><strong>Modération</strong><small>Traitement des personnages et des signalements autorisés.</small></article>
+              <article><span class="role-icon">◎</span><strong>Assistance</strong><small>Réponse aux demandes privées des membres.</small></article>
+              <article><span class="role-icon">✎</span><strong>Contenu</strong><small>Préparation des communications officielles.</small></article>
+            </div>
+          </section>
+          <section id="members" class="team-panel" data-founder-only hidden>
+            <div class="panel-heading"><div><p class="eyebrow">ACCÈS ET RESPONSABILITÉS</p><h2>Membres de l'équipe</h2></div><button class="subtle-button" id="reload-team" type="button">Actualiser</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Membre</th><th>Rôle</th><th>Depuis</th><th>Actions</th></tr></thead><tbody id="team-members"><tr><td colspan="4">Chargement…</td></tr></tbody></table></div>
+          </section>
+          <section id="invitations" class="team-panel" data-founder-only hidden>
+            <p class="eyebrow">AGRANDIR L'ÉQUIPE</p><h2>Inviter un membre</h2>
+            <p class="panel-copy">La personne doit créer son compte NIYYA avec cette adresse e-mail, puis accepter le lien personnel. Le lien est affiché une seule fois : copie-le et transmets-le directement à la personne concernée.</p>
+            <form id="team-invite-form" class="invite-form">
+              <label for="team-invite-email">Adresse e-mail professionnelle</label><input id="team-invite-email" type="email" maxlength="254" required placeholder="nom@exemple.com">
+              <label for="team-invite-role">Responsabilité</label><select id="team-invite-role"><option value="moderator">Modération</option><option value="support">Assistance aux membres</option><option value="content">Contenu et communication</option></select>
+              <button class="primary-button" type="submit">Créer l'invitation</button>
+            </form>
+            <div id="team-invite-result" class="invite-result" hidden></div>
+            <p id="team-invite-form-feedback" class="feedback" role="status"></p>
+            <div class="panel-heading invitation-heading"><h3>Invitations en attente</h3><button class="subtle-button" id="reload-invitations" type="button">Actualiser</button></div>
+            <div id="team-invitations" class="invitation-list"><p class="muted">Chargement…</p></div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <footer>NIYYA.ai · Espace réservé aux membres autorisés de l'équipe.</footer>
+  </main>
+  <script src="/scripts/team.js?v=team-workspace-v1"></script>
+</body>
+</html>

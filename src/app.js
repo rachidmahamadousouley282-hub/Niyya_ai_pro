@@ -17,6 +17,7 @@ const settingsRoutes = require("./routes/settings.routes");
 const supportRoutes = require("./routes/support.routes");
 const supportAdminRoutes = require("./routes/support-admin.routes");
 const analyticsRoutes = require("./routes/analytics.routes");
+const teamRoutes = require("./routes/team.routes");
 
 const app = express();
 
@@ -91,6 +92,7 @@ app.use("/api/settings", settingsRoutes);
 app.use("/api/support", supportRoutes);
 app.use("/api/admin/support", supportAdminRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/team", teamRoutes);
 
 app.use("/api", (req, res) => {
   return res.status(404).json({
