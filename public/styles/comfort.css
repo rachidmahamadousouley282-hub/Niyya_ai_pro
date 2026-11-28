@@ -636,3 +636,124 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .community-page { padding-top: 8px; }
   .community-page .community-heading { border-bottom-color: rgba(255,255,255,.09); }
 }
+
+
+/* Strict SenAnimes-inspired brand palette: near-black, white and red only. */
+:root {
+  color-scheme: dark;
+  --bg: #080808 !important;
+  --surface: #141414 !important;
+  --surface-light: #202020 !important;
+  --purple: #d51f36 !important;
+  --purple-light: #ff5368 !important;
+  --text: #f5f5f5 !important;
+  --muted: #a5a5a5 !important;
+  --border: rgba(255,255,255,.10) !important;
+}
+html, body, .app-shell, main { background-color:#080808 !important; color:#f5f5f5; }
+.topbar, .bottom-nav { background:#0b0b0b !important; border-color:rgba(255,255,255,.10) !important; }
+.brand-icon, .profile-button { background:linear-gradient(145deg,#e52d45,#9f1026) !important; color:#fff !important; }
+.brand-ai, .eyebrow, .section-heading > a, .text-link-button,
+.community-post a, .community-profile-back, .onboarding-links,
+.legal-content a { color:#ff5368 !important; }
+.home-hero, .character-card, .trending-card, .creator-banner,
+.community-composer, .community-post, .community-profile-card,
+.community-page .community-profile-view, .community-page .community-empty,
+.account-panel, .onboarding-panel, .profile-section, .profile-greeting {
+  background:#171717 !important;
+  border-color:rgba(255,255,255,.10) !important;
+  box-shadow:none !important;
+}
+.home-hero *, .community-page, .community-page * { text-shadow:none; }
+.home-welcome p, .community-muted, .community-date, .chat-subtitle,
+.trending-info p, .trending-metrics, .trending-empty { color:#aaa !important; }
+.category, .community-tab, .trending-tab, .community-secondary,
+.community-action, .account-secondary, .home-action-secondary {
+  background:#222 !important;
+  border:1px solid rgba(255,255,255,.12) !important;
+  color:#eee !important;
+}
+.category.active, .community-tab.active, .trending-tab.active {
+  background:rgba(213,31,54,.18) !important;
+  border-color:rgba(255,83,104,.55) !important;
+  color:#ff7182 !important;
+}
+.community-primary, .community-publish, .home-action-primary, .chat-button,
+.chat-send, .account-submit, .onboarding-submit, .creator-submit,
+.creator-banner button, .language-saved {
+  background:#c91e35 !important;
+  border-color:#c91e35 !important;
+  color:#fff !important;
+}
+.community-textarea, .community-comment-input, .community-input,
+.community-search-input, .community-select, .creator-control,
+.account-input, .language-select, .chat-input, input, textarea, select {
+  background:#101010 !important;
+  color:#f5f5f5 !important;
+  border-color:rgba(255,255,255,.16) !important;
+  caret-color:#ff5368;
+}
+input::placeholder, textarea::placeholder { color:#888 !important; opacity:1; }
+input:focus, textarea:focus, select:focus {
+  border-color:#ff5368 !important;
+  outline-color:rgba(255,83,104,.45) !important;
+  box-shadow:0 0 0 2px rgba(213,31,54,.16) !important;
+}
+.account-tab.active { background:rgba(213,31,54,.18) !important; color:#ff7182 !important; }
+.account-note, .onboarding-note, .history-ad-slot { background:#1a1a1a !important; border-color:rgba(255,255,255,.10) !important; color:#bbb !important; }
+.onboarding-consent, .account-field, .onboarding-field { color:#eee !important; }
+.onboarding-consent input { accent-color:#d51f36 !important; }
+.community-avatar, .community-composer-avatar, .niyya-create-choice-icon,
+.niyya-account-page .niyya-profile-avatar { background:#3a111a !important; color:#ff7182 !important; }
+.community-upload-icon { background:#3a111a !important; color:#ff7182 !important; }
+.chat-message.user, .chat-message.assistant { background:#242424 !important; }
+.chat-role, .profile-section h3, .profile-greeting h3 { color:#ff7182 !important; }
+.favorite-toggle.is-favorite, .character-tag { color:#ff7182 !important; }
+.trending-rank { background:#3a111a !important; color:#ff9aa5 !important; }
+.trending-art, .character-art, .art-one, .art-two, .art-three, .art-four {
+  background:linear-gradient(145deg,#32151a,#171717) !important;
+}
+.trending-growth { color:#ddd !important; }
+button:focus-visible, a:focus-visible, input:focus-visible,
+textarea:focus-visible, select:focus-visible { outline-color:#ff5368 !important; }
+
+/* Keep account and onboarding dialogs scrollable when the iPhone keyboard is open. */
+.niyya-modal:not(.chat-fullscreen-modal) {
+  position:fixed !important;
+  inset:var(--niyya-viewport-top, 0px) 0 auto !important;
+  height:var(--niyya-viewport-height, 100dvh) !important;
+  max-height:var(--niyya-viewport-height, 100dvh) !important;
+  display:grid !important;
+  align-items:start !important;
+  justify-items:center !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:max(12px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom)) !important;
+}
+.niyya-modal:not(.chat-fullscreen-modal) .modal-panel,
+.niyya-modal:not(.chat-fullscreen-modal) .account-panel,
+.niyya-modal:not(.chat-fullscreen-modal) .onboarding-panel {
+  width:min(100%, 520px) !important;
+  max-height:calc(var(--niyya-viewport-height, 100dvh) - 24px) !important;
+  min-height:0 !important;
+  margin:auto !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  background:#151515 !important;
+  border:1px solid rgba(255,255,255,.12) !important;
+}
+.onboarding-form, .account-form { padding-bottom:8px; }
+.onboarding-submit, .account-submit { position:sticky; bottom:0; }
+
+/* iOS Safari zooms focused form fields below 16px; keep typing at a stable scale. */
+@media (max-width: 600px) {
+  input, textarea, select, .account-input, .language-select,
+  .community-textarea, .community-comment-input, .community-search-input,
+  .community-select, .creator-control, .chat-input {
+    font-size:16px !important;
+  }
+  .app-shell { background:#080808 !important; }
+}
