@@ -19,6 +19,9 @@ test("Admin dashboard exposes a private AI configuration diagnostic", () => {
 
 test("Admin dashboard provides community report review actions", () => {
   assert.match(html, /id="community-reports"/);
+  assert.match(html, /id="pending-characters"/);
+  assert.match(script, /loadPendingCharacters/);
+  assert.match(script, /\/api\/characters\/.*\/moderation/);
   assert.match(script, /\/api\/community\/moderation\/reports/);
   assert.match(script, /decision\s*\}\)/);
 });
