@@ -27,6 +27,15 @@
     </section>
     <section id="admin-status" class="admin-status" role="status" aria-live="polite">Ouverture du tableau de bord…</section>
     <section id="admin-dashboard" hidden>
+      <section class="admin-panel" id="image-post-review">
+        <div class="admin-panel-heading">
+          <div><span class="eyebrow">MODÉRATION · MÉDIAS</span><h2>Images à valider</h2></div>
+          <button id="reload-image-posts" type="button" class="admin-export">Actualiser</button>
+        </div>
+        <p class="admin-footnote">Seules les images publiées en mode public apparaissent ici. Elles restent invisibles dans le fil jusqu’à leur approbation.</p>
+        <div id="image-post-queue" class="admin-image-queue" aria-live="polite"><p class="admin-report-empty">Chargement des images…</p></div>
+      </section>
+
       <section class="admin-panel">
         <div class="admin-panel-heading"><div><span class="eyebrow">VUE D’ENSEMBLE</span><h2>Statistiques globales de NIYYA.ai</h2></div></div>
         <div class="admin-metrics admin-global-metrics">
@@ -119,15 +128,6 @@
         </div>
         <p class="admin-footnote">Examine les profils ayant terminé leur inscription. La validation du profil ne remplace pas la vérification de l’adresse e-mail. Aucune pièce d’identité n’est demandée ici.</p>
         <div id="registration-queue" class="admin-registration-queue" aria-live="polite"><p class="admin-report-empty">Chargement des profils…</p></div>
-      </section>
-
-      <section class="admin-panel" id="image-post-review">
-        <div class="admin-panel-heading">
-          <div><span class="eyebrow">MODÉRATION · MÉDIAS</span><h2>Images à valider</h2></div>
-          <button id="reload-image-posts" type="button" class="admin-export">Actualiser</button>
-        </div>
-        <p class="admin-footnote">Les images envoyées par les membres restent invisibles dans le fil public jusqu’à leur approbation.</p>
-        <div id="image-post-queue" class="admin-image-queue" aria-live="polite"><p class="admin-report-empty">Chargement des images…</p></div>
       </section>
 
       <section class="admin-panel" id="character-moderation">
