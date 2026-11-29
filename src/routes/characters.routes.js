@@ -370,6 +370,7 @@ router.get("/moderation/pending", requireAuth, async (req, res) => {
     const result = await query(
       `SELECT c.id,c.name,c.tagline,c.short_bio,c.backstory,c.personality_prompt,c.scenario,c.greeting,c.category,
               c.personality_traits,c.tags,c.created_at,c.avatar_status,
+              CASE WHEN c.avatar_status='pending' THEN c.avatar_url ELSE NULL END AS avatar_url,
               (c.avatar_url IS NOT NULL) AS has_avatar,c.moderation_reason,u.pseudonym AS creator_pseudonym
        FROM public.characters c JOIN public.users u ON u.id = c.owner_user_id
        WHERE c.is_system = FALSE AND c.visibility = 'private'
@@ -380,6 +381,56 @@ router.get("/moderation/pending", requireAuth, async (req, res) => {
   } catch (error) {
     console.error("Erreur de file de modération :", error.message);
     return res.status(500).json({ error: "Impossible de charger la file de modération." });
+  }
+});
+
+// PATCH /api/characters/:characterId/avatar-moderation — validation séparée de la photo.
+router.patch("/:characterId/avatar-moderation", requireAuth, requireSameOrigin, async (req, res) => {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
+  const { characterId } = req.params;
+  const decision = req.body && req.body.decision;
+  if (!UUID_REGEX.test(characterId) || !["approve", "reject"].includes(decision)) {
+    return res.status(400).json({ error: "Décision de photo invalide." });
+  }
+  try {
+    const approved = decision === "approve";
+    const result = approved
+      ? await query(
+          `WITH decided AS (
+            UPDATE public.characters SET avatar_status='approved',updated_at=NOW()
+            WHERE id=$1 AND is_system=FALSE AND status='active'
+              AND visibility='private' AND publication_status='pending'
+              AND avatar_status='pending' AND avatar_url IS NOT NULL
+            RETURNING id,owner_user_id
+          ), notified AS (
+            INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,moderator_user_id,event_type,character_id)
+            SELECT owner_user_id,'00000000-0000-4000-8000-000000000015'::uuid,$2,'image_approved',id
+            FROM decided RETURNING id
+          )
+          SELECT id FROM decided`,
+          [characterId, req.user.id]
+        )
+      : await query(
+          `WITH decided AS (
+            UPDATE public.characters SET avatar_url=NULL,avatar_status='rejected',updated_at=NOW()
+            WHERE id=$1 AND is_system=FALSE AND status='active'
+              AND visibility='private' AND publication_status='pending'
+              AND avatar_status='pending' AND avatar_url IS NOT NULL
+            RETURNING id,owner_user_id
+          ), notified AS (
+            INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,moderator_user_id,event_type,character_id)
+            SELECT owner_user_id,'00000000-0000-4000-8000-000000000015'::uuid,$2,'image_rejected',id
+            FROM decided RETURNING id
+          )
+          SELECT id FROM decided`,
+          [characterId, req.user.id]
+        );
+    if (!result.rows.length) return res.status(404).json({ error: "Photo introuvable ou déjà traitée." });
+    await publishCommunityEvent(null, "character_moderation");
+    return res.status(200).json({ success: true, characterId, avatar_status: approved ? "approved" : "rejected" });
+  } catch (error) {
+    console.error("Erreur de validation de la photo du personnage :", error.message);
+    return res.status(500).json({ error: "Impossible d'enregistrer cette décision sur la photo." });
   }
 });
 
@@ -402,11 +453,11 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
             UPDATE public.characters SET publication_status='approved',visibility='public',
               published_at=NOW(),moderation_reason=NULL,updated_at=NOW()
             WHERE id=$1 AND is_system=FALSE AND visibility='private'
-              AND publication_status='pending' AND status='active'
+              AND publication_status='pending' AND status='active' AND avatar_status <> 'pending'
             RETURNING id,owner_user_id,name,publication_status,visibility,published_at
           ), notified AS (
-            INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id)
-            SELECT owner_user_id,$2,'char_approved',id FROM decided RETURNING id
+            INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,moderator_user_id,event_type,character_id)
+            SELECT owner_user_id,'00000000-0000-4000-8000-000000000015'::uuid,$2,'char_approved',id FROM decided RETURNING id
           )
           SELECT d.id,d.owner_user_id,d.name,d.publication_status,d.visibility,d.published_at
           FROM decided d LEFT JOIN notified n ON TRUE`,
@@ -420,14 +471,20 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
               AND publication_status='pending' AND status='active'
             RETURNING id,owner_user_id,name,publication_status,visibility,published_at
           ), notified AS (
-            INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id)
-            SELECT owner_user_id,$3,'char_rejected',id FROM decided RETURNING id
+            INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,moderator_user_id,event_type,character_id)
+            SELECT owner_user_id,'00000000-0000-4000-8000-000000000015'::uuid,$3,'char_rejected',id FROM decided RETURNING id
           )
           SELECT d.id,d.owner_user_id,d.name,d.publication_status,d.visibility,d.published_at
           FROM decided d LEFT JOIN notified n ON TRUE`,
           [characterId,reason,req.user.id]
         );
-    if(!result.rows.length)return res.status(404).json({error:"Demande introuvable ou déjà traitée."});
+    if(!result.rows.length){
+      if(approved){
+        const pendingAvatar=await query("SELECT id FROM public.characters WHERE id=$1 AND is_system=FALSE AND status='active' AND publication_status='pending' AND avatar_status='pending' LIMIT 1",[characterId]);
+        if(pendingAvatar.rows.length)return res.status(409).json({error:"La photo du personnage doit être vérifiée séparément avant sa publication."});
+      }
+      return res.status(404).json({error:"Demande introuvable ou déjà traitée."});
+    }
     await publishCommunityEvent(null,"character_moderation");
     const {owner_user_id,...character}=result.rows[0];
     return res.status(200).json({success:true,character});
