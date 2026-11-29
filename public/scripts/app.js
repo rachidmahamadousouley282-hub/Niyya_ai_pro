@@ -1850,11 +1850,11 @@ function openCreateMenu() {
 
         const publicReview = element("button", "chat-send creator-submit", "Demander la vérification publique");
         publicReview.type = "button";
-        const choiceNote = element("p", "creator-note", result.canSubmit ? "L’équipe NIYYA examinera ton personnage. Il restera privé jusqu’à sa décision." : "La demande de publication publique n’est pas disponible pour ce compte. Tu peux conserver ton personnage en privé.");
+        const choiceNote = element("p", "creator-note", result.canSubmit ? "L’équipe NIYYA examinera ton personnage. Il restera privé jusqu’à sa décision." : "La demande de vérification n’est pas disponible pour ce compte. Termine ton inscription pour envoyer ton personnage à l’équipe NIYYA.");
         if (!result.canSubmit) {
           publicReview.disabled = true;
           publicReview.setAttribute("aria-disabled", "true");
-          choiceNote.textContent += " La soumission à la modération est réservée aux comptes adultes confirmés.";
+          choiceNote.textContent += " La vérification est ouverte aux comptes ayant terminé leur inscription.";
         } else {
           publicReview.addEventListener("click", async () => {
             if (publicReview.disabled) return;
