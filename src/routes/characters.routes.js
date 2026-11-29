@@ -514,8 +514,8 @@ router.get("/trending",async(req,res)=>{
           LEFT JOIN view_activity v ON v.character_id=e.id LEFT JOIN favorite_activity f ON f.character_id=e.id
       )
       SELECT * FROM (
-        SELECT scored.*,ROW_NUMBER() OVER(PARTITION BY is_system ORDER BY trend_score DESC,users_7d DESC,favorites_7d DESC,name ASC) AS rank
-        FROM scored WHERE messages_7d>0 OR views_7d>0 OR favorites_7d>0
+        SELECT scored.*,ROW_NUMBER() OVER(PARTITION BY is_system ORDER BY trend_score DESC,users_7d DESC,favorites_7d DESC,published_at DESC NULLS LAST,name ASC) AS rank
+        FROM scored
       ) ranked WHERE rank<=8 ORDER BY is_system DESC,rank ASC`
     );
     const map = row => ({
