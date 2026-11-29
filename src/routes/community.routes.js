@@ -6,6 +6,7 @@ const { requireAuth, optionalAuth } = require("../middleware/auth.middleware");
 const safety = require("../engines/safety.engine");
 const { subscribeCommunityUser, publishCommunityEvent } = require("../services/community-events.service");
 const { requireTeamPermission } = require("../middleware/team-permissions.middleware");
+const { hasTeamPermission } = require("../utils/team-permissions");
 
 const router = express.Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -520,7 +521,15 @@ router.get("/posts/:postId/media", optionalAuth, async (req, res) => {
   try {
     const result = await query("SELECT media_data, media_mime, author_user_id, visibility, status FROM public.community_posts WHERE id=$1 LIMIT 1", [req.params.postId]);
     const item = result.rows[0];
-    if (!item || !item.media_data || (item.status !== "published" && !(item.status === "pending_review" && req.user && req.user.role === "admin"))) return res.sendStatus(404);
+    let canReviewImages = false;
+    if (req.user) {
+      if (req.user.role === "admin") canReviewImages = true;
+      else {
+        const team = await query("SELECT team_role FROM public.team_members WHERE user_id=$1 LIMIT 1", [req.user.id]);
+        canReviewImages = hasTeamPermission(team.rows[0]?.team_role, "community.images");
+      }
+    }
+    if (!item || !item.media_data || (item.status !== "published" && !(item.status === "pending_review" && canReviewImages))) return res.sendStatus(404);
     if (item.visibility === "private" && (!req.user || req.user.id !== item.author_user_id)) return res.sendStatus(404);
     if (req.user) {
       const blocked = await query("SELECT 1 FROM public.community_blocks WHERE (blocker_user_id=$1 AND blocked_user_id=$2) OR (blocker_user_id=$2 AND blocked_user_id=$1) LIMIT 1", [req.user.id,item.author_user_id]);
