@@ -1,0 +1,5 @@
+-- Historical migration 0002: Personnages, VIP / crédits publicitaires, support.
+-- The original SQL body was not retained by Neon. Its resulting schema is included
+-- in 0001_neon_baseline_reconstructed.sql, reconstructed from the Neon baseline branch.
+-- This marker is intentionally a no-op because version 0001 installs the complete
+-- post-0004 baseline and records versions 0001-0004 in public.schema_migrations.
