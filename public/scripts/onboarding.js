@@ -86,6 +86,20 @@
       working: "جارٍ الحفظ…",
       error: "تعذر إكمال التسجيل.",
       close: "إغلاق"
+    },
+    de: {
+      title:"Willkommen bei NIYYA.ai", intro:"Richte dein Profil ein. Wir fragen nicht nach deinem Geburtsdatum; gespeichert wird nur eine Altersgruppe.",
+      age:"Deine Altersgruppe", agePlaceholder:"Altersgruppe auswählen", age13:"13 bis 15 Jahre", age16:"16 bis 17 Jahre", age18:"18 Jahre oder älter",
+      under13:"NIYYA ist ab 13 Jahren verfügbar. Wenn du jünger bist, erstelle kein Konto.", pseudo:"Benutzername", pseudoHint:"3–20 Zeichen: Buchstaben, Zahlen oder _",
+      country:"Land", language:"Sprache", consent:"Ich habe die Nutzungsbedingungen und die Datenschutzerklärung gelesen und akzeptiere sie.",
+      terms:"Nutzungsbedingungen", privacy:"Datenschutzerklärung", submit:"Registrierung abschließen", working:"Wird gespeichert…", error:"Registrierung nicht möglich.", close:"Schließen"
+    },
+    pt: {
+      title:"Bem-vindo ao NIYYA.ai", intro:"Configura o teu perfil. Não pedimos a tua data de nascimento; guardamos apenas uma faixa etária.",
+      age:"A tua faixa etária", agePlaceholder:"Seleciona a tua faixa etária", age13:"13 a 15 anos", age16:"16 a 17 anos", age18:"18 anos ou mais",
+      under13:"O NIYYA está disponível a partir dos 13 anos. Se tiveres menos de 13 anos, não cries uma conta.", pseudo:"Nome de utilizador", pseudoHint:"3–20 caracteres: letras, números ou _",
+      country:"País", language:"Idioma", consent:"Li e aceito os Termos de utilização e a Política de privacidade.",
+      terms:"Termos de utilização", privacy:"Política de privacidade", submit:"Concluir registo", working:"A guardar…", error:"Não foi possível concluir o registo.", close:"Fechar"
     }
   };
 
@@ -156,7 +170,7 @@
     country.name = "countryName";
     country.required = true;
     country.autocomplete = "country-name";
-    country.placeholder = language === "en" ? "Search for a country…" : language === "es" ? "Buscar un país…" : language === "ar" ? "ابحث عن دولة…" : "Rechercher un pays…";
+    country.placeholder = language === "en" ? "Search for a country…" : language === "es" ? "Buscar un país…" : language === "ar" ? "ابحث عن دولة…" : language === "de" ? "Land suchen…" : language === "pt" ? "Procurar um país…" : "Rechercher un pays…";
     country.setAttribute("list", "niyya-country-options");
     const countryOptions = node("datalist");
     countryOptions.id = "niyya-country-options";
@@ -175,7 +189,7 @@
     let selectedCountryCode = "";
     country.addEventListener("input", () => {
       selectedCountryCode = countryCodeByName.get(country.value.trim().toLocaleLowerCase()) || "";
-      country.setCustomValidity(selectedCountryCode ? "" : (language === "en" ? "Choose a country from the list." : language === "es" ? "Elige un país de la lista." : language === "ar" ? "اختر دولة من القائمة." : "Choisis un pays dans la liste."));
+      country.setCustomValidity(selectedCountryCode ? "" : (language === "en" ? "Choose a country from the list." : language === "es" ? "Elige un país de la lista." : language === "ar" ? "اختر دولة من القائمة." : language === "de" ? "Wähle ein Land aus der Liste." : language === "pt" ? "Escolhe um país da lista." : "Choisis un pays dans la liste."));
     });
     countryLabel.append(country, countryOptions);
 
@@ -183,7 +197,7 @@
     languageLabel.append(node("span", "onboarding-label", t.language));
     const languageSelect = node("select", "language-select");
     languageSelect.name = "language";
-    [["fr","Français"],["en","English"],["es","Español"],["ar","العربية"]].forEach(([value,label]) => {
+    [["fr","Français"],["en","English"],["es","Español"],["ar","العربية"],["de","Deutsch"],["pt","Português"]].forEach(([value,label]) => {
       const option = node("option", "", label);
       option.value = value;
       option.selected = value === language;
