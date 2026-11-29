@@ -173,7 +173,7 @@ router.post("/logout", requireAuth, requireSameOrigin, async (req, res) => {
   }
 });
 
-router.post("/guest", async (req, res) => {
+router.post("/guest", requireSameOrigin, async (req, res) => {
   let client;
 
   try {

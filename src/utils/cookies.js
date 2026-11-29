@@ -7,7 +7,7 @@ const COOKIE_NAME = "niyya_session";
 const SESSION_DURATION_DAYS = 30;
 
 function getCookieOptions() {
-  const isProduction = process.env.NODE_ENV === "production";
+  const isProduction = process.env.NODE_ENV !== "development" && process.env.NODE_ENV !== "test";
 
   return {
     httpOnly: true,

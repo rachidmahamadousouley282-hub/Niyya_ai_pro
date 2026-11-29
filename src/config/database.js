@@ -28,7 +28,7 @@ async function query(text, params = []) {
 }
 
 async function testConnection() {
-  const result = await query("SELECT NOW() AS current_time");
+  const result = await query("SELECT NOW() AS current_time, (SELECT MAX(version) FROM public.schema_migrations) AS latest_migration");
   return result.rows[0];
 }
 

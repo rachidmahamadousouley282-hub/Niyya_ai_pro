@@ -8,6 +8,7 @@ const {
   closeDatabase
 } = require("./config/database");
 const { startCommunityEvents, stopCommunityEvents } = require("./services/community-events.service");
+const providerEngine = require("./engines/provider.engine");
 
 const PORT = process.env.PORT || 10000;
 
@@ -16,10 +17,13 @@ let isShuttingDown = false;
 
 async function startServer() {
   try {
-    await testConnection();
+    const databaseStatus = await testConnection();
+    const activeProvider = String(process.env.AI_PROVIDER || providerEngine.DEFAULT_PROVIDER).trim().toLowerCase();
+    const providerStatus = providerEngine.getAvailableProviders().find(item => item.name === activeProvider);
     await startCommunityEvents();
 
-    console.log("Connexion à Neon réussie.");
+    console.log(`Connexion à Neon réussie. Dernière migration : ${databaseStatus.latest_migration || "inconnue"}.`);
+    console.log(`Fournisseur IA : ${providerStatus ? providerStatus.name : "inconnu"} · configuré : ${Boolean(providerStatus && providerStatus.configured)}.`);
 
     server = app.listen(PORT, () => {
       console.log(`NIYYA AI V2 fonctionne sur le port ${PORT}.`);
