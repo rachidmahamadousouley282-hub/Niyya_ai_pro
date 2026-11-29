@@ -121,6 +121,9 @@ function ownCharacter(character) {
     publication_status: character.publication_status,
     moderation_reason: character.moderation_reason || null,
     message_count: Number(character.message_count || 0),
+    deletion_status: character.deletion_status || "none",
+    deletion_requested_at: character.deletion_requested_at || null,
+    deletion_decision_reason: character.deletion_decision_reason || null,
     created_at: character.created_at,
     updated_at: character.updated_at
   };
@@ -176,7 +179,7 @@ router.get("/mine", requireAuth, async (req, res) => {
     const result = await query(
       `SELECT c.id, c.name, c.tagline, c.short_bio, c.backstory, c.personality_prompt,
               c.scenario, c.greeting, c.category, c.personality_traits, c.tags, c.avatar_url,
-              c.visibility, c.publication_status, c.moderation_reason, c.created_at, c.updated_at,
+              c.visibility, c.publication_status, c.moderation_reason, c.deletion_status, c.deletion_requested_at, c.deletion_decision_reason, c.created_at, c.updated_at,
               (SELECT COUNT(*)::bigint FROM public.conversations cv
                JOIN public.messages m ON m.conversation_id = cv.id AND m.role = 'user'
                WHERE cv.character_id = c.id) AS message_count
@@ -434,6 +437,75 @@ router.get("/moderation/pending", requireAuth, async (req, res) => {
   }
 });
 
+// GET /api/characters/moderation/deletions — demandes de suppression à examiner.
+router.get("/moderation/deletions", requireAuth, async (req, res) => {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l’administration." });
+  try {
+    const result = await query(
+      `SELECT c.id,c.name,c.tagline,c.short_bio,c.category,c.created_at,c.deletion_requested_at,
+              c.deletion_previous_visibility,u.pseudonym AS creator_pseudonym,
+              (SELECT COUNT(*)::bigint FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id AND m.role='user' WHERE cv.character_id=c.id) AS message_count
+       FROM public.characters c JOIN public.users u ON u.id=c.owner_user_id
+       WHERE c.is_system=FALSE AND c.status='active' AND c.deletion_status='pending'
+       ORDER BY c.deletion_requested_at ASC LIMIT 100`
+    );
+    return res.json({ success: true, characters: result.rows });
+  } catch (error) {
+    console.error("Erreur file de suppressions :", error.message);
+    return res.status(500).json({ error: "Impossible de charger les demandes de suppression." });
+  }
+});
+
+// PATCH /api/characters/:characterId/deletion-moderation — décision de l’équipe NIYYA.
+router.patch("/:characterId/deletion-moderation", requireAuth, requireSameOrigin, async (req, res) => {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l’administration." });
+  const { characterId } = req.params;
+  const decision = req.body && req.body.decision;
+  const reason = typeof (req.body && req.body.reason) === "string" ? safetyEngine.sanitizeText(req.body.reason, 500).trim() : "";
+  if (!UUID_REGEX.test(characterId) || !["approve", "reject"].includes(decision)) return res.status(400).json({ error: "Décision de suppression invalide." });
+  if (decision === "reject" && (reason.length < 5 || reason.length > 500)) return res.status(400).json({ error: "Un motif de 5 à 500 caractères est obligatoire pour refuser la suppression." });
+  try {
+    const status = decision === "approve" ? "approved" : "rejected";
+    const result = await query(
+      `WITH decided AS (
+         UPDATE public.characters SET
+           deletion_status=$2, deletion_decided_at=NOW(), deletion_decided_by=$3, deletion_decision_reason=$4,
+           status=CASE WHEN $2='approved' THEN 'deleted' ELSE 'active' END,
+           deleted_at=CASE WHEN $2='approved' THEN NOW() ELSE NULL END,
+           visibility=CASE WHEN $2='approved' THEN 'private' ELSE COALESCE(deletion_previous_visibility,'private') END,
+           publication_status=CASE WHEN $2='approved' THEN 'none' ELSE publication_status END,
+           published_at=CASE WHEN $2='approved' THEN NULL ELSE deletion_previous_published_at END,
+           avatar_url=CASE WHEN $2='approved' THEN NULL ELSE avatar_url END,
+           avatar_status=CASE WHEN $2='approved' THEN 'none' ELSE avatar_status END, updated_at=NOW()
+         WHERE id=$1 AND deletion_status='pending' AND status='active'
+         RETURNING id,owner_user_id,publication_status,deletion_previous_visibility
+       ), updated_posts AS (
+         UPDATE public.community_posts SET
+           status=CASE WHEN $2='approved' THEN 'deleted'
+             WHEN (SELECT deletion_previous_visibility FROM decided)='public'
+               AND (SELECT publication_status FROM decided)='approved' THEN 'published'
+             ELSE 'hidden' END, updated_at=NOW()
+         WHERE character_id IN (SELECT id FROM decided)
+           AND author_user_id=(SELECT owner_user_id FROM decided)
+           AND status IN ('published','hidden','pending_review')
+         RETURNING id
+       ), notified AS (
+         INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id,moderator_user_id)
+         SELECT owner_user_id,$3,CASE WHEN $2='approved' THEN 'char_deletion_approved' ELSE 'char_deletion_rejected' END,id,$3 FROM decided
+         RETURNING id
+       )
+       SELECT id,owner_user_id,publication_status FROM decided`,
+      [characterId, status, req.user.id, reason || null]
+    );
+    if (!result.rows.length) return res.status(404).json({ error: "Demande introuvable ou déjà traitée." });
+    await publishCommunityEvent(null, "character_moderation");
+    return res.json({ success: true, characterId, deletion_status: status });
+  } catch (error) {
+    console.error("Erreur décision suppression personnage :", error.message);
+    return res.status(500).json({ error: "Impossible d’enregistrer cette décision." });
+  }
+});
+
 // PATCH /api/characters/:characterId/avatar-moderation — validation séparée de la photo.
 router.patch("/:characterId/avatar-moderation", requireAuth, requireSameOrigin, async (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
@@ -671,32 +743,34 @@ router.delete("/:characterId", requireAuth, requireSameOrigin, async (req, res) 
     const { characterId } = req.params;
     if (!UUID_REGEX.test(characterId)) return res.status(400).json({ error: "Identifiant de personnage invalide." });
     const result = await query(
-      `WITH deleted AS (
+      `WITH requested AS (
          UPDATE public.characters
-         SET status='deleted',deleted_at=NOW(),visibility='private',
-             publication_status='none',published_at=NULL,moderation_reason=NULL,
-             avatar_url=NULL,avatar_status='none',updated_at=NOW()
+         SET deletion_status='pending',deletion_requested_at=NOW(),deletion_decided_at=NULL,
+             deletion_decided_by=NULL,deletion_decision_reason=NULL,
+             deletion_previous_visibility=visibility,deletion_previous_published_at=published_at,
+             visibility='private',published_at=NULL,updated_at=NOW()
          WHERE id=$1 AND owner_user_id=$2 AND is_system=FALSE AND status='active'
+           AND deletion_status IN ('none','rejected')
          RETURNING id
        ), hidden_posts AS (
-         UPDATE public.community_posts
-         SET status='deleted',updated_at=NOW()
-         WHERE character_id IN (SELECT id FROM deleted)
-           AND author_user_id=$2 AND status IN ('published','hidden','pending_review')
+         UPDATE public.community_posts SET status='hidden',updated_at=NOW()
+         WHERE character_id IN (SELECT id FROM requested) AND author_user_id=$2 AND status='published'
          RETURNING id
-       )
-       SELECT id FROM deleted`,
+       ) SELECT id FROM requested`,
       [characterId, req.user.id]
     );
-    if (!result.rows.length) return res.status(404).json({ error: "Personnage introuvable ou déjà supprimé." });
-    await publishCommunityEvent(null, "character_deleted");
-    return res.status(200).json({ success: true, characterId, status: "deleted" });
+    if (!result.rows.length) {
+      const existing = await query("SELECT deletion_status FROM public.characters WHERE id=$1 AND owner_user_id=$2 AND status='active' LIMIT 1", [characterId, req.user.id]);
+      if (existing.rows[0]?.deletion_status === "pending") return res.json({ success: true, characterId, status: "pending", alreadyRequested: true });
+      return res.status(404).json({ error: "Personnage introuvable ou déjà supprimé." });
+    }
+    await publishCommunityEvent(null, "character_moderation");
+    return res.status(202).json({ success: true, characterId, status: "pending", message: "Ta demande a été envoyée à l’équipe NIYYA pour vérification." });
   } catch (error) {
-    console.error("Erreur de suppression du personnage :", error.message);
-    return res.status(500).json({ error: "Impossible de supprimer ce personnage pour le moment." });
+    console.error("Erreur de demande de suppression du personnage :", error.message);
+    return res.status(500).json({ error: "Impossible d’envoyer cette demande pour le moment." });
   }
 });
-
 // GET /api/characters/:characterId — fiche publique ou personnage appartenant à l'utilisateur.
 router.get("/:characterId", optionalAuth, async (req, res) => {
   try {
