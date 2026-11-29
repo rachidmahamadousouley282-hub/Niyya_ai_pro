@@ -2030,6 +2030,19 @@ function openCreateMenu() {
     }finally{quietDiscoveryRefreshInProgress=false;}
   }
 
+  window.addEventListener("niyya:open-character", async event => {
+    const characterId = event.detail && event.detail.characterId;
+    if (!characterId) return;
+    try {
+      await accessReady;
+      const data = await window.NiyyaAPI.getCharacter(characterId);
+      if (!data.character) throw new Error("Personnage introuvable.");
+      openProfile(data.character, null);
+    } catch (error) {
+      showToast(error.message || "Impossible d'ouvrir ce personnage.");
+    }
+  });
+
   loadCharacters();
   window.setInterval(()=>{
     if(document.hidden)return;
