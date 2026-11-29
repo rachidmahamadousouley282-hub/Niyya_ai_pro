@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "niyya-shell-v108";
+const CACHE_NAME = "niyya-shell-v109";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -10,16 +10,16 @@ const SHELL_URLS = [
   "/styles/main.css?v=niyya-workspace-nav-v3-20261129",
   "/styles/components.css?v=niyya-workspace-nav-v3-20261129",
   "/styles/responsive.css?v=responsive-safe-area-v1-20261127",
-  "/scripts/i18n.js?v=niyya-workspace-nav-v1-20261128",
+  "/scripts/i18n.js?v=niyya-languages-v2-20261129",
   "/scripts/api.js?v=character-delete-api-v1-20261129",
   "/scripts/analytics.js?v=site-traffic-v1-20261127",
-  "/scripts/onboarding.js?v=country-search-v1-20261128",
+  "/scripts/onboarding.js?v=niyya-languages-v2-20261129",
   "/scripts/navigation.js?v=niyya-workspace-nav-v1-20261128",
-  "/scripts/app.js?v=memory-activation-v1-20261129",
+  "/scripts/app.js?v=conversation-avatar-v1-20261129",
   "/styles/community.css?v=community-character-announcement-v3-20261129",
   "/styles/home.css?v=black-minimal-v3-20261126",
   "/styles/experience.css?v=niyya-workspace-nav-v1-20261128",
-  "/styles/comfort.css?v=niyya-editorial-v5-20261129",
+  "/styles/comfort.css?v=niyya-editorial-v6-20261129",
   "/styles/main.css?v=niyya-editorial-v4-20261129",
   "/scripts/community.js?v=community-navigation-v2-20261129",
   "/scripts/pwa.js?v=niyya-pwa-v76-20261129"
