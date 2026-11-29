@@ -2444,10 +2444,10 @@ DROP TRIGGER IF EXISTS "trg_users_updated_at" ON public."users";
 
 CREATE TRIGGER trg_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-INSERT INTO public.schema_migrations(version,description) VALUES ("0001","Schéma initial (database/schema.sql)") ON CONFLICT (version) DO NOTHING;
+INSERT INTO public.schema_migrations(version,description) VALUES ('0001','Schéma initial (database/schema.sql)') ON CONFLICT (version) DO NOTHING;
 
-INSERT INTO public.schema_migrations(version,description) VALUES ("0002","Personnages, VIP / crédits publicitaires, support") ON CONFLICT (version) DO NOTHING;
+INSERT INTO public.schema_migrations(version,description) VALUES ('0002','Personnages, VIP / crédits publicitaires, support') ON CONFLICT (version) DO NOTHING;
 
-INSERT INTO public.schema_migrations(version,description) VALUES ("0003","Comptes invités et connexion par code e-mail") ON CONFLICT (version) DO NOTHING;
+INSERT INTO public.schema_migrations(version,description) VALUES ('0003','Comptes invités et connexion par code e-mail') ON CONFLICT (version) DO NOTHING;
 
-INSERT INTO public.schema_migrations(version,description) VALUES ("0004","Onboarding, quotas en messages, VIP et paiements, personnages publics, statistiques pays") ON CONFLICT (version) DO NOTHING;
+INSERT INTO public.schema_migrations(version,description) VALUES ('0004','Onboarding, quotas en messages, VIP et paiements, personnages publics, statistiques pays') ON CONFLICT (version) DO NOTHING;
