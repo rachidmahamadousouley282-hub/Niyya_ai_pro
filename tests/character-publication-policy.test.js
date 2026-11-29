@@ -10,5 +10,5 @@ test("Moderation rejections require a reason and decisions notify the creator",(
  assert.match(events,/character_moderation/);
 });
 test("Trending uses recent conversations, distinct users, views, favorites and momentum",()=>{
- assert.match(routes,/unique_viewers_7d/);assert.match(routes,/favorites_7d/);assert.match(routes,/messages_previous_7d/);assert.match(routes,/trend_score/);assert.match(routes,/LEAST\(COALESCE\(m\.messages_7d,0\),100\)/);assert.match(routes,/PARTITION BY is_system/);
+ assert.match(routes,/unique_viewers_7d/);assert.match(routes,/favorites_7d/);assert.match(routes,/messages_previous_7d/);assert.match(routes,/trend_score/);assert.match(routes,/LEAST\(COALESCE\(m\.messages_7d,0\),100\)/);assert.match(routes,/PARTITION BY is_system/);assert.match(routes,/c\.published_at/);assert.match(routes,/message_count/);
 });
