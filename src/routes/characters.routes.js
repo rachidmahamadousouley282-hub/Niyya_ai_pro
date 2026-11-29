@@ -177,7 +177,7 @@ router.get("/mine", requireAuth, async (req, res) => {
               scenario, greeting, category, personality_traits, tags, avatar_url,
               visibility, publication_status, moderation_reason, created_at, updated_at
        FROM public.characters
-       WHERE owner_user_id = $1 AND is_system = FALSE
+       WHERE owner_user_id = $1 AND is_system = FALSE AND status <> 'deleted'
        ORDER BY updated_at DESC LIMIT 50`,
       [req.user.id]
     );
@@ -489,6 +489,14 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
             WHERE id=$1 AND is_system=FALSE AND visibility='private'
               AND publication_status='pending' AND status='active' AND avatar_status <> 'pending'
             RETURNING id,owner_user_id,name,publication_status,visibility,published_at
+          ), announced AS (
+            INSERT INTO public.community_posts(author_user_id,body,visibility,status,post_type,character_id)
+            SELECT owner_user_id,name,'public','published','character_created',id FROM decided
+            ON CONFLICT (character_id) WHERE character_id IS NOT NULL
+            DO UPDATE SET author_user_id=EXCLUDED.author_user_id,body=EXCLUDED.body,
+              visibility='public',status='published',post_type='character_updated',
+              created_at=NOW(),updated_at=NOW()
+            RETURNING id
           ), notified AS (
             INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,moderator_user_id,event_type,character_id)
             SELECT owner_user_id,'00000000-0000-4000-8000-000000000015'::uuid,$2,'char_approved',id FROM decided RETURNING id
@@ -632,6 +640,38 @@ router.get("/trending",async(req,res)=>{
   } catch (error) {
     console.error("Erreur de classement des tendances :", error.message);
     return res.status(500).json({ error: "Impossible de charger les tendances pour le moment." });
+  }
+});
+
+// DELETE /api/characters/:characterId — suppression logique d'un personnage créé par l'utilisateur.
+router.delete("/:characterId", requireAuth, requireSameOrigin, async (req, res) => {
+  try {
+    const { characterId } = req.params;
+    if (!UUID_REGEX.test(characterId)) return res.status(400).json({ error: "Identifiant de personnage invalide." });
+    const result = await query(
+      `WITH deleted AS (
+         UPDATE public.characters
+         SET status='deleted',deleted_at=NOW(),visibility='private',
+             publication_status='none',published_at=NULL,moderation_reason=NULL,
+             avatar_url=NULL,avatar_status='none',updated_at=NOW()
+         WHERE id=$1 AND owner_user_id=$2 AND is_system=FALSE AND status='active'
+         RETURNING id
+       ), hidden_posts AS (
+         UPDATE public.community_posts
+         SET status='deleted',updated_at=NOW()
+         WHERE character_id IN (SELECT id FROM deleted)
+           AND author_user_id=$2 AND status IN ('published','hidden','pending_review')
+         RETURNING id
+       )
+       SELECT id FROM deleted`,
+      [characterId, req.user.id]
+    );
+    if (!result.rows.length) return res.status(404).json({ error: "Personnage introuvable ou déjà supprimé." });
+    await publishCommunityEvent(null, "character_deleted");
+    return res.status(200).json({ success: true, characterId, status: "deleted" });
+  } catch (error) {
+    console.error("Erreur de suppression du personnage :", error.message);
+    return res.status(500).json({ error: "Impossible de supprimer ce personnage pour le moment." });
   }
 });
 
