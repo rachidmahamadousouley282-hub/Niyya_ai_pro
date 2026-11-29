@@ -1192,6 +1192,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const statusLabels = { none: "Brouillon privé", pending: "En vérification", approved: "Approuvé", rejected: "À revoir" };
             const characterStatus = element("span", "niyya-profile-activity-note", character.deletion_status === "pending" ? "Suppression en attente de vérification" : statusLabels[character.publication_status] || "Personnage");
             card.append(copy, characterStatus);
+            if (character.deletion_status === "rejected" && character.deletion_decision_reason) card.append(element("small", "niyya-profile-activity-note", "Demande refusée : " + character.deletion_decision_reason));
             if(character.publication_status==="rejected"&&character.moderation_reason)card.append(element("p","niyya-profile-activity-note","Motif du refus : "+character.moderation_reason));
             const actions = element("div", "niyya-profile-character-actions");
             const chat = element("button", "profile-link-button", "Discuter");
@@ -1207,7 +1208,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const removeCharacter = element("button", "profile-link-button creator-delete-button", "Supprimer");
             removeCharacter.type = "button";
             removeCharacter.addEventListener("click", async () => {
-              if (!window.confirm("Supprimer ce personnage ? Ses conversations passées resteront dans ton historique.")) return;
+              if (!window.confirm("Envoyer une demande de suppression ? Le personnage sera masqué pendant que l’équipe NIYYA examine ta demande.")) return;
               removeCharacter.disabled = true;
               try {
                 await window.NiyyaAPI.deleteCharacter(character.id);
@@ -1529,6 +1530,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         const status = element("span", "creator-character-status", character.deletion_status === "pending" ? "Suppression en attente de vérification" : statusLabels[character.publication_status] || "Statut inconnu");
         row.append(details, status);
+        if (character.deletion_status === "rejected" && character.deletion_decision_reason) row.append(element("p", "creator-note", "Demande refusée : " + character.deletion_decision_reason));
         if(character.publication_status==="rejected"&&character.moderation_reason)row.append(element("p","creator-note","Motif du refus : "+character.moderation_reason));
         const chat = element("button", "chat-send creator-chat-button", "Discuter");
         chat.type = "button";
@@ -1552,7 +1554,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const remove = element("button", "profile-link-button creator-delete-button", "Supprimer");
         remove.type = "button";
         remove.addEventListener("click", async () => {
-          if (!window.confirm("Supprimer définitivement ce personnage de ton profil ? Ses conversations passées resteront dans ton historique.")) return;
+          if (!window.confirm("Envoyer une demande de suppression ? Le personnage sera masqué pendant que l’équipe NIYYA examine ta demande.")) return;
           remove.disabled = true;
           try {
             await window.NiyyaAPI.deleteCharacter(character.id);
