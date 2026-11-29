@@ -30,10 +30,10 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /visibilitychange/);
 });
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v105"/);
+  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v106"/);
   assert.ok(html.includes("/scripts/app.js?v=memory-activation-v1-20261129"));
   assert.ok(html.includes("/scripts/community.js?v=community-navigation-v2-20261129"));
-  assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v3-20261129"));
+  assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v4-20261129"));
 });
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
