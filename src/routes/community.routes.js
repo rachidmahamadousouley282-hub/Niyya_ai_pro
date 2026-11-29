@@ -97,8 +97,8 @@ router.get("/feed", optionalAuth, async (req, res) => {
       "(SELECT COUNT(*)::int FROM public.community_post_view_events v WHERE v.post_id = p.id) AS view_count, " +
       "EXISTS (SELECT 1 FROM public.community_post_likes l WHERE l.post_id = p.id AND l.user_id = $3) AS liked_by_me, " +
       "EXISTS (SELECT 1 FROM public.community_follows f WHERE f.follower_user_id = $3 AND f.followed_user_id = u.id) AS is_following " +
-      "FROM public.community_posts p JOIN public.users u ON u.id = p.author_user_id LEFT JOIN public.characters ch ON ch.id=p.character_id AND ch.status='active' " +
-      "WHERE p.status = 'published' AND u.onboarded_at IS NOT NULL " +
+      "FROM public.community_posts p JOIN public.users u ON u.id = p.author_user_id LEFT JOIN public.characters ch ON ch.id=p.character_id AND ch.status='active' AND ch.visibility='public' AND ch.publication_status='approved' " +
+      "WHERE p.status = 'published' AND u.onboarded_at IS NOT NULL AND (p.character_id IS NULL OR ch.id IS NOT NULL) " +
       "AND (p.visibility = 'public' OR p.author_user_id = $3) " +
       "AND ($4 <> 'following' OR EXISTS (SELECT 1 FROM public.community_follows f WHERE f.follower_user_id = $3 AND f.followed_user_id = u.id)) " +
       "AND ($4 <> 'mine' OR p.author_user_id = $3) " +
@@ -543,13 +543,13 @@ router.get("/profiles/:userId/posts", optionalAuth, async (req,res) => {
   try {
     const viewer=req.user ? req.user.id : null;
     const result=await query(
-      "SELECT p.id,p.body,p.visibility,(p.media_data IS NOT NULL) AS has_image,p.media_mime,p.created_at,u.id AS author_id,u.pseudonym AS author_name,u.is_founder,"+
+      "SELECT p.id,p.body,p.visibility,p.post_type,p.character_id,ch.name AS character_name,ch.tagline AS character_tagline,CASE WHEN ch.avatar_status='approved' THEN ch.avatar_url ELSE NULL END AS character_avatar_url,(p.media_data IS NOT NULL) AS has_image,p.media_mime,p.created_at,u.id AS author_id,u.pseudonym AS author_name,u.is_founder,"+
       "(SELECT COUNT(*)::int FROM public.community_post_likes l WHERE l.post_id=p.id) AS like_count,"+
       "(SELECT COUNT(*)::int FROM public.community_comments c WHERE c.post_id=p.id AND c.status='published') AS comment_count,"+
       "(SELECT COUNT(*)::int FROM public.community_post_view_events v WHERE v.post_id=p.id) AS view_count,"+
       "EXISTS(SELECT 1 FROM public.community_post_likes l WHERE l.post_id=p.id AND l.user_id=$2) AS liked_by_me "+
-      "FROM public.community_posts p JOIN public.users u ON u.id=p.author_user_id "+
-      "WHERE p.author_user_id=$1 AND p.status='published' AND (p.visibility='public' OR $1=$2) "+
+      "FROM public.community_posts p JOIN public.users u ON u.id=p.author_user_id LEFT JOIN public.characters ch ON ch.id=p.character_id AND ch.status='active' AND ch.visibility='public' AND ch.publication_status='approved' "+
+      "WHERE p.author_user_id=$1 AND p.status='published' AND (p.visibility='public' OR $1=$2) AND (p.character_id IS NULL OR ch.id IS NOT NULL) "+
       "AND ($2 IS NULL OR NOT EXISTS(SELECT 1 FROM public.community_blocks b WHERE (b.blocker_user_id=$2 AND b.blocked_user_id=$1) OR (b.blocker_user_id=$1 AND b.blocked_user_id=$2))) "+
       "ORDER BY p.created_at DESC LIMIT $3",[req.params.userId,viewer,limit]);
     return res.json({success:true,posts:result.rows});
