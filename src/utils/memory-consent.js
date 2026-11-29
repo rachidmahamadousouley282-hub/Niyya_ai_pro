@@ -9,3 +9,5 @@ function extractExplicitMemoryRequest(message) {
     const memoryType = /^(j'aime|je préfère|je n'aime pas|i like|i prefer)\b/i.test(content) ? "preference" : "fact";
     return { content: content.slice(0, 500), memoryType };
 }
+
+module.exports = { extractExplicitMemoryRequest };
