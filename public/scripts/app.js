@@ -1190,14 +1190,15 @@ document.addEventListener("DOMContentLoaded", () => {
               element("small", "niyya-profile-activity-note", Number(character.message_count || 0).toLocaleString() + " messages envoyés à ce personnage")
             );
             const statusLabels = { none: "Brouillon privé", pending: "En vérification", approved: "Approuvé", rejected: "À revoir" };
-            card.append(copy, element("span", "niyya-profile-activity-note", statusLabels[character.publication_status] || "Personnage"));
+            const characterStatus = element("span", "niyya-profile-activity-note", character.deletion_status === "pending" ? "Suppression en attente de vérification" : statusLabels[character.publication_status] || "Personnage");
+            card.append(copy, characterStatus);
             if(character.publication_status==="rejected"&&character.moderation_reason)card.append(element("p","niyya-profile-activity-note","Motif du refus : "+character.moderation_reason));
             const actions = element("div", "niyya-profile-character-actions");
             const chat = element("button", "profile-link-button", "Discuter");
             chat.type = "button";
             chat.addEventListener("click", () => openChat(character, null));
             actions.append(chat);
-            if (["none", "rejected", "approved"].includes(character.publication_status)) {
+            if (character.deletion_status !== "pending" && ["none", "rejected", "approved"].includes(character.publication_status)) {
               const editCharacter = element("button", "profile-link-button", "Modifier");
               editCharacter.type = "button";
               editCharacter.addEventListener("click", () => openCreator(character));
@@ -1210,8 +1211,11 @@ document.addEventListener("DOMContentLoaded", () => {
               removeCharacter.disabled = true;
               try {
                 await window.NiyyaAPI.deleteCharacter(character.id);
-                card.remove();
-                showToast("Personnage supprimé de ton profil.");
+                character.deletion_status = "pending";
+                characterStatus.textContent = "Suppression en attente de vérification";
+                removeCharacter.textContent = "En vérification";
+                removeCharacter.disabled = true;
+                showToast("Ta demande a été envoyée à l’équipe NIYYA pour vérification.");
                 await refreshDiscoveryQuietly();
                 await loadTrending();
               } catch (error) {
@@ -1219,6 +1223,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 removeCharacter.disabled = false;
               }
             });
+            if (character.deletion_status === "pending") { removeCharacter.disabled = true; removeCharacter.textContent = "En vérification"; }
             actions.append(removeCharacter);
             card.append(actions);
             charactersList.append(card);
@@ -1522,7 +1527,7 @@ document.addEventListener("DOMContentLoaded", () => {
           approved: "Approuvé",
           rejected: "À revoir"
         };
-        const status = element("span", "creator-character-status", statusLabels[character.publication_status] || "Statut inconnu");
+        const status = element("span", "creator-character-status", character.deletion_status === "pending" ? "Suppression en attente de vérification" : statusLabels[character.publication_status] || "Statut inconnu");
         row.append(details, status);
         if(character.publication_status==="rejected"&&character.moderation_reason)row.append(element("p","creator-note","Motif du refus : "+character.moderation_reason));
         const chat = element("button", "chat-send creator-chat-button", "Discuter");
@@ -1551,9 +1556,11 @@ document.addEventListener("DOMContentLoaded", () => {
           remove.disabled = true;
           try {
             await window.NiyyaAPI.deleteCharacter(character.id);
-            row.remove();
-            if (!content.querySelector(".creator-character-row")) content.append(element("p", "empty-state", "Tu n'as pas encore créé de personnage."));
-            showToast("Personnage supprimé de ton profil.");
+            character.deletion_status = "pending";
+            status.textContent = "Suppression en attente de vérification";
+            remove.textContent = "En vérification";
+            remove.disabled = true;
+            showToast("Ta demande a été envoyée à l’équipe NIYYA pour vérification.");
             await refreshDiscoveryQuietly();
             await loadTrending();
           } catch (error) {
@@ -1561,6 +1568,7 @@ document.addEventListener("DOMContentLoaded", () => {
             remove.disabled = false;
           }
         });
+        if (character.deletion_status === "pending") { remove.disabled = true; remove.textContent = "En vérification"; }
         row.append(remove);
         content.append(row);
       });
