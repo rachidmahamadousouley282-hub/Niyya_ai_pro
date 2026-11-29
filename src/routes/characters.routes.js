@@ -522,7 +522,7 @@ router.patch("/:characterId/avatar-moderation", requireAuth, requireSameOrigin, 
             UPDATE public.characters SET avatar_status='approved',updated_at=NOW()
             WHERE id=$1 AND is_system=FALSE AND status='active'
               AND visibility='private' AND publication_status='pending'
-              AND avatar_status='pending' AND avatar_url IS NOT NULL AND deletion_status <> 'pending'
+              AND avatar_status='pending' AND avatar_url IS NOT NULL AND deletion_status <> 'pending' AND deletion_status <> 'pending'
             RETURNING id,owner_user_id
           ), notified AS (
             INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,moderator_user_id,event_type,character_id)
@@ -575,7 +575,7 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
             UPDATE public.characters SET publication_status='approved',visibility='public',
               published_at=NOW(),moderation_reason=NULL,updated_at=NOW()
             WHERE id=$1 AND is_system=FALSE AND visibility='private'
-              AND publication_status='pending' AND status='active' AND deletion_status <> 'pending' AND avatar_status <> 'pending'
+              AND publication_status='pending' AND status='active' AND deletion_status <> 'pending' AND deletion_status <> 'pending' AND avatar_status <> 'pending'
             RETURNING id,owner_user_id,name,publication_status,visibility,published_at
           ), announced AS (
             INSERT INTO public.community_posts(author_user_id,body,visibility,status,post_type,character_id)
