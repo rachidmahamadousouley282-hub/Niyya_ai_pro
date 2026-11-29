@@ -26,7 +26,7 @@ test("bottom navigation contains the six agreed destinations", () => {
 test("all supported languages map the six navigation labels without extra destinations", () => {
   const navMapping = i18n.match(/\[(t\.home, t\.exploreNav, t\.trendingNav, t\.createNav, t\.messagesNav, t\.profile)\]/);
   assert.ok(navMapping, "Translations must map home, characters, trends, create, messages and profile");
-  assert.equal((i18n.match(/messagesNav:/g) || []).length, 4);
+  assert.equal((i18n.match(/messagesNav:/g) || []).length, 6);
   assert.doesNotMatch(i18n, /\[t\.home, t\.exploreNav, t\.createNav, t\.favorites, t\.history, t\.profile\]/);
 });
 
