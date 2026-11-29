@@ -812,6 +812,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const result = await window.NiyyaAPI.sendMessage(conversationId, text, window.NiyyaI18n?.getLanguage() || "fr");
           waiting?.remove();
           await addMessageTyping(ui.messages, result.reply, character.name);
+          if (result.memorySaved) showToast("Souvenir enregistré pour ce personnage.");
           await refreshQuota();
         } catch (error) {
           waiting?.remove();

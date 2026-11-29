@@ -132,7 +132,7 @@ async function processMessage({
   const memoryContext = Array.isArray(memories)
     ? memories
         .slice(0, 5)
-        .map(memory => memory.fact_text)
+        .map(memory => memory.fact_text || memory.content)
         .filter(text => typeof text === "string")
         .join("\n")
         .slice(0, 1200)

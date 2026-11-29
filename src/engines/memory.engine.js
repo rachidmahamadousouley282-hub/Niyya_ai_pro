@@ -120,6 +120,18 @@ function normalizeDelta(value, fieldName) {
     return number;
 }
 
+function extractExplicitMemoryRequest(message) {
+    if (typeof message !== "string") return null;
+    const match = message.trim().match(/^(?:s['’]il te plaît[, ]*)?(?:souviens-toi que|souviens-toi de|n['’]oublie pas que|garde en mémoire que|remember that|remember this)\s+([\s\S]{8,500})$/i);
+    if (!match) return null;
+    const content = match[1].trim().replace(/[.!?]+$/, "");
+    if (content.length < 8) return null;
+    const sensitive = /(mot de passe|password|code secret|carte bancaire|numéro de carte|adresse exacte|adresse personnelle|diagnostic|dossier médical|médicament|religion|politique|orientation sexuelle|vie sexuelle|numéro de téléphone|téléphone personnel|date de naissance|mon âge|j['’]ai \d+ ans)/i;
+    if (sensitive.test(content)) return null;
+    const memoryType = /^(j'aime|je préfère|je n'aime pas|i like|i prefer)\b/i.test(content) ? "preference" : "fact";
+    return { content: content.slice(0, 500), memoryType };
+}
+
 // =====================================================
 // TRANSACTION HELPER
 // =====================================================
@@ -565,8 +577,10 @@ async function retrieveRelevantMemories({
     const searchText = typeof message === "string"
         ? message.trim().slice(0, 500)
         : "";
+    const searchTokens = searchText.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [];
+    const searchPatterns = [...new Set(searchTokens)].slice(0, 6).map(token => `%${token}%`);
 
-    if (!searchText) {
+    if (!searchPatterns.length) {
         return [];
     }
 
@@ -582,19 +596,16 @@ async function retrieveRelevantMemories({
             FROM public.user_memories
             WHERE user_id = $1
               AND (
-                  fact_text ILIKE '%' || $2 || '%'
+                  fact_text ILIKE ANY($2::text[])
                   OR category IN ('profil', 'preference')
               )
             ORDER BY
-                CASE
-                    WHEN fact_text ILIKE '%' || $2 || '%'
-                    THEN 0
-                    ELSE 1
-                END,
+                (SELECT COUNT(*) FROM unnest($2::text[]) AS terms(pattern)
+                 WHERE fact_text ILIKE terms.pattern) DESC,
                 updated_at DESC
             LIMIT $3
             `,
-            [userId, searchText, normalizedLimit]
+            [userId, searchPatterns, normalizedLimit]
         ),
 
         retrieveCharacterMemories({
@@ -639,6 +650,7 @@ module.exports = {
     ALLOWED_MEMORY_TYPES,
 
     saveUserMemory,
+    extractExplicitMemoryRequest,
     retrieveRelevantMemories,
     deleteUserMemory,
 

@@ -269,6 +269,8 @@ router.post("/:conversationId/messages", requireAuth, requireSameOrigin, async (
 
   let requestId = null;
   let quotaConsumed = false;
+  let memorySaved = false;
+  const explicitMemory = memoryEngine.extractExplicitMemoryRequest(message);
 
   try {
     const conversationResult = await query(
@@ -344,6 +346,35 @@ router.post("/:conversationId/messages", requireAuth, requireSameOrigin, async (
       client.release();
     }
 
+    if (explicitMemory) {
+      try {
+        const existingMemories = await memoryEngine.retrieveCharacterMemories({
+          userId: req.user.id,
+          characterId,
+          message: explicitMemory.content,
+          limit: 10
+        });
+        const duplicate = existingMemories.some(memory =>
+          String(memory.content || "").trim().toLowerCase() === explicitMemory.content.toLowerCase()
+        );
+        if (!duplicate) {
+          await memoryEngine.saveCharacterMemory({
+            userId: req.user.id,
+            characterId,
+            memoryType: explicitMemory.memoryType,
+            content: explicitMemory.content,
+            importance: 4,
+            confidence: 1,
+            sourceConversationId: conversationId,
+            metadata: { source: "explicit_user_request" }
+          });
+        }
+        memorySaved = true;
+      } catch (memoryError) {
+        console.warn("Enregistrement du souvenir différé :", memoryError.message);
+      }
+    }
+
     try {
       await memoryEngine.updateRelationship({
         userId: req.user.id,
@@ -360,6 +391,7 @@ router.post("/:conversationId/messages", requireAuth, requireSameOrigin, async (
       conversationId,
       userMessage: message.trim(),
       reply: safety.response,
+      memorySaved,
       remaining: quota.remaining,
       tier: quota.tier,
       provider: generated.provider,
