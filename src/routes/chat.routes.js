@@ -104,7 +104,7 @@ router.post("/conversations", requireAuth, requireSameOrigin, async (req, res) =
       `SELECT id, title, character_id, created_at, updated_at
        FROM public.conversations
        WHERE user_id = $1 AND character_id = $2
-       ORDER BY created_at ASC, CASE role WHEN 'user' THEN 0 WHEN 'assistant' THEN 1 ELSE 2 END ASC, id ASC
+       ORDER BY created_at ASC, id ASC
        FOR UPDATE`,
       [req.user.id, characterId]
     );
@@ -229,7 +229,7 @@ router.get("/:conversationId/messages", requireAuth, async (req, res) => {
       `SELECT id, role, content, created_at
        FROM public.messages
        WHERE conversation_id = $1 AND role IN ('user', 'assistant')
-       ORDER BY created_at ASC, id ASC
+       ORDER BY created_at ASC, CASE role WHEN 'user' THEN 0 WHEN 'assistant' THEN 1 ELSE 2 END ASC, id ASC
        LIMIT 500`,
       [conversationId]
     );
