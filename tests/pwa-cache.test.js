@@ -16,7 +16,7 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
   assert.ok(assets.length > 0);
   assert.ok(assets.includes("/scripts/analytics.js?v=site-traffic-v1-20261127"));
   assert.ok(assets.includes("/scripts/pwa.js?v=niyya-pwa-v76-20261129"));
-  assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v2-20261129"));
+  assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v1-20261128"));
   for (const asset of assets) {
     assert.ok(serviceWorker.includes(JSON.stringify(asset)), "Missing from shell cache: " + asset);
   }
