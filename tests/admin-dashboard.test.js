@@ -34,7 +34,7 @@ test("Admin dashboard provides community report review actions", () => {
 
 test("Official announcement form cannot navigate away and binds its handler before dashboard setup", () => {
   assert.ok(html.includes('id="official-announcement-form" class="admin-announcement-form" onsubmit="return false"'));
-  assert.ok(html.includes("admin-character-avatar-review-v1-20261129"));
+  assert.ok(html.includes("niyya-direction-v2-20261129"));
   assert.ok(script.includes('announcementForm?.addEventListener("submit", publishOfficialAnnouncement)'));
   assert.ok(script.indexOf("announcementForm?.addEventListener") < script.indexOf("async function load(days"));
 });
@@ -111,7 +111,7 @@ test("Admin dashboard appears before secondary panels finish loading and offers 
   assert.match(script, /Promise\.allSettled\(\[platformRequest, trafficRequest\]\)/);
   assert.match(script, /Le serveur met trop de temps à répondre/);
   assert.match(script, /button\.textContent = "Réessayer"/);
-  assert.match(html, /admin\.js\?v=admin-character-avatar-review-v1-20261129/);
+  assert.match(html, /admin\.js\?v=niyya-direction-v2-20261129/);
 });
 
 
