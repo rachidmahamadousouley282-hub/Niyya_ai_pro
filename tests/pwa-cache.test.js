@@ -36,8 +36,8 @@ test("The app cache version is advanced when shell assets change", () => {
 });
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
-  assert.ok(admin.includes("admin.css?v=admin-image-review-v1-20261128"));
-  assert.match(admin, /admin\.js\?v=admin-announcement-submit-v4-20261128/);
+  assert.ok(admin.includes("admin.css?v=admin-image-review-v2-20261128"));
+  assert.match(admin, /admin\.js\?v=admin-image-review-v2-20261128/);
 });
 
 
@@ -133,7 +133,7 @@ test("Typing a discovery search filters the category row without moving the disc
   assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.match(html, /app\.js\?v=ios-signup-scroll-fix-v1-20261128/);
+  assert.match(html, /app\.js\?v=creator-image-ready-v1-20261129/);
 });
 
 
