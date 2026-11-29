@@ -865,3 +865,7 @@ html[data-theme="light"] .settings-policy-links a { color: #6943b5; }
 .bottom-nav { z-index: 400 !important; }
 .niyya-modal.creator-fullscreen-modal { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; }
 .niyya-modal.chat-fullscreen-modal .chat-fullscreen-panel { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+
+.character-creator{display:block;color:#9ba7b4;font-size:12px;margin-top:4px}
+.character-message-count{display:inline-flex;align-self:flex-start;margin-top:6px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.06);color:#b9c3ce;font-size:11px;font-weight:600}
+.creator-success-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
