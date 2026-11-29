@@ -34,9 +34,27 @@
           <div class="sidebar-note"><span class="online-dot"></span> Accès sécurisé par compte personnel</div>
         </aside>
         <div class="team-content">
+          <section id="team-character-moderation" class="team-panel" hidden>
+            <div class="panel-heading"><div><p class="eyebrow">MODÉRATION</p><h2>Personnages à vérifier</h2></div><button class="subtle-button" id="reload-character-queue" type="button">Actualiser</button></div>
+            <div id="team-character-queue" class="team-queue"><p class="muted">Chargement…</p></div>
+            <div class="panel-heading" style="margin-top:24px"><div><p class="eyebrow">SUPPRESSIONS</p><h2>Demandes de suppression</h2></div><button class="subtle-button" id="reload-deletion-queue" type="button">Actualiser</button></div>
+            <div id="team-deletion-queue" class="team-queue"><p class="muted">Chargement…</p></div>
+          </section>
+          <section id="team-report-moderation" class="team-panel" hidden>
+            <div class="panel-heading"><div><p class="eyebrow">COMMUNAUTÉ</p><h2>Signalements à examiner</h2></div><button class="subtle-button" id="reload-report-queue" type="button">Actualiser</button></div>
+            <div id="team-report-queue" class="team-queue"><p class="muted">Chargement…</p></div>
+          </section>
+          <section id="team-image-moderation" class="team-panel" hidden>
+            <div class="panel-heading"><div><p class="eyebrow">CONTENU VISUEL</p><h2>Images en attente</h2></div><button class="subtle-button" id="reload-image-queue" type="button">Actualiser</button></div>
+            <div id="team-image-queue" class="team-queue"><p class="muted">Chargement…</p></div>
+          </section>
+          <section id="team-support-workspace" class="team-panel" hidden>
+            <div class="panel-heading"><div><p class="eyebrow">ASSISTANCE</p><h2>Demandes des membres</h2></div><button class="subtle-button" id="reload-support-queue" type="button">Actualiser</button></div>
+            <div class="team-support-layout"><div id="team-support-queue" class="team-queue"><p class="muted">Chargement…</p></div><div id="team-support-detail" class="team-support-detail"><p class="muted">Sélectionne une demande pour consulter l'échange privé.</p></div></div>
+          </section>
           <section id="overview" class="team-panel">
             <p class="eyebrow">BIENVENUE DANS TON ESPACE</p><h2 id="team-welcome">Ton espace de travail</h2>
-            <p class="panel-copy">Ton compte personnel reste le tien. Tes actions dans NIYYA sont enregistrées sous ton identité d'équipe. Les rôles sont en place ; les outils métier de chaque service seront activés séparément avant l'arrivée de l'équipe.</p>
+            <p class="panel-copy">Ton compte personnel reste le tien. Tes outils s'affichent selon les autorisations de ton rôle. Les décisions de modération et les réponses d'assistance sont enregistrées sous ton identité d'équipe.</p>
             <div class="role-cards">
               <article><span class="role-icon">✦</span><strong>Fondateur</strong><small>Gestion de l'équipe, des accès et de la plateforme.</small></article>
               <article><span class="role-icon">◈</span><strong>Modération</strong><small>Responsabilité prévue : personnages et signalements.</small></article>
