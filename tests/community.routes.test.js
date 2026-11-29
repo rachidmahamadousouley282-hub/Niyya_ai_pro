@@ -57,6 +57,8 @@ test("Public image posts require pre-publication review by authorized content st
   assert.match(source, /image\s*&&\s*visibility\s*===\s*"public"\s*\?\s*"pending_review"\s*:\s*"published"/);
   assert.match(source, /requireTeamPermission\("community\.images"\)/);
   assert.match(source, /hasTeamPermission\(team\.rows\[0\]\?\.team_role,\s*"community\.images"\)/);
+  assert.match(source, /p\.visibility = 'public'/);
+  assert.match(source, /visibility = 'public' AND media_data IS NOT NULL RETURNING/);
   assert.match(source, /item\.status\s*===\s*"pending_review"[\s\S]{0,100}canReviewImages/);
 });
 
