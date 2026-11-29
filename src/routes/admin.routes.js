@@ -7,6 +7,38 @@ const { requireAuth } = require("../middleware/auth.middleware");
 
 const router = express.Router();
 
+const SYSTEM_CHARACTER_CATEGORIES = new Set(["original", "anime", "fantasy", "mystery", "comedy", "friendship", "adventure", "science-fiction"]);
+router.get("/system-characters", requireAuth, async (req, res) => {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction NIYYA.ai." });
+  try {
+    const result = await query(`SELECT id, name, tagline, category, avatar_url, created_at, updated_at FROM public.characters WHERE is_system = TRUE AND status = 'active' ORDER BY category ASC, name ASC`);
+    return res.status(200).json({ success: true, characters: result.rows });
+  } catch (error) {
+    console.error("Erreur chargement catalogue système :", error.message);
+    return res.status(500).json({ error: "Impossible de charger les créations NIYYA." });
+  }
+});
+router.patch("/system-characters/:id", requireAuth, async (req, res) => {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction NIYYA.ai." });
+  const id = req.params.id;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return res.status(400).json({ error: "Identifiant de personnage invalide." });
+  const category = req.body?.category, avatarData = req.body?.avatarData, removeAvatar = req.body?.removeAvatar === true;
+  if (!SYSTEM_CHARACTER_CATEGORIES.has(category)) return res.status(400).json({ error: "Catégorie non prise en charge." });
+  if (avatarData !== undefined && avatarData !== null && (typeof avatarData !== "string" || avatarData.length > 280000 || !/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(avatarData))) {
+    return res.status(400).json({ error: "La photo doit être un JPEG compressé de 200 Ko maximum." });
+  }
+  try {
+    const result = await query(`UPDATE public.characters SET category=$2, avatar_url=CASE WHEN $4::boolean THEN NULL WHEN $3::text IS NOT NULL THEN $3 ELSE avatar_url END, avatar_status=CASE WHEN $4::boolean THEN 'none' WHEN $3::text IS NOT NULL THEN 'approved' ELSE avatar_status END, updated_at=NOW() WHERE id=$1 AND is_system=TRUE AND status='active' RETURNING id,name,tagline,category,avatar_url,updated_at`, [id, category, avatarData || null, removeAvatar]);
+    if (!result.rows.length) return res.status(404).json({ error: "Création NIYYA introuvable." });
+    return res.status(200).json({ success: true, character: result.rows[0] });
+  } catch (error) {
+    console.error("Erreur modification création NIYYA :", error.message);
+    return res.status(500).json({ error: "Impossible d’enregistrer cette création." });
+  }
+});
+
+
+
 router.get("/character-analytics", requireAuth, async (req, res) => {
   if (req.user.role !== "admin") {
     return res.status(403).json({ error: "Accès réservé à la direction NIYYA.ai." });
