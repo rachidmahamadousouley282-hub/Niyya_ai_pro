@@ -27,3 +27,19 @@ test("Team migration preserves user accounts and records administrative audit",(
  assert.match(migration,/SELECT id,'founder'.*role='admin'/s);
  assert.doesNotMatch(migration,/DROP TABLE|DELETE FROM public.users/i);
 });
+
+test("Team roles receive operational moderation, image and support workspaces",()=>{
+ assert.match(html,/team-character-moderation/);assert.match(html,/team-report-moderation/);
+ assert.match(html,/team-image-moderation/);assert.match(html,/team-support-workspace/);
+ assert.match(js,/activateRoleWorkspace/);assert.match(js,/role==="moderator"/);
+ assert.match(js,/role==="content"/);assert.match(js,/role==="support"/);
+ assert.match(js,/\/api\/characters\/moderation\/pending/);
+ assert.match(js,/\/api\/community\/moderation\/reports/);
+ assert.match(js,/\/api\/community\/moderation\/image-posts/);
+ assert.match(js,/\/api\/admin\/support\/tickets/);
+});
+test("Pending community image previews respect the content team permission",()=>{
+ const community=fs.readFileSync(path.join(root,"src/routes/community.routes.js"),"utf8");
+ assert.match(community,/hasTeamPermission\(team\.rows\[0\]\?\.team_role,\s*"community\.images"\)/);
+ assert.match(community,/item\.status\s*!==\s*"published"[\s\S]*canReviewImages/);
+});
