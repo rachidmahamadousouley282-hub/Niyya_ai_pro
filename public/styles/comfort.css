@@ -1075,3 +1075,39 @@ button:active,.home-action-primary:active,.home-action-secondary:active { transf
  }
  .chat-messages { min-height:0!important; }
 }
+
+
+/* Full-bleed dark canvas: prevent the browser's white page background showing at the sides. */
+html, body {
+  width:100%;
+  min-width:0;
+  min-height:100%;
+  margin:0 !important;
+  background:#080808 !important;
+  color:#f5f5f5 !important;
+}
+body {
+  overflow-x:hidden;
+  background-image:none !important;
+}
+.app-shell {
+  width:100% !important;
+  max-width:1240px !important;
+  min-height:100vh;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  background:#080808 !important;
+}
+.app-shell > main,
+.app-shell > header,
+.app-shell > section {
+  min-width:0;
+}
+@media(max-width:600px) {
+  .app-shell {
+    width:100% !important;
+    max-width:none !important;
+    padding-left:15px !important;
+    padding-right:15px !important;
+  }
+}
