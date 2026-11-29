@@ -20,3 +20,11 @@ test("Moderation and support routes are guarded by their assigned team permissio
  assert.doesNotMatch(characters,/req\.user\.role !== "admin"/);
  assert.doesNotMatch(community,/req\.user\.role !== "admin"/);
 });
+
+test("Character and avatar moderation cannot override an open deletion request",()=>{
+ const fs=require("node:fs");const path=require("node:path");
+ const source=fs.readFileSync(path.join(__dirname,"../src/routes/characters.routes.js"),"utf8");
+ assert.match(source,/publication_status='pending' AND status='active' AND deletion_status <> 'pending'/);
+ assert.match(source,/avatar_status='pending' AND avatar_url IS NOT NULL AND deletion_status <> 'pending'/);
+ assert.doesNotMatch(source,/deletion_status <> 'pending' AND deletion_status <> 'pending'/);
+});
