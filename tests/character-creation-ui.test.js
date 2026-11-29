@@ -11,9 +11,9 @@ test("L'atelier demande uniquement un nom, une description et un premier message
   assert.match(fields, /\["description", "Description du personnage"/);
   assert.match(fields, /\["greeting", "Premier message"/);
   assert.doesNotMatch(fields, /tagline|shortBio|backstory|personalityPrompt|scenario|traits|tags/);
-  assert.match(source, /shortBio: description\.slice\(0, 500\)/);
-  assert.match(source, /backstory: description/);
-  assert.match(source, /personalityPrompt: description/);
+  assert.match(source, /shortBio: description\.slice\(0, 500\)/);\n  assert.match(source, /scenario: existingCharacter\?\.scenario \|\|/);\n  assert.match(source, /Array\.isArray\(existingCharacter\?\.personality_traits\)/);
+  assert.match(source, /backstory: existingCharacter && !descriptionChanged \? \(existingCharacter\.backstory \|\| description\) : description/);
+  assert.match(source, /personalityPrompt: existingCharacter && !descriptionChanged \? \(existingCharacter\.personality_prompt \|\| description\) : description/);
 });
 
 test("La modification retrouve un identifiant canonique si le formulaire reçoit un identifiant incomplet", () => {
