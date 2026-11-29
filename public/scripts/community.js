@@ -103,8 +103,11 @@
         "Abonnés":"Followers","Abonnements":"Following","← Retour au profil":"← Back to profile","Bloquer":"Block","Débloquer":"Unblock",
         "Profil du membre":"Member profile","Ce membre n'a pas encore ajouté de présentation.":"This member hasn't added a bio yet.",
         "Aucune image jointe":"No image attached","Actualiser":"Refresh",
-        "a validé ton personnage : il est maintenant public.":"approved your character: it is now public.",
-        "a refusé ton personnage. Consulte tes créations pour voir la suite.":"rejected your character. Check your creations for details."
+        "Équipe NIYYA":"NIYYA Team",
+        "a validé votre personnage. Il est maintenant public.":"approved your character. It is now public.",
+        "n’a pas validé votre personnage. Consultez vos créations pour connaître la suite.":"could not approve your character. Check your creations for details.",
+        "a validé la photo de votre personnage.":"approved your character's photo.",
+        "a refusé la photo de votre personnage. Vous pouvez en choisir une autre.":"rejected your character's photo. You can choose another one."
       },
       es: {
         "Ton fil d’actualité":"Tu feed","Découvre les publications des membres, partage tes idées et retrouve les créateurs que tu suis.":"Descubre publicaciones, comparte tus ideas y encuentra creadores a los que seguir.",
@@ -129,10 +132,18 @@
         "Il n'y a pas encore de membres à découvrir.":"Todavía no hay miembros para descubrir.","Voir le profil →":"Ver perfil →",
         "Abonnés":"Seguidores","← Retour au profil":"← Volver al perfil","Bloquer":"Bloquear","Débloquer":"Desbloquear",
         "Profil du membre":"Perfil del miembro","Ce membre n'a pas encore ajouté de présentation.":"Este miembro aún no ha añadido una presentación.","Actualiser":"Actualizar",
-        "a validé ton personnage : il est maintenant public.":"aprobó tu personaje: ahora es público.",
-        "a refusé ton personnage. Consulte tes créations pour voir la suite.":"rechazó tu personaje. Consulta tus creaciones para más detalles."
+        "Équipe NIYYA":"Equipo NIYYA",
+        "a validé votre personnage. Il est maintenant public.":"aprobó tu personaje. Ahora es público.",
+        "n’a pas validé votre personnage. Consultez vos créations pour connaître la suite.":"no pudo aprobar tu personaje. Consulta tus creaciones para más detalles.",
+        "a validé la photo de votre personnage.":"aprobó la foto de tu personaje.",
+        "a refusé la photo de votre personnage. Vous pouvez en choisir une autre.":"rechazó la foto de tu personaje. Puedes elegir otra."
       },
       ar: {
+        "Équipe NIYYA":"فريق NIYYA",
+        "a validé votre personnage. Il est maintenant public.":"تمت الموافقة على شخصيتك وأصبحت متاحة للجميع.",
+        "n’a pas validé votre personnage. Consultez vos créations pour connaître la suite.":"لم تتم الموافقة على شخصيتك. راجع إبداعاتك لمعرفة التفاصيل.",
+        "a validé la photo de votre personnage.":"تمت الموافقة على صورة شخصيتك.",
+        "a refusé la photo de votre personnage. Vous pouvez en choisir une autre.":"تم رفض صورة شخصيتك. يمكنك اختيار صورة أخرى.",
         "Ton fil d’actualité":"آخر الأخبار","Découvre les publications des membres, partage tes idées et retrouve les créateurs que tu suis.":"اكتشف منشورات الأعضاء وشارك أفكارك وتابع المبدعين.",
         "Pour toi":"لك","Abonnements":"المتابَعون","Mes publications":"منشوراتي","Notifications":"الإشعارات","Découvrir":"اكتشف",
         "Quoi de neuf dans ton univers ?":"ما الجديد في عالمك؟","Publier":"نشر","Photo":"صورة","Création":"إبداع",
