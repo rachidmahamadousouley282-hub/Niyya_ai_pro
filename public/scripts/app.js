@@ -1193,6 +1193,23 @@ document.addEventListener("DOMContentLoaded", () => {
               editCharacter.addEventListener("click", () => openCreator(character));
               actions.append(editCharacter);
             }
+            const removeCharacter = element("button", "profile-link-button creator-delete-button", "Supprimer");
+            removeCharacter.type = "button";
+            removeCharacter.addEventListener("click", async () => {
+              if (!window.confirm("Supprimer ce personnage ? Ses conversations passées resteront dans ton historique.")) return;
+              removeCharacter.disabled = true;
+              try {
+                await window.NiyyaAPI.deleteCharacter(character.id);
+                card.remove();
+                showToast("Personnage supprimé de ton profil.");
+                await refreshDiscoveryQuietly();
+                await loadTrending();
+              } catch (error) {
+                showToast(error.message || "Impossible de supprimer ce personnage.");
+                removeCharacter.disabled = false;
+              }
+            });
+            actions.append(removeCharacter);
             card.append(actions);
             charactersList.append(card);
           });
@@ -1516,6 +1533,24 @@ document.addEventListener("DOMContentLoaded", () => {
           edit.addEventListener("click", () => openCreator(character));
           row.append(edit);
         }
+        const remove = element("button", "profile-link-button creator-delete-button", "Supprimer");
+        remove.type = "button";
+        remove.addEventListener("click", async () => {
+          if (!window.confirm("Supprimer définitivement ce personnage de ton profil ? Ses conversations passées resteront dans ton historique.")) return;
+          remove.disabled = true;
+          try {
+            await window.NiyyaAPI.deleteCharacter(character.id);
+            row.remove();
+            if (!content.querySelector(".creator-character-row")) content.append(element("p", "empty-state", "Tu n'as pas encore créé de personnage."));
+            showToast("Personnage supprimé de ton profil.");
+            await refreshDiscoveryQuietly();
+            await loadTrending();
+          } catch (error) {
+            showToast(error.message || "Impossible de supprimer ce personnage.");
+            remove.disabled = false;
+          }
+        });
+        row.append(remove);
         content.append(row);
       });
     } catch (error) {
