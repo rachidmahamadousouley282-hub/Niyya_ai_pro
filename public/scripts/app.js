@@ -1640,6 +1640,8 @@ function openCreateMenu() {
     avatarPreview.hidden = true;
     let avatarData = null;
     let removeAvatar = false;
+    let avatarProcessing = false;
+    let avatarProcessingError = "";
     const showAvatar = src => {
       if (src) {
         avatarPreview.src = src;
@@ -1656,6 +1658,9 @@ function openCreateMenu() {
     if (existingCharacter?.avatar_url) showAvatar(existingCharacter.avatar_url);
     avatarRemove.addEventListener("click", () => {
       avatarData = null;
+      avatarProcessing = false;
+      avatarProcessingError = "";
+      avatarPicker.value = "";
       removeAvatar = true;
       showAvatar("");
       avatarHint.textContent = "La photo sera retirée lors de l'enregistrement.";
@@ -1663,16 +1668,22 @@ function openCreateMenu() {
     avatarPicker.addEventListener("change", () => {
       const file = avatarPicker.files && avatarPicker.files[0];
       if (!file) return;
+      avatarProcessing = true;
+      avatarProcessingError = "";
+      avatarData = null;
+      avatarHint.textContent = "Préparation de la photo…";
       if (!file.type.startsWith("image/") || file.size > 12 * 1024 * 1024) {
         avatarPicker.value = "";
-        avatarHint.textContent = "Choisis une image valide de moins de 12 Mo.";
+        avatarProcessing = false;
+        avatarProcessingError = "Choisis une image valide de moins de 12 Mo.";
+        avatarHint.textContent = avatarProcessingError;
         return;
       }
       const reader = new FileReader();
-      reader.onerror = () => { avatarHint.textContent = "Impossible de lire cette image. Essaie-en une autre."; };
+      reader.onerror = () => { avatarProcessing = false; avatarProcessingError = "Impossible de lire cette image. Essaie-en une autre."; avatarHint.textContent = avatarProcessingError; };
       reader.onload = () => {
         const image = new Image();
-        image.onerror = () => { avatarHint.textContent = "Ce format d'image n'est pas pris en charge par ton navigateur."; };
+        image.onerror = () => { avatarProcessing = false; avatarProcessingError = "Ce format d'image n'est pas pris en charge par ton navigateur."; avatarHint.textContent = avatarProcessingError; };
         image.onload = () => {
           const maxSide = 640;
           const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
@@ -1680,18 +1691,20 @@ function openCreateMenu() {
           canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
           canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
           const context = canvas.getContext("2d");
-          if (!context) { avatarHint.textContent = "Impossible de préparer cette image sur cet appareil."; return; }
+          if (!context) { avatarProcessing = false; avatarProcessingError = "Impossible de préparer cette image sur cet appareil."; avatarHint.textContent = avatarProcessingError; return; }
           context.fillStyle = "#ffffff";
           context.fillRect(0, 0, canvas.width, canvas.height);
           context.drawImage(image, 0, 0, canvas.width, canvas.height);
           const compress = quality => canvas.toBlob(blob => {
-            if (!blob) { avatarHint.textContent = "Impossible de compresser cette image. Réessaie."; return; }
+            if (!blob) { avatarProcessing = false; avatarProcessingError = "Impossible de compresser cette image. Réessaie."; avatarHint.textContent = avatarProcessingError; return; }
             if (blob.size > 200 * 1024 && quality > 0.42) { compress(quality - 0.12); return; }
-            if (blob.size > 200 * 1024) { avatarHint.textContent = "Cette photo reste trop volumineuse après compression. Essaie une autre image."; return; }
+            if (blob.size > 200 * 1024) { avatarProcessing = false; avatarProcessingError = "Cette photo reste trop volumineuse après compression. Essaie une autre image."; avatarHint.textContent = avatarProcessingError; return; }
             const encoded = new FileReader();
-            encoded.onerror = () => { avatarHint.textContent = "Impossible de préparer la photo. Réessaie."; };
+            encoded.onerror = () => { avatarProcessing = false; avatarProcessingError = "Impossible de préparer la photo. Réessaie."; avatarHint.textContent = avatarProcessingError; };
             encoded.onload = () => {
               avatarData = String(encoded.result || "");
+              avatarProcessing = false;
+              avatarProcessingError = "";
               removeAvatar = false;
               showAvatar(avatarData);
               avatarHint.textContent = "Photo prête. Elle sera enregistrée avec ton personnage.";
@@ -1721,6 +1734,8 @@ function openCreateMenu() {
     form.addEventListener("submit", async event => {
       event.preventDefault();
       if (submit.disabled) return;
+      if (avatarProcessing) { event.preventDefault(); status.textContent = "Attends que la photo soit prête avant de créer ton personnage."; return; }
+      if (avatarPicker.files?.length && !avatarData && !removeAvatar) { event.preventDefault(); status.textContent = avatarProcessingError || "La photo n’est pas encore prête. Réessaie de la sélectionner."; return; }
       submit.disabled = true;
       status.textContent = "Vérification et enregistrement…";
       const description = controls.description.value.trim();
