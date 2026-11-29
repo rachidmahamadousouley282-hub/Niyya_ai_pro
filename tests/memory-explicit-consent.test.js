@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { extractExplicitMemoryRequest } = require("../src/engines/memory.engine");
+const { extractExplicitMemoryRequest } = require("../src/utils/memory-consent");
 
 test("A character stores a memory only when the user explicitly asks", () => {
   assert.deepEqual(
