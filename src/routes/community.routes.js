@@ -410,7 +410,6 @@ router.get("/moderation/reports", requireAuth, requireTeamPermission("community.
 });
 
 router.patch("/moderation/reports/:reportId", requireAuth, requireTeamPermission("community.reports"), sameOrigin, writeLimiter, async (req, res) => {
-  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
   const reportId = req.params.reportId;
   const decision = req.body && req.body.decision;
   if (!validId(reportId) || !["remove", "keep"].includes(decision)) return res.status(400).json({ error: "Décision invalide." });
@@ -456,7 +455,6 @@ router.patch("/moderation/reports/:reportId", requireAuth, requireTeamPermission
 
 // Image posts stay private from the public feed until an administrator approves them.
 router.get("/moderation/image-posts", requireAuth, requireTeamPermission("community.images"), async (req, res) => {
-  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
   try {
     const result = await query(
       "SELECT p.id, p.body, p.visibility, p.created_at, u.pseudonym AS author_name FROM public.community_posts p JOIN public.users u ON u.id = p.author_user_id WHERE p.status = 'pending_review' AND p.media_data IS NOT NULL ORDER BY p.created_at ASC LIMIT 100"
@@ -469,7 +467,6 @@ router.get("/moderation/image-posts", requireAuth, requireTeamPermission("commun
 });
 
 router.patch("/moderation/image-posts/:postId", requireAuth, requireTeamPermission("community.images"), sameOrigin, writeLimiter, async (req, res) => {
-  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
   if (!validId(req.params.postId) || !["approve", "reject"].includes(req.body && req.body.decision)) return res.status(400).json({ error: "Décision invalide." });
   try {
     const approved = req.body.decision === "approve";
