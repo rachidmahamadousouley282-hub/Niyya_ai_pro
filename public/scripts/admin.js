@@ -840,68 +840,89 @@
       ...extraGroups
     ];
     groups.forEach(([label, rows]) => {
-      const section = document.createElement("div");
+      const section = document.createElement("article");
       section.className = "daily-group";
       const heading = document.createElement("h3");
       heading.textContent = label;
-      section.append(heading);
-      const values = rows.slice(-currentDays).map(row => Number(row.count || 0));
-      if (values.length) {
-        const svgNS = "http://www.w3.org/2000/svg";
-        const chart = document.createElementNS(svgNS, "svg");
-        chart.setAttribute("viewBox", "0 0 320 92");
+      const data = rows.slice(-currentDays);
+      const values = data.map(row => Math.max(0, Number(row.count || 0)));
+      const total = values.reduce((sum, value) => sum + value, 0);
+      const summary = document.createElement("strong");
+      summary.className = "daily-chart-total";
+      summary.textContent = number(total);
+      const headingRow = document.createElement("div");
+      headingRow.className = "daily-chart-heading";
+      headingRow.append(heading, summary);
+      section.append(headingRow);
+
+      if (data.length) {
+        const ns = "http://www.w3.org/2000/svg";
+        const chart = document.createElementNS(ns, "svg");
+        chart.setAttribute("viewBox", "0 0 360 190");
         chart.setAttribute("role", "img");
-        chart.setAttribute("aria-label", label + " : " + values.map(number).join(", "));
+        chart.setAttribute("aria-label", label + " sur " + currentDays + " jours : " + values.map(number).join(", "));
         chart.classList.add("admin-line-chart");
-        [18, 46, 74].forEach(y => {
-          const grid = document.createElementNS(svgNS, "line");
-          grid.setAttribute("x1", "4"); grid.setAttribute("x2", "316");
-          grid.setAttribute("y1", String(y)); grid.setAttribute("y2", String(y));
-          grid.setAttribute("stroke", "currentColor"); grid.setAttribute("opacity", ".12");
-          grid.setAttribute("stroke-dasharray", "3 5"); chart.append(grid);
-        });
+
+        const left = 42, right = 350, top = 16, bottom = 138;
         const maxValue = Math.max(1, ...values);
+        const niceMax = Math.pow(10, Math.floor(Math.log10(maxValue))) *
+          (maxValue / Math.pow(10, Math.floor(Math.log10(maxValue))) <= 2 ? 2 :
+           maxValue / Math.pow(10, Math.floor(Math.log10(maxValue))) <= 5 ? 5 : 10);
+        const ticks = [0, niceMax / 2, niceMax];
+        ticks.forEach(value => {
+          const y = bottom - (value / niceMax) * (bottom - top);
+          const grid = document.createElementNS(ns, "line");
+          grid.setAttribute("x1", String(left)); grid.setAttribute("x2", String(right));
+          grid.setAttribute("y1", String(y)); grid.setAttribute("y2", String(y));
+          grid.setAttribute("class", "admin-chart-grid");
+          chart.append(grid);
+          const labelNode = document.createElementNS(ns, "text");
+          labelNode.setAttribute("x", "34"); labelNode.setAttribute("y", String(y + 4));
+          labelNode.setAttribute("text-anchor", "end"); labelNode.setAttribute("class", "admin-chart-axis");
+          labelNode.textContent = number(value);
+          chart.append(labelNode);
+        });
+
         const points = values.map((value, index) => {
-          const x = values.length === 1 ? 160 : 8 + index * (304 / (values.length - 1));
-          const y = 78 - (value / maxValue) * 62;
+          const x = values.length === 1 ? (left + right) / 2 : left + index * ((right - left) / (values.length - 1));
+          const y = bottom - (value / niceMax) * (bottom - top);
           return [x, y];
         });
-        const line = document.createElementNS(svgNS, "polyline");
-        line.setAttribute("points", points.map(point => point.join(",")).join(" "));
-        line.setAttribute("fill", "none"); line.setAttribute("stroke", "#ed5267");
-        line.setAttribute("stroke-width", "2.8"); line.setAttribute("stroke-linecap", "round");
-        line.setAttribute("stroke-linejoin", "round"); chart.append(line);
-        points.forEach(([x, y]) => {
-          const dot = document.createElementNS(svgNS, "circle");
-          dot.setAttribute("cx", String(x)); dot.setAttribute("cy", String(y));
-          dot.setAttribute("r", "3"); dot.setAttribute("fill", "#ff8796"); chart.append(dot);
+        const area = document.createElementNS(ns, "path");
+        const linePoints = points.map(point => point.join(",")).join(" ");
+        area.setAttribute("d", "M " + points[0][0] + " " + bottom + " L " +
+          points.map(point => point.join(" ")).join(" L ") + " L " + points[points.length - 1][0] + " " + bottom + " Z");
+        area.setAttribute("class", "admin-chart-area");
+        chart.append(area);
+
+        const line = document.createElementNS(ns, "polyline");
+        line.setAttribute("points", linePoints);
+        line.setAttribute("class", "admin-chart-line");
+        chart.append(line);
+
+        [0, Math.floor((data.length - 1) / 2), data.length - 1].filter((value, index, all) => all.indexOf(value) === index).forEach(index => {
+          const dateLabel = document.createElementNS(ns, "text");
+          const x = points[index][0];
+          dateLabel.setAttribute("x", String(x));
+          dateLabel.setAttribute("y", "165");
+          dateLabel.setAttribute("text-anchor", index === 0 ? "start" : index === data.length - 1 ? "end" : "middle");
+          dateLabel.setAttribute("class", "admin-chart-date");
+          dateLabel.textContent = new Date(data[index].day).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
+          chart.append(dateLabel);
         });
+
+        const last = points[points.length - 1];
+        const dot = document.createElementNS(ns, "circle");
+        dot.setAttribute("cx", String(last[0])); dot.setAttribute("cy", String(last[1]));
+        dot.setAttribute("r", "4.5"); dot.setAttribute("class", "admin-chart-last-point");
+        chart.append(dot);
         section.append(chart);
-      }
-      const list = document.createElement("div");
-      list.className = "daily-bars";
-      rows.slice(-currentDays).forEach(row => {
-        const item = document.createElement("div");
-        item.className = "daily-bar-row";
-        const date = document.createElement("span");
-        date.textContent = new Date(row.day).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
-        const bar = document.createElement("span");
-        bar.className = "daily-bar-track";
-        const fill = document.createElement("span");
-        fill.className = "daily-bar-fill";
-        const max = Math.max(1, ...rows.map(value => Number(value.count || 0)));
-        fill.style.width = Math.max(2, Number(row.count || 0) / max * 100) + "%";
-        bar.append(fill);
-        const count = document.createElement("strong");
-        count.textContent = number(row.count);
-        item.append(date, bar, count);
-        list.append(item);
-      });
-      if (!rows.length) {
+      } else {
         const empty = document.createElement("p");
-        empty.textContent = "Pas encore d'activité.";
+        empty.className = "admin-chart-empty";
+        empty.textContent = "Pas encore de données pour cette période.";
         section.append(empty);
-      } else section.append(list);
+      }
       container.append(section);
     });
   }
