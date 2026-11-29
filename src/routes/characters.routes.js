@@ -83,15 +83,14 @@ function requireSameOrigin(req, res, next) {
   return next();
 }
 
-async function requireCreatorAccess(userId) {
+async function requireCreatorReviewAccess(userId) {
   const result = await query(
-    `SELECT onboarded_at, adult_confirmed_at, terms_accepted_at, pseudonym
+    `SELECT onboarded_at, terms_accepted_at, pseudonym, age_band
      FROM public.users WHERE id = $1 LIMIT 1`,
     [userId]
   );
   const user = result.rows[0];
-  return Boolean(user && user.onboarded_at && user.adult_confirmed_at &&
-    user.terms_accepted_at && user.pseudonym);
+  return Boolean(user && user.onboarded_at && user.terms_accepted_at && user.pseudonym && user.age_band);
 }
 
 async function requireCreatorDraftAccess(userId) {
@@ -246,7 +245,7 @@ router.post("/", requireAuth, requireSameOrigin, async (req, res) => {
     return res.status(201).json({
       success: true,
       character: ownCharacter(result.rows[0]),
-      canSubmit: await requireCreatorAccess(req.user.id)
+      canSubmit: await requireCreatorReviewAccess(req.user.id)
     });
   } catch (error) {
     if (/champ|liste|contenu|caractères|photo/i.test(error.message || "")) {
@@ -354,7 +353,7 @@ router.patch("/:characterId", requireAuth, requireSameOrigin, async (req, res) =
     return res.status(200).json({
       success: true,
       character: ownCharacter(result.rows[0]),
-      canSubmit: await requireCreatorAccess(req.user.id)
+      canSubmit: await requireCreatorReviewAccess(req.user.id)
     });
   } catch (error) {
     if (/champ|liste|contenu|caractères|photo/i.test(error.message || "")) {
@@ -370,7 +369,7 @@ router.post("/:characterId/submit", requireAuth, requireSameOrigin, async (req, 
   const { characterId } = req.params;
   if (!UUID_REGEX.test(characterId)) return res.status(400).json({ error: "Identifiant de personnage invalide." });
   try {
-    if (!await requireCreatorAccess(req.user.id)) {
+    if (!await requireCreatorReviewAccess(req.user.id)) {
       return res.status(403).json({ error: "Termine le parcours d'inscription autorisé avant de publier.", code: "creator_onboarding_required" });
     }
     const result = await query(
