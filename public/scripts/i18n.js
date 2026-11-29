@@ -3,7 +3,7 @@
 /* NIYYA.ai V2 — interface language preferences */
 (() => {
   const STORAGE_KEY = "niyya-interface-language";
-  const supported = ["fr", "en", "es", "ar"];
+  const supported = ["fr", "en", "es", "ar", "de", "pt"];
   const translations = {
     fr: {
       settings: "Paramètres", language: "Langue de l’interface",
@@ -12,7 +12,7 @@
       heroTitle2: "Une infinité d'histoires.",
       heroText: "Découvre des personnages, crée tes univers et commence une nouvelle aventure.",
       search: "Rechercher un personnage...", explore: "EXPLORER",
-      categories: "Catégories", all: "Tous les personnages",
+      trendingTitle: "Les tendances", categories: "Catégories", all: "Tous les personnages",
       handpicked: "SÉLECTION POUR TOI", discover: "À découvrir",
       viewAll: "Tout voir →", createEyebrow: "CRÉE TON UNIVERS",
       createTitle: "Ton imagination n'a pas de limites.",
@@ -27,7 +27,7 @@
       heroTitle2: "Endless stories.",
       heroText: "Discover characters, create your worlds and start a new adventure.",
       search: "Search for a character...", explore: "EXPLORE",
-      categories: "Categories", all: "All characters",
+      trendingTitle: "Trending", categories: "Categories", all: "All characters",
       handpicked: "PICKED FOR YOU", discover: "Discover",
       viewAll: "View all →", createEyebrow: "CREATE YOUR UNIVERSE",
       createTitle: "Your imagination has no limits.",
@@ -42,7 +42,7 @@
       heroTitle2: "Historias infinitas.",
       heroText: "Descubre personajes, crea tus mundos y comienza una nueva aventura.",
       search: "Buscar un personaje...", explore: "EXPLORAR",
-      categories: "Categorías", all: "Todos los personajes",
+      trendingTitle: "Tendencias", categories: "Categorías", all: "Todos los personajes",
       handpicked: "SELECCIÓN PARA TI", discover: "Por descubrir",
       viewAll: "Ver todo →", createEyebrow: "CREA TU UNIVERSO",
       createTitle: "Tu imaginación no tiene límites.",
@@ -57,13 +57,34 @@
       heroTitle2: "قصص لا نهاية لها.",
       heroText: "اكتشف الشخصيات وأنشئ عوالمك وابدأ مغامرة جديدة.",
       search: "ابحث عن شخصية...", explore: "استكشف",
-      categories: "الفئات", all: "كل الشخصيات",
+      trendingTitle: "الرائج", categories: "الفئات", all: "كل الشخصيات",
       handpicked: "مختارة لك", discover: "اكتشف",
       viewAll: "عرض الكل ←", createEyebrow: "أنشئ عالمك",
       createTitle: "خيالك بلا حدود.",
       createText: "امنح الحياة لشخصياتك وابتكر قصصها.",
       createButton: "＋ أنشئ شخصية", home: "الرئيسية",
       exploreNav: "الشخصيات", trendingNav: "الرائج", createNav: "إنشاء", favorites: "المفضلة", profile: "الملف الشخصي", categoryComedy: "كوميديا", categoryFriendship: "صداقة", categoryMystery: "غموض", categoryOriginal: "أخرى", categoryAdventure: "مغامرة", categoryAnime: "أنمي", categoryFantasy: "فانتازيا", categoryScienceFiction: "خيال علمي", profileTitle: "نبذة", story: "قصته", personality: "الشخصية", traits: "الصفات", greeting: "الرسالة الأولى", creator: "أنشأها", startChat: "ابدأ المحادثة", profileUnavailable: "ملف هذه الشخصية غير متاح مؤقتًا.", noStory: "ستتوفر قصتها قريبًا.", noGreeting: "لم تتم إضافة رسالة ترحيب بعد.", fictional: "شخصية خيالية", demoNotice: "شخصيات NIYYA.ai خيالية.", connecting: "جارٍ الاتصال بـ NIYYA.ai…", writeMessage: "اكتب رسالتك…", send: "إرسال", you: "أنت", niyya: "NIYYA", startConversation: "ابدأ المحادثة. يتحقق الخادم من الحصة وشروط الوصول.", preparing: "الشخصية تُحضّر ردها…", createUnavailable: "إنشاء الشخصيات غير متاح بعد. يتم تحميل الملفات الشخصية والمحادثات الحالية من قاعدة بيانات V2.", noCharacters: "لا توجد شخصيات تطابق عوامل التصفية هذه.", resetDiscovery: "مسح عوامل التصفية", officialTag: "شخصية رسمية من NIYYA.ai", communityCharacterTag: "من إنشاء المجتمع", communityArtLabel: "المجتمع", discoverButton: "اكتشف", genericError: "تعذّر فتح هذه المحادثة.", history: "محادثاتي", historyLoading: "جارٍ تحميل محادثاتك…", historyEmpty: "ستظهر محادثاتك هنا بعد أول محادثة.", historyError: "تعذّر تحميل محادثاتك.", messagesNav: "الرسائل", charactersLoading: "جارٍ تحميل الشخصيات…", charactersSlow: "يستغرق الخادم وقتًا أطول قليلًا للرد…", charactersError: "الشخصيات غير متاحة مؤقتًا. تحقق من الاتصال وحاول مرة أخرى.", retryCharacters: "إعادة المحاولة"
+    },
+    de: {
+      settings:"Einstellungen", language:"Sprache der Benutzeroberfläche", close:"Schließen", saved:"Sprache auf diesem Gerät gespeichert.",
+      heroEyebrow:"DEINE KI-WELT", heroTitle:"Eine ganze Welt.", heroTitle2:"Unendliche Geschichten.",
+      heroText:"Entdecke Figuren, erschaffe deine Welten und beginne ein neues Abenteuer.",
+      search:"Figur suchen…", explore:"ENTDECKEN", trendingTitle:"Trends", categories:"Kategorien", all:"Alle Figuren",
+      handpicked:"FÜR DICH AUSGEWÄHLT", discover:"Entdecken", viewAll:"Alle ansehen →",
+      createEyebrow:"ERSCHAFFE DEINE WELT", createTitle:"Deiner Fantasie sind keine Grenzen gesetzt.",
+      createText:"Erwecke deine Figuren zum Leben und erfinde ihre Geschichten.", createButton:"＋ Figur erstellen",
+      home:"Startseite", exploreNav:"Figuren", trendingNav:"Trends", createNav:"Erstellen", favorites:"Favoriten", profile:"Profil", messagesNav:"Nachrichten",
+      viewAll:"Alle ansehen →"
+    },
+    pt: {
+      settings:"Configurações", language:"Idioma da interface", close:"Fechar", saved:"Idioma guardado neste dispositivo.",
+      heroEyebrow:"O TEU UNIVERSO IA", heroTitle:"Um mundo inteiro.", heroTitle2:"Histórias sem fim.",
+      heroText:"Descobre personagens, cria os teus mundos e começa uma nova aventura.",
+      search:"Procurar personagem…", explore:"EXPLORAR", trendingTitle:"Em alta", categories:"Categorias", all:"Todas as personagens",
+      handpicked:"ESCOLHIDO PARA TI", discover:"À descoberta", viewAll:"Ver tudo →",
+      createEyebrow:"CRIA O TEU UNIVERSO", createTitle:"A tua imaginação não tem limites.",
+      createText:"Dá vida às tuas personagens e inventa as suas histórias.", createButton:"＋ Criar personagem",
+      home:"Início", exploreNav:"Personagens", trendingNav:"Em alta", createNav:"Criar", favorites:"Favoritos", profile:"Perfil", messagesNav:"Mensagens"
     }
   };
 
@@ -91,9 +112,12 @@
     set(".hero > p", t.heroText);
     const search = document.getElementById("character-search");
     if (search) search.placeholder = t.search;
-    const headings = document.querySelectorAll(".section-heading h2");
-    if (headings[0]) headings[0].textContent = t.categories;
-    if (headings[1]) headings[1].textContent = t.discover;
+    const trendingHeading = document.querySelector("#trending .section-heading h2");
+    if (trendingHeading) trendingHeading.textContent = t.trendingTitle || translations.fr.trendingTitle;
+    const discoverHeading = document.querySelector("#discover .section-heading h2");
+    if (discoverHeading) discoverHeading.textContent = t.discover;
+    const categoriesHeading = document.querySelector("#character-categories .section-heading h2");
+    if (categoriesHeading) categoriesHeading.textContent = t.categories;
     set(".category[data-category='all']", "✦ " + t.all);
     set(".creator-banner .eyebrow", t.createEyebrow);
     const creatorTitle = document.querySelector(".creator-banner h2");
@@ -156,7 +180,7 @@
     const languageSelect = document.createElement("select");
     languageSelect.id = "niyya-language-select";
     languageSelect.className = "language-select";
-    [["fr","Français"],["en","English"],["es","Español"],["ar","العربية"]].forEach(([value,name]) => {
+    [["fr","Français"],["en","English"],["es","Español"],["ar","العربية"],["de","Deutsch"],["pt","Português"]].forEach(([value,name]) => {
       const option = document.createElement("option");
       option.value = value;
       option.textContent = name;
@@ -165,7 +189,7 @@
     });
 
     const lengthLabel = document.createElement("label");
-    lengthLabel.textContent = current === "en" ? "Reply length" : current === "es" ? "Longitud de las respuestas" : current === "ar" ? "طول الردود" : "Longueur des réponses";
+    lengthLabel.textContent = current === "en" ? "Reply length" : current === "es" ? "Longitud de las respuestas" : current === "ar" ? "طول الردود" : current === "de" ? "Antwortlänge" : current === "pt" ? "Tamanho das respostas" : "Longueur des réponses";
     lengthLabel.htmlFor = "niyya-response-length";
     const lengthSelect = document.createElement("select");
     lengthSelect.id = "niyya-response-length";
@@ -185,7 +209,7 @@
     });
 
     const themeLabel = document.createElement("label");
-    themeLabel.textContent = current === "en" ? "Appearance" : current === "es" ? "Apariencia" : current === "ar" ? "المظهر" : "Apparence";
+    themeLabel.textContent = current === "en" ? "Appearance" : current === "es" ? "Apariencia" : current === "ar" ? "المظهر" : current === "de" ? "Darstellung" : current === "pt" ? "Aparência" : "Apparence";
     themeLabel.htmlFor = "niyya-theme-select";
     const themeSelect = document.createElement("select");
     themeSelect.id = "niyya-theme-select";
@@ -212,7 +236,7 @@
     pauseCheckbox.type = "checkbox";
     pauseCheckbox.id = "niyya-thinking-pause";
     const pauseText = document.createElement("span");
-    pauseText.textContent = current === "en" ? "Show thinking indicator" : current === "es" ? "Mostrar indicador de reflexión" : current === "ar" ? "إظهار مؤشر التفكير" : "Afficher l’indicateur de réflexion";
+    pauseText.textContent = current === "en" ? "Show thinking indicator" : current === "es" ? "Mostrar indicador de reflexión" : current === "ar" ? "إظهار مؤشر التفكير" : current === "de" ? "Denkhinweis anzeigen" : current === "pt" ? "Mostrar indicador de pensamento" : "Afficher l’indicateur de réflexion";
     pauseLabel.append(pauseCheckbox, pauseText);
     pauseCheckbox.addEventListener("change", () => save({ thinkingPause: pauseCheckbox.checked }));
 
@@ -220,10 +244,10 @@
     policyLinks.className = "settings-policy-links";
     const termsLink = document.createElement("a");
     termsLink.href = "/terms.html";
-    termsLink.textContent = current === "en" ? "Terms of use" : current === "es" ? "Términos de uso" : current === "ar" ? "شروط الاستخدام" : "Conditions d’utilisation";
+    termsLink.textContent = current === "en" ? "Terms of use" : current === "es" ? "Términos de uso" : current === "ar" ? "شروط الاستخدام" : current === "de" ? "Nutzungsbedingungen" : current === "pt" ? "Termos de uso" : "Conditions d’utilisation";
     const privacyLink = document.createElement("a");
     privacyLink.href = "/privacy.html";
-    privacyLink.textContent = current === "en" ? "Privacy policy" : current === "es" ? "Política de privacidad" : current === "ar" ? "سياسة الخصوصية" : "Politique de confidentialité";
+    privacyLink.textContent = current === "en" ? "Privacy policy" : current === "es" ? "Política de privacidad" : current === "ar" ? "سياسة الخصوصية" : current === "de" ? "Datenschutzerklärung" : current === "pt" ? "Política de privacidade" : "Politique de confidentialité";
     policyLinks.append(termsLink, privacyLink);
 
     const note = document.createElement("p");
@@ -313,7 +337,7 @@
       .then(() => window.NiyyaAPI.getSettings())
       .then(data => {
         const settings = data.settings || {};
-        if (!localStorage.getItem(STORAGE_KEY) && ["fr","en","es","ar"].includes(settings.language)) {
+        if (!localStorage.getItem(STORAGE_KEY) && supported.includes(settings.language)) {
           apply(settings.language);
           languageSelect.value = settings.language;
           title.textContent = translations[current].settings;
