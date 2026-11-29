@@ -1579,7 +1579,10 @@ function openCreateMenu() {
     const myCharacters = element("button", "profile-link-button", "Mes créations");
     myCharacters.type = "button";
     myCharacters.addEventListener("click", openMyCharacters);
-    header.append(titleWrap, myCharacters);
+    const close = element("button", "modal-close", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", t("close"));
+    header.append(titleWrap, myCharacters, close);
     const form = element("form", "creator-form");
     const fields = [
       ["name", "Nom du personnage", "Ex. : Mira", 40, true, "input", 2],
