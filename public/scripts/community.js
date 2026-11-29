@@ -750,14 +750,34 @@
             controls.append(follow,block);
           }
           wrap.append(controls);
+          const charactersTitle=el("h4","community-section-title","Personnages publics");
+          wrap.append(charactersTitle);
+          const characters=el("div","community-profile-posts");characters.append(el("p","community-muted","Chargement…"));wrap.append(characters);
           const postsTitle=el("h4","community-section-title","Publications");
           wrap.append(postsTitle);
           const posts=el("div","community-profile-posts");posts.append(el("p","community-muted","Chargement…"));wrap.append(posts);
           content.replaceChildren(wrap);
-          const postsData=await api("/profiles/"+encodeURIComponent(userId)+"/posts");
+          const [postsData,charactersData]=await Promise.all([
+            api("/profiles/"+encodeURIComponent(userId)+"/posts"),
+            api("/profiles/"+encodeURIComponent(userId)+"/characters").catch(()=>({characters:[]}))
+          ]);
           posts.replaceChildren();
           if(!postsData.posts.length)posts.append(el("p","community-empty","Aucune publication publique pour le moment."));
           postsData.posts.forEach(post=>posts.append(renderPost(post,posts)));
+          characters.replaceChildren();
+          const publicCharacters=Array.isArray(charactersData.characters)?charactersData.characters:[];
+          if(!publicCharacters.length)characters.append(el("p","community-empty","Aucun personnage public pour le moment."));
+          publicCharacters.forEach(character=>{
+            const card=el("article","community-character-announcement");
+            if(character.avatar_url){const image=el("img","community-character-announcement-image");image.src=character.avatar_url;image.alt=character.name||"Personnage";image.loading="lazy";card.append(image);}
+            else card.append(el("span","community-character-announcement-symbol",String(character.name||"N").slice(0,1).toUpperCase()));
+            const info=el("div","community-character-announcement-info");
+            info.append(el("strong","",character.name||"Personnage"),el("p","",character.tagline||character.short_bio||"Personnage créé sur NIYYA"));
+            info.append(el("small","",Number(character.message_count||0).toLocaleString()+" messages envoyés · "+Number(character.total_users||0).toLocaleString()+" comptes"));
+            const discover=el("button","community-character-announcement-open","Découvrir ce personnage");
+            discover.type="button";discover.addEventListener("click",()=>window.dispatchEvent(new CustomEvent("niyya:open-character",{detail:{characterId:character.id}})));
+            info.append(discover);card.append(info);characters.append(card);
+          });
         }catch(error){content.replaceChildren(el("p","community-muted",error.message));}
       }
 

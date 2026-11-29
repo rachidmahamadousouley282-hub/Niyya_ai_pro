@@ -556,6 +556,31 @@ router.get("/profiles/:userId/posts", optionalAuth, async (req,res) => {
   } catch(error){console.error("Erreur publications profil :",error.message);return res.status(500).json({error:"Impossible de charger les publications."});}
 });
 
+router.get("/profiles/:userId/characters", optionalAuth, async (req, res) => {
+  if (!validId(req.params.userId)) return res.status(400).json({ error: "Profil invalide." });
+  try {
+    const viewer = req.user ? req.user.id : null;
+    const result = await query(
+      `SELECT c.id,c.name,c.tagline,c.short_bio,c.category,c.tags,
+              CASE WHEN c.avatar_status='approved' THEN c.avatar_url ELSE NULL END AS avatar_url,
+              c.published_at,c.created_at,
+              (SELECT COUNT(*)::bigint FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id AND m.role='user' WHERE cv.character_id=c.id) AS message_count,
+              (SELECT COUNT(DISTINCT cv.user_id)::bigint FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id AND m.role='user' WHERE cv.character_id=c.id) AS total_users
+       FROM public.characters c
+       WHERE c.owner_user_id=$1 AND c.is_system=FALSE AND c.status='active'
+         AND c.visibility='public' AND c.publication_status='approved'
+         AND ($2 IS NULL OR NOT EXISTS (SELECT 1 FROM public.community_blocks b
+           WHERE (b.blocker_user_id=$2 AND b.blocked_user_id=$1) OR (b.blocker_user_id=$1 AND b.blocked_user_id=$2)))
+       ORDER BY c.published_at DESC NULLS LAST,c.created_at DESC LIMIT 30`,
+      [req.params.userId, viewer]
+    );
+    return res.json({ success: true, characters: result.rows });
+  } catch (error) {
+    console.error("Erreur personnages du profil :", error.message);
+    return res.status(500).json({ error: "Impossible de charger les personnages de ce profil." });
+  }
+});
+
 router.get("/members", optionalAuth, async (req, res) => {
   const limit = pagination(req.query.limit, 20, 30);
   const offset = pagination(req.query.offset, 0, 5000);

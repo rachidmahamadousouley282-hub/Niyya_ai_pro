@@ -15,6 +15,8 @@ test("Trending loads independently from the discovery catalogue", () => {
 test("Trending UI displays its last successful refresh time", () => {
   assert.ok(source.includes("data.updated_at ? new Date(data.updated_at) : new Date()"));
   assert.ok(source.includes("Actualisé à "));
+  assert.ok(source.includes("messages envoyés au total"));
+  assert.ok(source.includes("comptes au total"));
 });
 
 test("The creator library receives and displays each character message count", () => {

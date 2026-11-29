@@ -118,7 +118,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const info = element("div", "trending-info");
       info.append(element("h3", "", character.name));
       info.append(element("p", "", character.tagline || "Personnage à découvrir"));
-      info.append(element("span", "trending-metrics", Number(character.message_count || 0).toLocaleString() + " messages au total"));
+      info.append(element("span", "trending-metrics", Number(character.message_count || 0).toLocaleString() + " messages envoyés au total"));
+      info.append(element("span", "trending-metrics", Number(character.total_users || 0).toLocaleString() + " comptes au total"));
       info.append(element("span", "trending-metrics", Number(character.messages_7d || 0).toLocaleString() + " messages · 7 j"));
       info.append(element("span", "trending-metrics", Number(character.users_7d||0).toLocaleString() + " membres · " + Number(character.favorites_7d||0).toLocaleString() + " favoris"));
       if (character.growth_pct !== null && character.growth_pct > 0)

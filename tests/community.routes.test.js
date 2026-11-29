@@ -41,6 +41,7 @@ test("Community API exposes profile relations, blocking, media and notifications
   assert.equal(has("post", "/profiles/:userId/block"), true);
   assert.equal(has("get", "/posts/:postId/media"), true);
   assert.equal(has("get", "/profiles/:userId/posts"), true);
+  assert.equal(has("get", "/profiles/:userId/characters"), true);
   assert.equal(has("get", "/notifications"), true);
   assert.equal(has("post", "/comments/:commentId/report"), true);
 });

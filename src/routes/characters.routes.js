@@ -611,6 +611,7 @@ router.get("/trending",async(req,res)=>{
           COUNT(m.id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '7 days')::integer AS messages_7d,
           COUNT(DISTINCT cv.id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '7 days')::integer AS conversations_7d,
           COUNT(DISTINCT cv.user_id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '7 days')::integer AS users_7d,
+          COUNT(DISTINCT cv.user_id)::integer AS total_users,
           COUNT(m.id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '14 days' AND m.created_at<NOW()-INTERVAL '7 days')::integer AS messages_previous_7d,
           COUNT(m.id)::bigint AS message_count
         FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id
@@ -623,7 +624,8 @@ router.get("/trending",async(req,res)=>{
         WHERE created_at>=NOW()-INTERVAL '7 days' GROUP BY character_id
       ), scored AS (
         SELECT e.*,COALESCE(m.messages_7d,0) AS messages_7d,COALESCE(m.conversations_7d,0) AS conversations_7d,
-          COALESCE(m.users_7d,0) AS users_7d,COALESCE(m.messages_previous_7d,0) AS messages_previous_7d,
+          COALESCE(m.users_7d,0) AS users_7d,COALESCE(m.total_users,0) AS total_users,
+          COALESCE(m.messages_previous_7d,0) AS messages_previous_7d,
           COALESCE(m.message_count,0)::bigint AS message_count,
           COALESCE(v.views_7d,0) AS views_7d,COALESCE(v.unique_viewers_7d,0) AS unique_viewers_7d,
           COALESCE(f.favorites_7d,0) AS favorites_7d,
@@ -647,7 +649,7 @@ router.get("/trending",async(req,res)=>{
     const map = row => ({
       ...publicCharacter(row),
       message_count:Number(row.message_count||0),messages_7d:Number(row.messages_7d||0),conversations_7d:Number(row.conversations_7d||0),
-      users_7d:Number(row.users_7d||0),views_7d:Number(row.views_7d||0),
+      users_7d:Number(row.users_7d||0),total_users:Number(row.total_users||0),views_7d:Number(row.views_7d||0),
       unique_viewers_7d:Number(row.unique_viewers_7d||0),favorites_7d:Number(row.favorites_7d||0),
       trend_score:Number(row.trend_score||0),growth_pct:row.growth_pct===null?null:Number(row.growth_pct),
       rank: Number(row.rank)
