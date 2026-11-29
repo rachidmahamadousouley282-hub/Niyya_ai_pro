@@ -1111,3 +1111,28 @@ body {
     padding-right:15px !important;
   }
 }
+
+
+/* Readability fixes for discovery, category chips, creator banner and trends. */
+#discover .section-heading h2,
+#character-categories .section-heading h2,
+#trending .section-heading h2,
+#character-categories .category,
+#character-categories .category *,
+#trending .trending-card h3,
+#trending .trending-info h3,
+#trending .trending-tabs .trending-tab,
+.creator-banner h2,
+.creator-banner p,
+.creator-banner .eyebrow {
+  color:#f4f4f4 !important;
+}
+#character-categories .category { background:#171717 !important; border-color:rgba(255,255,255,.14)!important; }
+#character-categories .category.active,
+#character-categories .category:hover { color:#fff!important; background:rgba(229,43,67,.18)!important; border-color:rgba(229,43,67,.55)!important; }
+#trending .trending-tab { color:#e5e5e5!important; background:#171717!important; }
+#trending .trending-tab.active { color:#fff!important; background:rgba(229,43,67,.18)!important; border-color:#e52b43!important; }
+#trending .trending-info p,#trending .trending-metrics,#trending .trending-updated { color:#c2c2c2!important; }
+.creator-banner { color:#f4f4f4!important; }
+.creator-banner h2 { color:#fff!important; }
+.creator-banner p { color:#d0d0d0!important; }
