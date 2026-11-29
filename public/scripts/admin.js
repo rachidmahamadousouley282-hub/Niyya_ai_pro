@@ -1095,6 +1095,65 @@
   loadImagePostQueue();
   loadRegistrationQueue();
 
+
+  const systemCategoryLabels = [["original","Original"],["anime","Anime / Manga"],["fantasy","Fantasy"],["mystery","Mystery"],["comedy","Comedy"],["friendship","Amitié"],["adventure","Aventure"],["science-fiction","Science-fiction"]];
+  function compressSystemAvatar(file) {
+    return new Promise((resolve,reject)=>{
+      if(!file || !String(file.type||"").startsWith("image/")) return reject(new Error("Choisis une image."));
+      const url=URL.createObjectURL(file), image=new Image();
+      image.onload=async()=>{
+        URL.revokeObjectURL(url);
+        try{
+          const scale=Math.min(1,600/Math.max(image.naturalWidth,image.naturalHeight));
+          const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+          const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Préparation de l’image impossible.");
+          ctx.drawImage(image,0,0,canvas.width,canvas.height);
+          for(const quality of [.82,.72,.62,.52,.42,.32,.24]){
+            const blob=await new Promise(done=>canvas.toBlob(done,"image/jpeg",quality));
+            if(blob&&blob.size<=200000){const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Lecture de l’image impossible."));reader.readAsDataURL(blob);return;}
+          }
+          throw new Error("Image trop lourde, choisis une image plus simple.");
+        }catch(error){reject(error);}
+      };
+      image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Image illisible."));};image.src=url;
+    });
+  }
+  async function loadSystemCharacters(){
+    const box=document.getElementById("system-character-library-list");if(!box)return;
+    box.replaceChildren();const loading=document.createElement("p");loading.className="admin-report-empty";loading.textContent="Chargement des créations NIYYA…";box.append(loading);
+    try{
+      const response=await fetch("/api/admin/system-characters",{credentials:"same-origin",headers:{Accept:"application/json"},cache:"no-store"});
+      const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Catalogue indisponible.");
+      box.replaceChildren();
+      if(!data.characters?.length){const empty=document.createElement("p");empty.className="admin-report-empty";empty.textContent="Aucun personnage système actif.";box.append(empty);return;}
+      data.characters.forEach(character=>{
+        const card=document.createElement("article");card.className="admin-system-character";
+        let avatarData=null,removeAvatar=false;
+        const preview=character.avatar_url?document.createElement("img"):document.createElement("div");
+        if(character.avatar_url){preview.src=character.avatar_url;preview.alt="";}else{preview.className="admin-system-character-placeholder";preview.textContent=(character.name||"N").slice(0,1).toUpperCase();}
+        const fields=document.createElement("div");fields.className="admin-system-character-fields";
+        const name=document.createElement("strong");name.textContent=character.name;
+        const category=document.createElement("select");category.setAttribute("aria-label","Catégorie de "+character.name);
+        systemCategoryLabels.forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=value===character.category;category.append(option);});
+        const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";picker.setAttribute("aria-label","Nouvelle photo de "+character.name);
+        const actions=document.createElement("div");actions.className="admin-system-character-actions";
+        const save=document.createElement("button");save.type="button";save.textContent="Enregistrer";
+        const clear=document.createElement("button");clear.type="button";clear.textContent="Retirer la photo";
+        const feedback=document.createElement("p");feedback.className="admin-system-character-feedback";
+        picker.addEventListener("change",async()=>{const file=picker.files?.[0];if(!file)return;feedback.textContent="Préparation de la photo…";try{avatarData=await compressSystemAvatar(file);removeAvatar=false;preview.replaceChildren?.();if(preview.tagName==="IMG")preview.src=avatarData;else{const img=document.createElement("img");img.src=avatarData;img.alt="";preview.replaceWith(img);}}catch(error){feedback.textContent=error.message||"Erreur image.";picker.value="";}});
+        clear.addEventListener("click",()=>{avatarData=null;removeAvatar=true;picker.value="";if(preview.tagName==="IMG"){const placeholder=document.createElement("div");placeholder.className="admin-system-character-placeholder";placeholder.textContent=(character.name||"N").slice(0,1).toUpperCase();preview.replaceWith(placeholder);}feedback.textContent="La photo sera retirée à l’enregistrement.";});
+        save.addEventListener("click",async()=>{
+          save.disabled=true;feedback.textContent="Enregistrement…";
+          try{const response=await fetch("/api/admin/system-characters/"+encodeURIComponent(character.id),{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({category:category.value,avatarData,removeAvatar})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Enregistrement impossible.");feedback.textContent="Modifications enregistrées.";avatarData=null;removeAvatar=false;picker.value="";}catch(error){feedback.textContent=error.message||"Erreur."; }finally{save.disabled=false;}
+        });
+        actions.append(save,clear);fields.append(name,category,picker,actions);card.append(preview,fields,feedback);box.append(card);
+      });
+    }catch(error){box.replaceChildren();const p=document.createElement("p");p.className="admin-report-empty";p.textContent=error.message||"Erreur de chargement.";box.append(p);}
+  }
+  document.getElementById("reload-system-characters")?.addEventListener("click",loadSystemCharacters);
+  loadSystemCharacters();
+
+
   // Refresh analytics every minute while the dashboard is visible.
   let analyticsRefreshBusy = false;
   async function refreshAnalytics() {
