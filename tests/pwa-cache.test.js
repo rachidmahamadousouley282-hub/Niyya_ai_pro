@@ -15,6 +15,7 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
     .map(match => match[1]);
   assert.ok(assets.length > 0);
   assert.ok(assets.includes("/scripts/analytics.js?v=site-traffic-v1-20261127"));
+  assert.ok(assets.includes("/scripts/pwa.js?v=niyya-pwa-v74-20261129"));
   assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v1-20261128"));
   for (const asset of assets) {
     assert.ok(serviceWorker.includes(JSON.stringify(asset)), "Missing from shell cache: " + asset);
@@ -29,9 +30,9 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /visibilitychange/);
 });
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v87"/);
-  assert.ok(html.includes("/scripts/app.js?v=home-discover-badges-v2-20261128"));
-  assert.ok(html.includes("/scripts/community.js?v=community-tabs-badges-v2-20261128"));
+  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v93"/);
+  assert.ok(html.includes("/scripts/app.js?v=creator-image-ready-v1-20261129"));
+  assert.ok(html.includes("/scripts/community.js?v=community-notification-team-v1-20261129"));
 });
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
