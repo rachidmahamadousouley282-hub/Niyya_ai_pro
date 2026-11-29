@@ -1129,7 +1129,7 @@
       data.characters.forEach(character=>{
         const card=document.createElement("article");card.className="admin-system-character";
         let avatarData=null,removeAvatar=false;
-        const preview=character.avatar_url?document.createElement("img"):document.createElement("div");
+        let preview=character.avatar_url?document.createElement("img"):document.createElement("div");
         if(character.avatar_url){preview.src=character.avatar_url;preview.alt="";}else{preview.className="admin-system-character-placeholder";preview.textContent=(character.name||"N").slice(0,1).toUpperCase();}
         const fields=document.createElement("div");fields.className="admin-system-character-fields";
         const name=document.createElement("strong");name.textContent=character.name;
@@ -1140,8 +1140,8 @@
         const save=document.createElement("button");save.type="button";save.textContent="Enregistrer";
         const clear=document.createElement("button");clear.type="button";clear.textContent="Retirer la photo";
         const feedback=document.createElement("p");feedback.className="admin-system-character-feedback";
-        picker.addEventListener("change",async()=>{const file=picker.files?.[0];if(!file)return;feedback.textContent="Préparation de la photo…";try{avatarData=await compressSystemAvatar(file);removeAvatar=false;preview.replaceChildren?.();if(preview.tagName==="IMG")preview.src=avatarData;else{const img=document.createElement("img");img.src=avatarData;img.alt="";preview.replaceWith(img);}}catch(error){feedback.textContent=error.message||"Erreur image.";picker.value="";}});
-        clear.addEventListener("click",()=>{avatarData=null;removeAvatar=true;picker.value="";if(preview.tagName==="IMG"){const placeholder=document.createElement("div");placeholder.className="admin-system-character-placeholder";placeholder.textContent=(character.name||"N").slice(0,1).toUpperCase();preview.replaceWith(placeholder);}feedback.textContent="La photo sera retirée à l’enregistrement.";});
+        picker.addEventListener("change",async()=>{const file=picker.files?.[0];if(!file)return;feedback.textContent="Préparation de la photo…";try{avatarData=await compressSystemAvatar(file);removeAvatar=false;preview.replaceChildren?.();if(preview.tagName==="IMG")preview.src=avatarData;else{const img=document.createElement("img");img.src=avatarData;img.alt="";preview.replaceWith(img);preview=img;}}catch(error){feedback.textContent=error.message||"Erreur image.";picker.value="";}});
+        clear.addEventListener("click",()=>{avatarData=null;removeAvatar=true;picker.value="";if(preview.tagName==="IMG"){const placeholder=document.createElement("div");placeholder.className="admin-system-character-placeholder";placeholder.textContent=(character.name||"N").slice(0,1).toUpperCase();preview.replaceWith(placeholder);preview=placeholder;}feedback.textContent="La photo sera retirée à l’enregistrement.";});
         save.addEventListener("click",async()=>{
           save.disabled=true;feedback.textContent="Enregistrement…";
           try{const response=await fetch("/api/admin/system-characters/"+encodeURIComponent(character.id),{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({category:category.value,avatarData,removeAvatar})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Enregistrement impossible.");feedback.textContent="Modifications enregistrées.";avatarData=null;removeAvatar=false;picker.value="";}catch(error){feedback.textContent=error.message||"Erreur."; }finally{save.disabled=false;}
