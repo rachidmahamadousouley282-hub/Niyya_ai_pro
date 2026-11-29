@@ -450,6 +450,54 @@
     });
   }
 
+  async function loadPendingCharacterDeletions() {
+    const container = document.getElementById("pending-character-deletions");
+    if (!container) return;
+    container.replaceChildren();
+    const loading = document.createElement("p"); loading.className = "admin-report-empty"; loading.textContent = "Chargement des demandes de suppression…"; container.append(loading);
+    try {
+      const response = await fetch("/api/characters/moderation/deletions", { credentials: "same-origin", headers: { Accept: "application/json" }, cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Impossible de charger les demandes de suppression.");
+      renderPendingCharacterDeletions(Array.isArray(data.characters) ? data.characters : []);
+    } catch (error) {
+      container.replaceChildren(); const message = document.createElement("p"); message.className = "admin-report-empty"; message.textContent = error.message || "Erreur de chargement."; container.append(message);
+    }
+  }
+
+  function renderPendingCharacterDeletions(items) {
+    const container = document.getElementById("pending-character-deletions");
+    if (!container) return;
+    container.replaceChildren();
+    if (!items.length) { const empty = document.createElement("p"); empty.className = "admin-report-empty"; empty.textContent = "Aucune demande de suppression en attente."; container.append(empty); return; }
+    items.forEach(character => {
+      const card = document.createElement("article"); card.className = "admin-character-review-card";
+      const title = document.createElement("strong"); title.textContent = character.name || "Personnage sans nom";
+      const meta = document.createElement("p"); meta.className = "admin-report-meta";
+      meta.textContent = "Créé par " + (character.creator_pseudonym || "Membre") + " · demande du " + (character.deletion_requested_at ? new Date(character.deletion_requested_at).toLocaleString("fr-FR") : "date inconnue");
+      const detail = document.createElement("p"); detail.className = "admin-report-body";
+      detail.textContent = (character.tagline || character.short_bio || "Sans description") + " · " + Number(character.message_count || 0).toLocaleString() + " messages envoyés";
+      const reason = document.createElement("textarea"); reason.rows = 2; reason.maxLength = 500; reason.placeholder = "Motif obligatoire si tu refuses la suppression…"; reason.setAttribute("aria-label", "Motif du refus de suppression");
+      const actions = document.createElement("div"); actions.className = "admin-character-review-actions";
+      const approve = document.createElement("button"); approve.type = "button"; approve.className = "admin-character-approve"; approve.textContent = "Approuver la suppression";
+      const reject = document.createElement("button"); reject.type = "button"; reject.className = "admin-character-reject"; reject.textContent = "Refuser";
+      const feedback = document.createElement("p"); feedback.className = "admin-report-feedback"; feedback.setAttribute("role", "status");
+      const decide = async decision => {
+        if (approve.disabled || reject.disabled) return;
+        if (decision === "reject" && reason.value.trim().length < 5) { feedback.textContent = "Indique un motif précis de 5 caractères minimum."; reason.focus(); return; }
+        approve.disabled = true; reject.disabled = true; feedback.textContent = "Enregistrement de la décision…";
+        try {
+          const response = await fetch("/api/characters/" + encodeURIComponent(character.id) + "/deletion-moderation", { method: "PATCH", credentials: "same-origin", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ decision, reason: reason.value.trim() }) });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.error || "Impossible d’enregistrer cette décision.");
+          card.remove(); if (!container.querySelector(".admin-character-review-card")) renderPendingCharacterDeletions([]);
+        } catch (error) { feedback.textContent = error.message || "Erreur."; approve.disabled = false; reject.disabled = false; }
+      };
+      approve.addEventListener("click", () => decide("approve")); reject.addEventListener("click", () => decide("reject"));
+      actions.append(approve, reject); card.append(title, meta, detail, reason, actions, feedback); container.append(card);
+    });
+  }
+
   async function loadImagePostQueue() {
     const box = document.getElementById("image-post-queue");
     if (!box) return;
@@ -690,6 +738,7 @@
 
     loadCommunityReports();
     loadPendingCharacters();
+    loadPendingCharacterDeletions();
     loadSystemStatus();
     loadSupportTickets();
 
@@ -826,6 +875,7 @@
   document.getElementById("reload-registration-queue")?.addEventListener("click", loadRegistrationQueue);
   document.getElementById("reload-community-reports")?.addEventListener("click", loadCommunityReports);
   document.getElementById("reload-pending-characters")?.addEventListener("click", loadPendingCharacters);
+  document.getElementById("reload-character-deletions")?.addEventListener("click", loadPendingCharacterDeletions);
   document.getElementById("reload-support-tickets")?.addEventListener("click", loadSupportTickets);
   document.getElementById("export-csv").addEventListener("click", () => {
     if (!currentData) return;
