@@ -367,6 +367,14 @@ document.addEventListener("DOMContentLoaded", () => {
         conversations.forEach(conversation => {
           const row = element("button", "history-row"); row.type = "button";
           const avatar = element("span", "history-avatar", (conversation.character_name || "N").slice(0,1).toUpperCase());
+          if (conversation.character_avatar) {
+            const portrait = element("img", "history-avatar-image");
+            portrait.src = conversation.character_avatar;
+            portrait.alt = "";
+            portrait.loading = "lazy";
+            portrait.addEventListener("error", () => portrait.remove(), { once: true });
+            avatar.replaceChildren(portrait);
+          }
           const details = element("span", "history-details");
           details.append(element("strong", "", conversation.character_name || "Personnage"), element("small", "", conversation.title || "Conversation"));
           const date = conversation.updated_at ? new Date(conversation.updated_at).toLocaleDateString(window.NiyyaI18n?.getLanguage() || "fr", {day:"numeric",month:"short"}) : "";
