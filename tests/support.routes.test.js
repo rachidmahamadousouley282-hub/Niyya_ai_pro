@@ -17,7 +17,7 @@ test("Member support routes require an authenticated owner and expose private ti
  assert.match(source,/WHERE t\.user_id=\$1/);
  assert.match(source,/WHERE id=\$1 AND user_id=\$2/);
 });
-test("Support administration is protected by the admin role",()=>{
+test("Support administration is protected by the support team permission",()=>{
  const paths=routes(admin);
  const has=(method,path)=>paths.some(r=>r.path===path&&r.methods.includes(method));
  assert.equal(has("get","/tickets"),true);
@@ -25,7 +25,8 @@ test("Support administration is protected by the admin role",()=>{
  assert.equal(has("post","/tickets/:id/messages"),true);
  assert.equal(has("patch","/tickets/:id"),true);
  const source=require("node:fs").readFileSync(require("node:path").join(__dirname,"../src/routes/support-admin.routes.js"),"utf8");
- assert.match(source,/req\.user\.role!==\"admin\"/);
+ assert.match(source,/requireTeamPermission\(\"support\.tickets\"\)/);
+ assert.doesNotMatch(source,/req\.user\.role\s*!==?\s*[\"']admin/);
 });
 test("Support schema stores replies separately from public community content",()=>{
  const fs=require("node:fs"),path=require("node:path");
