@@ -88,6 +88,53 @@
     }
   };
 
+
+  // Complete the six-language catalogue so supported languages do not silently fall back to French.
+  Object.assign(translations.de, {
+    categoryComedy:"Humor", categoryFriendship:"Freundschaft", categoryMystery:"Mystery", categoryOriginal:"Andere",
+    categoryAdventure:"Abenteuer", categoryAnime:"Anime", categoryFantasy:"Fantasy", categoryScienceFiction:"Science-Fiction",
+    profileTitle:"Über diese Figur", story:"Geschichte", personality:"Persönlichkeit", traits:"Eigenschaften",
+    greeting:"Erste Nachricht", creator:"Erstellt von", startChat:"Chat starten",
+    profileUnavailable:"Dieses Figurenprofil ist vorübergehend nicht verfügbar.", noStory:"Die Geschichte wird bald verfügbar sein.",
+    noGreeting:"Es wurde noch keine Begrüßungsnachricht hinzugefügt.", fictional:"FIKTIVE FIGUR",
+    demoNotice:"Die Figuren von NIYYA.ai sind fiktiv.", connecting:"Verbindung zu NIYYA.ai…",
+    writeMessage:"Schreibe eine Nachricht…", send:"Senden", you:"DU", niyya:"NIYYA",
+    startConversation:"Beginne das Gespräch. Kontingent und Zugangsbedingungen werden vom Server geprüft.",
+    preparing:"Die Figur bereitet eine Antwort vor…",
+    createUnavailable:"Das Erstellen von Figuren ist noch nicht verfügbar. Bestehende Profile und Gespräche werden aus der V2-Datenbank geladen.",
+    noCharacters:"Keine Figur entspricht diesen Filtern.", resetDiscovery:"Filter zurücksetzen",
+    officialTag:"Offizielle NIYYA.ai-Figur", communityCharacterTag:"Von der Community erstellt",
+    communityArtLabel:"COMMUNITY", discoverButton:"Entdecken", genericError:"Dieses Gespräch kann nicht geöffnet werden.",
+    history:"Meine Gespräche", historyLoading:"Deine Gespräche werden geladen…",
+    historyEmpty:"Deine Gespräche erscheinen hier nach deinem ersten Austausch.",
+    historyError:"Deine Gespräche konnten nicht geladen werden.",
+    charactersLoading:"Figuren werden geladen…", charactersSlow:"Der Server benötigt etwas länger für die Antwort…",
+    charactersError:"Figuren sind vorübergehend nicht verfügbar. Prüfe deine Verbindung und versuche es erneut.",
+    retryCharacters:"Erneut versuchen"
+  });
+  Object.assign(translations.pt, {
+    categoryComedy:"Comédia", categoryFriendship:"Amizade", categoryMystery:"Mistério", categoryOriginal:"Outros",
+    categoryAdventure:"Aventura", categoryAnime:"Anime", categoryFantasy:"Fantasia", categoryScienceFiction:"Ficção científica",
+    profileTitle:"Sobre", story:"História", personality:"Personalidade", traits:"Traços de personalidade",
+    greeting:"Primeira mensagem", creator:"Criado por", startChat:"Começar a conversar",
+    profileUnavailable:"Este perfil de personagem está temporariamente indisponível.", noStory:"A história estará disponível em breve.",
+    noGreeting:"Ainda não foi adicionada uma mensagem de boas-vindas.", fictional:"PERSONAGEM FICTÍCIO",
+    demoNotice:"As personagens da NIYYA.ai são fictícias.", connecting:"A ligar à NIYYA.ai…",
+    writeMessage:"Escreve a tua mensagem…", send:"Enviar", you:"TU", niyya:"NIYYA",
+    startConversation:"Começa a conversa. O servidor verifica a quota e as condições de acesso.",
+    preparing:"A personagem está a preparar uma resposta…",
+    createUnavailable:"A criação de personagens ainda não está disponível. Os perfis e conversas existentes são carregados da base de dados V2.",
+    noCharacters:"Nenhuma personagem corresponde a estes filtros.", resetDiscovery:"Limpar filtros",
+    officialTag:"Personagem oficial da NIYYA.ai", communityCharacterTag:"Criada pela comunidade",
+    communityArtLabel:"COMUNIDADE", discoverButton:"Descobrir", genericError:"Não foi possível abrir esta conversa.",
+    history:"As minhas conversas", historyLoading:"A carregar as tuas conversas…",
+    historyEmpty:"As tuas conversas aparecerão aqui depois da tua primeira troca.",
+    historyError:"Não foi possível carregar as tuas conversas.",
+    charactersLoading:"A carregar personagens…", charactersSlow:"O servidor está a demorar um pouco mais a responder…",
+    charactersError:"As personagens estão temporariamente indisponíveis. Verifica a ligação e tenta novamente.",
+    retryCharacters:"Tentar novamente"
+  });
+
   let current = supported.includes(localStorage.getItem(STORAGE_KEY))
     ? localStorage.getItem(STORAGE_KEY) : "fr";
 
