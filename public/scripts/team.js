@@ -51,7 +51,7 @@
   let currentMember=null;
 
   const queueItem=(title,meta,body)=>{const card=make("article","team-queue-card");card.append(make("strong","",title),make("small","",meta));if(body)card.append(make("p","",body));return card;};
-  const action=(label,handler,kind="")=>{const b=make("button","team-action "+kind,label);b.type="button";b.addEventListener("click",handler);return b;};
+  const action=(label,handler,kind="")=>{const b=make("button","team-action "+kind,label);b.type="button";b.addEventListener("click",()=>handler(b));return b;};
   const empty=(box,message)=>box.replaceChildren(make("p","muted",message));
   async function sendDecision(button,url,payload,refresh,success){
     button.disabled=true;
