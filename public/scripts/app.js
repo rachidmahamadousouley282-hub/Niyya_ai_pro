@@ -1749,17 +1749,19 @@ function openCreateMenu() {
       const description = controls.description.value.trim();
       const firstSentence = description.split(/[.!?\n]/)[0].trim();
       const tagline = (firstSentence.length >= 3 ? firstSentence : description).slice(0, 100);
+      const previousDescription = existingCharacter?.short_bio || existingCharacter?.backstory || existingCharacter?.personality_prompt || "";
+      const descriptionChanged = Boolean(existingCharacter && description !== previousDescription);
       const payload = {
         name: controls.name.value.trim(),
-        tagline,
+        tagline: existingCharacter && !descriptionChanged ? (existingCharacter.tagline || tagline) : tagline,
         shortBio: description.slice(0, 500),
-        backstory: description,
-        personalityPrompt: description,
-        scenario: "Un univers fictif et bienveillant.",
+        backstory: existingCharacter && !descriptionChanged ? (existingCharacter.backstory || description) : description,
+        personalityPrompt: existingCharacter && !descriptionChanged ? (existingCharacter.personality_prompt || description) : description,
+        scenario: existingCharacter?.scenario || "Un univers fictif et bienveillant.",
         greeting: controls.greeting.value.trim(),
         category: category.value,
-        traits: [],
-        tags: [],
+        traits: Array.isArray(existingCharacter?.personality_traits) ? existingCharacter.personality_traits : [],
+        tags: Array.isArray(existingCharacter?.tags) ? existingCharacter.tags : [],
         avatarData: avatarData || undefined,
         removeAvatar
       };
@@ -1787,13 +1789,22 @@ function openCreateMenu() {
         const savedCharacter = result.character;
         const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
         const showCompletion = (eyebrow, message) => {
+          const chat = element("button", "chat-send creator-submit", "Discuter avec mon personnage");
+          chat.type = "button";
+          chat.addEventListener("click", () => openChat(savedCharacter));
           const finish = element("button", "profile-link-button", "Mes créations");
           finish.type = "button";
           finish.addEventListener("click", openMyCharacters);
           const actions = element("div", "creator-success-actions");
-          actions.append(finish);
+          actions.append(chat, finish);
           form.replaceChildren(element("span", "eyebrow", eyebrow), element("h3", "", savedCharacter.name), element("p", "creator-note", message), actions);
         };
+
+        if (existingCharacter && savedCharacter.publication_status === "pending") {
+          showCompletion("MODIFICATIONS EN VÉRIFICATION", "Tes modifications ont été envoyées à l’équipe NIYYA. Le personnage est temporairement retiré de la découverte publique et reviendra après validation.");
+          window.dispatchEvent(new CustomEvent("niyya:data-changed", { detail: { resource: "characters" } }));
+          return;
+        }
 
         const keepPrivate = element("button", "profile-link-button", "Garder mon personnage privé");
         keepPrivate.type = "button";
