@@ -24,7 +24,7 @@ router.patch("/system-characters/:id", requireAuth, async (req, res) => {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return res.status(400).json({ error: "Identifiant de personnage invalide." });
   const category = req.body?.category, avatarData = req.body?.avatarData, removeAvatar = req.body?.removeAvatar === true;
   if (!SYSTEM_CHARACTER_CATEGORIES.has(category)) return res.status(400).json({ error: "Catégorie non prise en charge." });
-  if (avatarData !== undefined && avatarData !== null && (typeof avatarData !== "string" || avatarData.length > 280000 || !/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(avatarData))) {
+  if (avatarData !== undefined && avatarData !== null && (typeof avatarData !== "string" || avatarData.length > 280000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(avatarData))) {
     return res.status(400).json({ error: "La photo doit être un JPEG compressé de 200 Ko maximum." });
   }
   try {
