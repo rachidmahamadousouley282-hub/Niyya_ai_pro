@@ -203,3 +203,20 @@
 .admin-chart-last-point{fill:#ff8796;stroke:#171717;stroke-width:2}
 .admin-chart-empty{padding:28px 0;color:#999;font-size:12px}
 @media(max-width:760px){.daily-activity{grid-template-columns:1fr}.daily-group{padding:16px 13px 10px}.admin-line-chart{min-height:145px}}
+
+
+/* Clickable daily insights and NIYYA system-character library. */
+.admin-chart-point{fill:#ed5267;stroke:#171717;stroke-width:2;cursor:pointer;transition:r .12s ease,fill .12s ease}
+.admin-chart-point:hover,.admin-chart-point:focus,.admin-chart-point.is-selected{fill:#fff;stroke:#ed5267;stroke-width:3;outline:none}
+.admin-chart-selection{margin:4px 0 0;color:#c9c9c9;font-size:12px;font-variant-numeric:tabular-nums}
+.admin-system-character-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-system-character{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:13px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:#151515}
+.admin-system-character img,.admin-system-character-placeholder{width:76px;height:76px;border-radius:12px;object-fit:cover;background:#292929}
+.admin-system-character-placeholder{display:grid;place-items:center;color:#ddd;font-size:24px}
+.admin-system-character-fields{min-width:0;display:grid;gap:8px}
+.admin-system-character-fields strong{color:#fff;overflow-wrap:anywhere}
+.admin-system-character-fields select,.admin-system-character-fields input{width:100%;min-width:0;background:#202020;color:#f3f3f3;border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:9px}
+.admin-system-character-actions{display:flex;flex-wrap:wrap;gap:7px}
+.admin-system-character-actions button{background:#252525;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:8px 10px}
+.admin-system-character-feedback{grid-column:1/-1;color:#aaa;font-size:12px}
+@media(max-width:650px){.admin-system-character-grid{grid-template-columns:1fr}}
