@@ -140,6 +140,8 @@
     $("team-report-moderation").hidden=!(founder||role==="moderator");
     $("team-image-moderation").hidden=!(founder||role==="content");
     $("team-support-workspace").hidden=!(founder||role==="support");
+    const nav={"moderation":moderation,"reports":founder||role==="moderator","images":founder||role==="content","support":founder||role==="support"};
+    document.querySelectorAll("[data-team-role]").forEach(link=>{link.hidden=!nav[link.dataset.teamRole];});
     const tasks=[];
     if(moderation)tasks.push(loadCharacterQueue(),loadDeletionQueue());
     if(founder||role==="moderator")tasks.push(loadReportQueue());
