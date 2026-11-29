@@ -680,7 +680,8 @@
   }
 
 
-  async function load(days = currentDays, refreshOnly = false) {
+  async function load(days = currentDays) {
+    const refreshOnly = arguments[1] === true;
     currentDays = days;
     dashboard.hidden = false;
     if (!refreshOnly) showDashboardMessage("Ouverture du tableau de bord…");
