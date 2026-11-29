@@ -1187,7 +1187,7 @@ document.addEventListener("DOMContentLoaded", () => {
             chat.type = "button";
             chat.addEventListener("click", () => openChat(character, null));
             actions.append(chat);
-            if (["none", "rejected"].includes(character.publication_status)) {
+            if (["none", "rejected", "approved"].includes(character.publication_status)) {
               const editCharacter = element("button", "profile-link-button", "Modifier");
               editCharacter.type = "button";
               editCharacter.addEventListener("click", () => openCreator(character));
@@ -1510,7 +1510,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         });
         row.append(chat);
-        if (["none", "rejected"].includes(character.publication_status)) {
+        if (["none", "rejected", "approved"].includes(character.publication_status)) {
           const edit = element("button", "profile-link-button", "Modifier");
           edit.type = "button";
           edit.addEventListener("click", () => openCreator(character));
