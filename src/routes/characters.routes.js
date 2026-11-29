@@ -672,7 +672,7 @@ router.get("/trending",async(req,res)=>{
           c.short_bio,c.category,c.tags,c.is_system,c.published_at,
           CASE WHEN c.is_system THEN 'NIYYA.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym
         FROM public.characters c LEFT JOIN public.users u ON u.id=c.owner_user_id
-        WHERE c.status='active' AND (c.is_system=TRUE OR (c.visibility='public' AND c.publication_status='approved'))
+        WHERE c.status='active' AND c.deletion_status <> 'pending' AND (c.is_system=TRUE OR (c.visibility='public' AND c.publication_status='approved'))
       ), message_activity AS (
         SELECT cv.character_id,
           COUNT(m.id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '7 days')::integer AS messages_7d,
