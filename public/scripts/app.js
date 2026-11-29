@@ -334,69 +334,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  async function renderActiveCompanions() {
-    const section = document.getElementById("active-companions");
-    const rail = document.getElementById("companion-rail");
-    if (!section || !rail) return;
-    try {
-      await ensureGuest();
-      const data = await window.NiyyaAPI.getConversations();
-      const conversations = Array.isArray(data.conversations) ? data.conversations : [];
-      const recent = conversations
-        .filter(item => item.character_id && item.character_name)
-        .slice(0, 12);
-      rail.replaceChildren();
-      if (!recent.length) {
-        section.hidden = true;
-        return;
-      }
-      recent.forEach(conversation => {
-        const character = characters.find(item => item.id === conversation.character_id) || {
-          id: conversation.character_id,
-          name: conversation.character_name,
-          avatar_url: conversation.character_avatar || null
-        };
-        const button = element("button", "companion-chip");
-        button.type = "button";
-        button.setAttribute("aria-label", "Reprendre la discussion avec " + character.name);
-        const portrait = element("span", "companion-portrait");
-        if (character.avatar_url) {
-          const image = element("img", "");
-          image.src = character.avatar_url;
-          image.alt = "";
-          image.loading = "lazy";
-          image.addEventListener("error", () => {
-            image.remove();
-            portrait.append(element("span", "", (character.name || "N").slice(0, 1).toUpperCase()));
-          }, { once: true });
-          portrait.append(image);
-        } else {
-          portrait.append(element("span", "", (character.name || "N").slice(0, 1).toUpperCase()));
-        }
-        button.append(portrait, element("span", "companion-name", character.name));
-        button.addEventListener("click", async () => {
-          button.disabled = true;
-          try {
-            let fullCharacter = characters.find(item => item.id === character.id);
-            if (!fullCharacter) {
-              const result = await window.NiyyaAPI.getCharacter(character.id);
-              fullCharacter = result.character;
-            }
-            if (!fullCharacter) throw new Error("Personnage introuvable.");
-            await openChat(fullCharacter, button);
-          } catch (error) {
-            showToast(error.message || "Impossible de reprendre cette discussion.");
-          } finally {
-            button.disabled = false;
-          }
-        });
-        rail.append(button);
-      });
-      section.hidden = false;
-    } catch {
-      section.hidden = true;
-    }
-  }
 
   let activeHistoryCleanup = null;
   async function openConversationHistory() {
@@ -2077,7 +2014,6 @@ function openCreateMenu() {
       }
       renderCategories();
       renderCharacters();
-      await renderActiveCompanions();
       const session = await window.NiyyaAPI.getSession().catch(() => null);
       const pseudonym = session?.user?.pseudonym;
       const greeting = document.getElementById("home-greeting");
@@ -2115,7 +2051,7 @@ function openCreateMenu() {
       const changed=JSON.stringify(nextCharacters)!==JSON.stringify(characters)||
         JSON.stringify([...nextFavorites].sort())!==JSON.stringify([...favoriteIds].sort());
       characters=nextCharacters;favoriteIds=nextFavorites;
-      if(changed){renderCategories();renderCharacters();await renderActiveCompanions();}
+      if(changed){renderCategories();renderCharacters();}
       await loadTrending();
     }catch(error){
       console.warn("Actualisation silencieuse de la découverte indisponible :",error.message);
