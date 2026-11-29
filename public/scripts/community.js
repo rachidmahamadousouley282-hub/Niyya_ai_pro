@@ -573,7 +573,34 @@
           right.append(follow);
         }
         top.append(identity,right);card.append(top);
-        if(post.body)card.append(el("p","community-post-body",post.body));
+        const isCharacterAnnouncement=["character_created","character_updated"].includes(post.post_type);
+        if(isCharacterAnnouncement){
+          const actionText=post.post_type==="character_updated"
+            ?"a mis à jour son personnage :"
+            :"a créé un nouveau personnage :";
+          card.append(el("p","community-post-body",actionText));
+          const characterCard=el("div","community-character-announcement");
+          if(post.character_avatar_url){
+            const portrait=el("img","community-character-announcement-image");
+            portrait.src=post.character_avatar_url;
+            portrait.alt=post.character_name||"Portrait du personnage";
+            portrait.loading="lazy";
+            characterCard.append(portrait);
+          }else{
+            characterCard.append(el("span","community-character-announcement-symbol",String(post.character_name||"N").slice(0,1).toUpperCase()));
+          }
+          const characterInfo=el("div","community-character-announcement-info");
+          characterInfo.append(el("strong","",post.character_name||post.body||"Personnage"));
+          if(post.character_tagline)characterInfo.append(el("p","",post.character_tagline));
+          const discover=el("button","community-character-announcement-open","Découvrir ce personnage");
+          discover.type="button";
+          discover.addEventListener("click",()=>{
+            if(post.character_id)window.dispatchEvent(new CustomEvent("niyya:open-character",{detail:{characterId:post.character_id}}));
+          });
+          characterInfo.append(discover);
+          characterCard.append(characterInfo);
+          card.append(characterCard);
+        }else if(post.body)card.append(el("p","community-post-body",post.body));
         if(post.has_image){
           const image=el("img","community-post-image");
           image.src="/api/community/posts/"+encodeURIComponent(post.id)+"/media";
