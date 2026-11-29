@@ -13,7 +13,7 @@ const CATEGORIES = new Set(["original", "anime", "fantasy", "mystery", "comedy",
 const PUBLIC_CHARACTER_FIELDS = [
   "id", "slug", "name", "tagline", "avatar_url", "short_bio", "view_count", "like_count",
   "backstory", "profile_i18n", "personality_traits", "greeting",
-  "category", "tags", "creator_pseudonym", "published_at", "created_at"
+  "category", "tags", "creator_pseudonym", "published_at", "created_at", "message_count"
 ];
 
 function publicCharacter(character) {
@@ -138,6 +138,7 @@ router.get("/", async (req, res) => {
          SELECT c.id, c.slug, c.name, c.tagline, c.avatar_url, c.short_bio,
                 (SELECT COUNT(*)::bigint FROM public.character_view_events v WHERE v.character_id = c.id) AS view_count,
                 (SELECT COUNT(*)::bigint FROM public.user_favorite_characters f WHERE f.character_id = c.id) AS like_count,
+                (SELECT COUNT(*)::bigint FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id AND m.role='user' WHERE cv.character_id=c.id) AS message_count,
                 c.backstory, c.profile_i18n, c.personality_traits, c.greeting,
                 c.category, c.tags, 'NIYYA.ai'::varchar AS creator_pseudonym,
                 c.published_at, c.created_at
@@ -149,6 +150,7 @@ router.get("/", async (req, res) => {
                 c.short_bio,
                 (SELECT COUNT(*)::bigint FROM public.character_view_events v WHERE v.character_id = c.id) AS view_count,
                 (SELECT COUNT(*)::bigint FROM public.user_favorite_characters f WHERE f.character_id = c.id) AS like_count,
+                (SELECT COUNT(*)::bigint FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id AND m.role='user' WHERE cv.character_id=c.id) AS message_count,
                 c.backstory, c.profile_i18n, c.personality_traits,
                 c.greeting, c.category, c.tags, u.pseudonym AS creator_pseudonym,
                 c.published_at, c.created_at
@@ -478,7 +480,7 @@ router.get("/trending",async(req,res)=>{
       `WITH eligible AS (
         SELECT c.id,c.slug,c.name,c.tagline,
           CASE WHEN c.is_system OR c.avatar_status='approved' THEN c.avatar_url ELSE NULL END AS avatar_url,
-          c.short_bio,c.category,c.tags,c.is_system,
+          c.short_bio,c.category,c.tags,c.is_system,c.published_at,
           CASE WHEN c.is_system THEN 'NIYYA.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym
         FROM public.characters c LEFT JOIN public.users u ON u.id=c.owner_user_id
         WHERE c.status='active' AND (c.is_system=TRUE OR (c.visibility='public' AND c.publication_status='approved'))
@@ -487,9 +489,10 @@ router.get("/trending",async(req,res)=>{
           COUNT(m.id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '7 days')::integer AS messages_7d,
           COUNT(DISTINCT cv.id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '7 days')::integer AS conversations_7d,
           COUNT(DISTINCT cv.user_id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '7 days')::integer AS users_7d,
-          COUNT(m.id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '14 days' AND m.created_at<NOW()-INTERVAL '7 days')::integer AS messages_previous_7d
+          COUNT(m.id) FILTER(WHERE m.created_at>=NOW()-INTERVAL '14 days' AND m.created_at<NOW()-INTERVAL '7 days')::integer AS messages_previous_7d,
+          COUNT(m.id)::bigint AS message_count
         FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id
-          AND m.role='user' AND m.created_at>=NOW()-INTERVAL '14 days' GROUP BY cv.character_id
+          AND m.role='user' GROUP BY cv.character_id
       ), view_activity AS (
         SELECT character_id,COUNT(*)::integer AS views_7d,COUNT(DISTINCT user_id)::integer AS unique_viewers_7d
         FROM public.character_view_events WHERE created_at>=NOW()-INTERVAL '7 days' GROUP BY character_id
@@ -499,6 +502,7 @@ router.get("/trending",async(req,res)=>{
       ), scored AS (
         SELECT e.*,COALESCE(m.messages_7d,0) AS messages_7d,COALESCE(m.conversations_7d,0) AS conversations_7d,
           COALESCE(m.users_7d,0) AS users_7d,COALESCE(m.messages_previous_7d,0) AS messages_previous_7d,
+          COALESCE(m.message_count,0)::bigint AS message_count,
           COALESCE(v.views_7d,0) AS views_7d,COALESCE(v.unique_viewers_7d,0) AS unique_viewers_7d,
           COALESCE(f.favorites_7d,0) AS favorites_7d,
           (LEAST(COALESCE(m.messages_7d,0),100)*0.25
@@ -520,7 +524,7 @@ router.get("/trending",async(req,res)=>{
     );
     const map = row => ({
       ...publicCharacter(row),
-      messages_7d:Number(row.messages_7d||0),conversations_7d:Number(row.conversations_7d||0),
+      message_count:Number(row.message_count||0),messages_7d:Number(row.messages_7d||0),conversations_7d:Number(row.conversations_7d||0),
       users_7d:Number(row.users_7d||0),views_7d:Number(row.views_7d||0),
       unique_viewers_7d:Number(row.unique_viewers_7d||0),favorites_7d:Number(row.favorites_7d||0),
       trend_score:Number(row.trend_score||0),growth_pct:row.growth_pct===null?null:Number(row.growth_pct),
@@ -548,6 +552,7 @@ router.get("/:characterId", optionalAuth, async (req, res) => {
               c.short_bio,
               (SELECT COUNT(*)::bigint FROM public.character_view_events v WHERE v.character_id = c.id) AS view_count,
               (SELECT COUNT(*)::bigint FROM public.user_favorite_characters f WHERE f.character_id = c.id) AS like_count,
+              (SELECT COUNT(*)::bigint FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id AND m.role='user' WHERE cv.character_id=c.id) AS message_count,
               c.backstory, c.profile_i18n, c.personality_traits,
               c.greeting, c.category, c.tags,
               CASE WHEN c.is_system THEN 'NIYYA.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym,
