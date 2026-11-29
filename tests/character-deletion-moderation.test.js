@@ -20,6 +20,13 @@ test("Character deletion is a pending review request, not an immediate deletion"
   assert.ok(!deletion.includes("status='deleted'"));
 });
 
+test("Characters awaiting deletion are excluded from community trends", () => {
+  const start = route.indexOf('router.get("/trending"');
+  const end = route.indexOf('router.delete("/:characterId"', start);
+  const trending = route.slice(start, end);
+  assert.ok(trending.includes("c.deletion_status <> 'pending'"));
+});
+
 test("Deletion decisions are exposed to the protected moderation queue", () => {
   assert.ok(route.includes('router.get("/moderation/deletions"'));
   assert.ok(route.includes('router.patch("/:characterId/deletion-moderation"'));
