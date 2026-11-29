@@ -8,7 +8,7 @@ const SHELL_URLS = [
   "/manifest.webmanifest",
   "/icons/niyya-icon.svg",
   "/styles/main.css?v=niyya-workspace-nav-v2-20261129",
-  "/styles/components.css?v=niyya-workspace-nav-v1-20261128",
+  "/styles/components.css?v=niyya-workspace-nav-v2-20261129",
   "/styles/responsive.css?v=responsive-safe-area-v1-20261127",
   "/scripts/i18n.js?v=niyya-workspace-nav-v1-20261128",
   "/scripts/api.js?v=character-delete-api-v1-20261129",
