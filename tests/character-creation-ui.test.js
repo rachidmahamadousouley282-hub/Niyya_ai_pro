@@ -78,8 +78,9 @@ test("Character creation shows private/public choices and only submits after exp
   assert.match(source, /La vérification est ouverte aux comptes ayant terminé leur inscription/);
   assert.match(source, /await window.NiyyaAPI.submitCharacter\(savedCharacter.id\)/);
   assert.match(source, /DEMANDE ENVOYÉE/);
-  assert.match(route, /adult_confirmed_at/);
-  assert.match(route, /return Boolean\(user && user.onboarded_at && user.adult_confirmed_at/);
+  assert.match(route, /async function requireCreatorReviewAccess/);
+  assert.match(route, /age_band/);
+  assert.doesNotMatch(route, /requireCreatorAccess|adult_confirmed_at/);
   const savePosition = source.indexOf("const result = existingCharacter");
   const choicePosition = source.indexOf("Demander la vérification publique", savePosition);
   const submitPosition = source.indexOf("submitCharacter(savedCharacter.id)", savePosition);
