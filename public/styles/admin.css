@@ -161,3 +161,29 @@
 .admin-line-chart circle{stroke:#171717;stroke-width:1.5}
 .daily-group{min-width:0;padding:14px;border:1px solid rgba(255,255,255,.07);border-radius:14px;background:rgba(255,255,255,.018)}
 .daily-bars{max-height:210px;overflow:auto;padding-right:3px}
+
+
+/* Direction workspace — consistent NIYYA design system. */
+.admin-shell{color:#f3f3f3}
+.admin-header{border-color:rgba(255,255,255,.1)}
+.admin-chip{border-color:rgba(229,43,67,.3);color:#ff8796;background:rgba(229,43,67,.08)}
+.admin-intro h1{color:#fff;letter-spacing:-1.2px}
+.admin-intro p,.admin-footnote{color:#aaa}
+.admin-period button,.admin-export,.admin-retry{border:1px solid rgba(255,255,255,.12);border-radius:11px;background:#171717;color:#ddd}
+.admin-period button.active{border-color:#e52b43;background:rgba(229,43,67,.14);color:#ff8796}
+.admin-status,.admin-metric,.admin-panel{border:1px solid rgba(255,255,255,.1);border-radius:18px;background:linear-gradient(145deg,#171717,#111);box-shadow:0 12px 36px rgba(0,0,0,.12)}
+.admin-metric span,.admin-report-meta{color:#aaa}
+.admin-metric strong,.admin-panel h2{color:#fff}
+.admin-table th,.daily-group h3{color:#ff8796}
+.admin-table td{color:#e5e5e5;border-color:rgba(255,255,255,.07)}
+.daily-bar-track{background:#292929}
+.daily-bar-fill{background:linear-gradient(90deg,#9d1d30,#f04b60)}
+.admin-report-card,.admin-character-review-card,.admin-support-ticket{background:#171717!important;border-color:rgba(255,255,255,.1)!important;border-radius:15px!important}
+.admin-report-actions button,.admin-character-review-actions button{background:#222!important;border-color:rgba(255,255,255,.12)!important;color:#eee!important}
+.admin-report-actions .admin-report-remove,.admin-character-reject{background:rgba(150,35,50,.2)!important;color:#ff9aa6!important}
+.admin-line-chart{display:block;width:100%;height:108px;margin:12px 0 8px;overflow:visible;color:#fff}
+.admin-line-chart polyline{filter:drop-shadow(0 3px 6px rgba(229,43,67,.22))}
+.admin-line-chart circle{stroke:#171717;stroke-width:1.5}
+.daily-group{min-width:0;padding:14px;border:1px solid rgba(255,255,255,.07);border-radius:14px;background:rgba(255,255,255,.018)}
+.daily-bars{max-height:210px;overflow:auto;padding-right:3px}
+@media(max-width:600px){.admin-intro{padding:30px 0 20px}.admin-metric,.admin-panel{border-radius:15px}}
