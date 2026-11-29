@@ -5,7 +5,7 @@ const { query } = require("../config/database");
 const { requireAuth } = require("../middleware/auth.middleware");
 
 const router = express.Router();
-const LANGUAGES = new Set(["fr", "en", "es", "ar"]);
+const LANGUAGES = new Set(["fr", "en", "es", "ar", "de", "pt"]);
 const RESPONSE_LENGTHS = new Set(["short", "normal", "long"]);
 
 function requireSameOrigin(req, res, next) {
