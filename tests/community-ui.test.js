@@ -216,9 +216,9 @@ test("Create menu fully blacks out the landing page and blocks background scroll
 test("Comfort stylesheet is loaded and precached with the app shell", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const worker = fs.readFileSync(path.join(__dirname, "../public/service-worker.js"), "utf8");
-  assert.match(html, /comfort\.css\?v=niyya-editorial-v4-20261129/);
-  assert.match(worker, /comfort\.css\?v=niyya-editorial-v4-20261129/);
-  assert.match(worker, /niyya-shell-v106/);
+  assert.match(html, /comfort\.css\?v=niyya-editorial-v6-20261129/);
+  assert.match(worker, /comfort\.css\?v=niyya-editorial-v6-20261129/);
+  assert.match(worker, /niyya-shell-v109/);
 });
 
 
@@ -308,5 +308,5 @@ test("Home and character catalog sections stay hidden until their navigation vie
   assert.match(html, /id="creator-studio" hidden/);
   assert.match(community, /visibleIds = view === "characters"[\s\S]*new Set\(\["discover", "character-categories", "creator-studio"\]\)/);
   assert.match(community, /else \{\s*selectNav\(item\);\s*openCommunity\(\);\s*\}/);
-  assert.match(worker, /niyya-shell-v106/);
+  assert.match(worker, /niyya-shell-v109/);
 });
