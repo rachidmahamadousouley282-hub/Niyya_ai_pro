@@ -458,7 +458,7 @@ router.patch("/moderation/reports/:reportId", requireAuth, requireTeamPermission
 router.get("/moderation/image-posts", requireAuth, requireTeamPermission("community.images"), async (req, res) => {
   try {
     const result = await query(
-      "SELECT p.id, p.body, p.visibility, p.created_at, u.pseudonym AS author_name FROM public.community_posts p JOIN public.users u ON u.id = p.author_user_id WHERE p.status = 'pending_review' AND p.media_data IS NOT NULL ORDER BY p.created_at ASC LIMIT 100"
+      "SELECT p.id, p.body, p.visibility, p.created_at, u.pseudonym AS author_name FROM public.community_posts p JOIN public.users u ON u.id = p.author_user_id WHERE p.status = 'pending_review' AND p.visibility = 'public' AND p.media_data IS NOT NULL ORDER BY p.created_at ASC LIMIT 100"
     );
     return res.status(200).json({ success: true, posts: result.rows });
   } catch (error) {
@@ -472,7 +472,7 @@ router.patch("/moderation/image-posts/:postId", requireAuth, requireTeamPermissi
   try {
     const approved = req.body.decision === "approve";
     const status = approved ? "published" : "hidden";
-    const result = await query("UPDATE public.community_posts SET status = $2, updated_at = NOW() WHERE id = $1 AND status = 'pending_review' AND media_data IS NOT NULL RETURNING id, status, author_user_id", [req.params.postId, status]);
+    const result = await query("UPDATE public.community_posts SET status = $2, updated_at = NOW() WHERE id = $1 AND status = 'pending_review' AND visibility = 'public' AND media_data IS NOT NULL RETURNING id, status, author_user_id", [req.params.postId, status]);
     if (!result.rows.length) return res.status(404).json({ error: "Cette image n'est plus en attente de validation." });
     const post = result.rows[0];
     if (post.author_user_id !== req.user.id) {
