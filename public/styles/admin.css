@@ -187,3 +187,19 @@
 .daily-group{min-width:0;padding:14px;border:1px solid rgba(255,255,255,.07);border-radius:14px;background:rgba(255,255,255,.018)}
 .daily-bars{max-height:210px;overflow:auto;padding-right:3px}
 @media(max-width:600px){.admin-intro{padding:30px 0 20px}.admin-metric,.admin-panel{border-radius:15px}}
+
+
+/* Analytics charts: readable on mobile, inspired by modern social insights. */
+.daily-activity{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.daily-group{min-width:0;padding:17px 15px 12px;border:1px solid rgba(255,255,255,.09);border-radius:17px;background:#151515}
+.daily-chart-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.daily-chart-heading h3{margin:0;color:#f0f0f0;font-size:13px;line-height:1.4}
+.daily-chart-total{color:#fff;font-size:17px;font-weight:750;font-variant-numeric:tabular-nums}
+.admin-line-chart{display:block;width:100%;height:auto;min-height:155px;margin:8px 0 0;overflow:visible}
+.admin-chart-grid{stroke:rgba(255,255,255,.12);stroke-width:1;stroke-dasharray:3 5}
+.admin-chart-axis,.admin-chart-date{fill:#929292;font-family:inherit;font-size:10px}
+.admin-chart-area{fill:rgba(229,43,67,.13)}
+.admin-chart-line{fill:none;stroke:#ed5267;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 5px rgba(229,43,67,.18))}
+.admin-chart-last-point{fill:#ff8796;stroke:#171717;stroke-width:2}
+.admin-chart-empty{padding:28px 0;color:#999;font-size:12px}
+@media(max-width:760px){.daily-activity{grid-template-columns:1fr}.daily-group{padding:16px 13px 10px}.admin-line-chart{min-height:145px}}
