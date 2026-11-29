@@ -680,10 +680,10 @@
   }
 
 
-  async function load(days = currentDays) {
+  async function load(days = currentDays, refreshOnly = false) {
     currentDays = days;
     dashboard.hidden = false;
-    showDashboardMessage("Ouverture du tableau de bord…");
+    if (!refreshOnly) showDashboardMessage("Ouverture du tableau de bord…");
 
 
   document.querySelectorAll("[data-days]").forEach(button =>
@@ -736,11 +736,13 @@
       return data;
     }).catch(error => showPanelError("traffic-analytics-status", error.message || "Erreur de chargement des visites."));
 
-    loadCommunityReports();
-    loadPendingCharacters();
-    loadPendingCharacterDeletions();
-    loadSystemStatus();
-    loadSupportTickets();
+    if (!refreshOnly) {
+      loadCommunityReports();
+      loadPendingCharacters();
+      loadPendingCharacterDeletions();
+      loadSystemStatus();
+      loadSupportTickets();
+    }
 
     Promise.allSettled([platformRequest, trafficRequest]).then(results => {
       const platform = results[0].status === "fulfilled" && results[0].value.response.ok
@@ -842,6 +844,39 @@
       const heading = document.createElement("h3");
       heading.textContent = label;
       section.append(heading);
+      const values = rows.slice(-currentDays).map(row => Number(row.count || 0));
+      if (values.length) {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const chart = document.createElementNS(svgNS, "svg");
+        chart.setAttribute("viewBox", "0 0 320 92");
+        chart.setAttribute("role", "img");
+        chart.setAttribute("aria-label", label + " : " + values.map(number).join(", "));
+        chart.classList.add("admin-line-chart");
+        [18, 46, 74].forEach(y => {
+          const grid = document.createElementNS(svgNS, "line");
+          grid.setAttribute("x1", "4"); grid.setAttribute("x2", "316");
+          grid.setAttribute("y1", String(y)); grid.setAttribute("y2", String(y));
+          grid.setAttribute("stroke", "currentColor"); grid.setAttribute("opacity", ".12");
+          grid.setAttribute("stroke-dasharray", "3 5"); chart.append(grid);
+        });
+        const maxValue = Math.max(1, ...values);
+        const points = values.map((value, index) => {
+          const x = values.length === 1 ? 160 : 8 + index * (304 / (values.length - 1));
+          const y = 78 - (value / maxValue) * 62;
+          return [x, y];
+        });
+        const line = document.createElementNS(svgNS, "polyline");
+        line.setAttribute("points", points.map(point => point.join(",")).join(" "));
+        line.setAttribute("fill", "none"); line.setAttribute("stroke", "#ed5267");
+        line.setAttribute("stroke-width", "2.8"); line.setAttribute("stroke-linecap", "round");
+        line.setAttribute("stroke-linejoin", "round"); chart.append(line);
+        points.forEach(([x, y]) => {
+          const dot = document.createElementNS(svgNS, "circle");
+          dot.setAttribute("cx", String(x)); dot.setAttribute("cy", String(y));
+          dot.setAttribute("r", "3"); dot.setAttribute("fill", "#ff8796"); chart.append(dot);
+        });
+        section.append(chart);
+      }
       const list = document.createElement("div");
       list.className = "daily-bars";
       rows.slice(-currentDays).forEach(row => {
@@ -1021,6 +1056,17 @@
   loadImagePostQueue();
   loadRegistrationQueue();
 
-  // Analytics refresh is user-triggered only; returning from another page must not restart a slow dashboard request.
+  // Refresh analytics every minute while the dashboard is visible.
+  let analyticsRefreshBusy = false;
+  async function refreshAnalytics() {
+    if (analyticsRefreshBusy || document.visibilityState !== "visible") return;
+    analyticsRefreshBusy = true;
+    try { await load(currentDays, true); }
+    finally { analyticsRefreshBusy = false; }
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshAnalytics();
+  });
+  window.setInterval(refreshAnalytics, 60000);
   load();
 })();
