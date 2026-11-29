@@ -307,7 +307,7 @@ router.patch("/:characterId", requireAuth, requireSameOrigin, async (req, res) =
              moderation_reason = NULL,
              updated_at = NOW()
          FROM locked_user lu, usage u, eligible e
-         WHERE c.id=e.id AND c.owner_user_id=lu.id AND c.is_system=FALSE AND c.status='active'
+         WHERE c.id=e.id AND c.owner_user_id=lu.id AND c.is_system=FALSE AND c.status='active' AND c.deletion_status <> 'pending'
            AND (
              (c.visibility='private' AND c.publication_status IN ('none','rejected'))
              OR (c.visibility='private' AND c.publication_status='pending' AND c.avatar_status='rejected')
@@ -384,7 +384,7 @@ router.post("/:characterId/submit", requireAuth, requireSameOrigin, async (req, 
            moderation_reason=NULL,updated_at=NOW()
          FROM locked_user lu,usage u
          WHERE c.id=$1 AND c.owner_user_id=lu.id AND c.is_system=FALSE
-           AND c.status='active' AND c.publication_status IN ('none','rejected')
+           AND c.status='active' AND c.deletion_status <> 'pending' AND c.publication_status IN ('none','rejected')
            AND u.submission_count<2
          RETURNING c.id,c.name,c.publication_status,c.visibility,c.updated_at
        ),
@@ -427,7 +427,7 @@ router.get("/moderation/pending", requireAuth, async (req, res) => {
               (c.avatar_url IS NOT NULL) AS has_avatar,c.moderation_reason,u.pseudonym AS creator_pseudonym
        FROM public.characters c JOIN public.users u ON u.id = c.owner_user_id
        WHERE c.is_system = FALSE AND c.visibility = 'private'
-         AND c.publication_status = 'pending' AND c.status = 'active'
+         AND c.publication_status = 'pending' AND c.status = 'active' AND c.deletion_status <> 'pending'
        ORDER BY c.updated_at ASC LIMIT 100`
     );
     return res.status(200).json({ success: true, characters: result.rows });
@@ -522,7 +522,7 @@ router.patch("/:characterId/avatar-moderation", requireAuth, requireSameOrigin, 
             UPDATE public.characters SET avatar_status='approved',updated_at=NOW()
             WHERE id=$1 AND is_system=FALSE AND status='active'
               AND visibility='private' AND publication_status='pending'
-              AND avatar_status='pending' AND avatar_url IS NOT NULL
+              AND avatar_status='pending' AND avatar_url IS NOT NULL AND deletion_status <> 'pending'
             RETURNING id,owner_user_id
           ), notified AS (
             INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,moderator_user_id,event_type,character_id)
@@ -575,7 +575,7 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
             UPDATE public.characters SET publication_status='approved',visibility='public',
               published_at=NOW(),moderation_reason=NULL,updated_at=NOW()
             WHERE id=$1 AND is_system=FALSE AND visibility='private'
-              AND publication_status='pending' AND status='active' AND avatar_status <> 'pending'
+              AND publication_status='pending' AND status='active' AND deletion_status <> 'pending' AND avatar_status <> 'pending'
             RETURNING id,owner_user_id,name,publication_status,visibility,published_at
           ), announced AS (
             INSERT INTO public.community_posts(author_user_id,body,visibility,status,post_type,character_id)
@@ -788,7 +788,7 @@ router.get("/:characterId", optionalAuth, async (req, res) => {
               CASE WHEN c.is_system THEN 'NIYYA.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym,
               c.published_at, c.created_at
        FROM public.characters c LEFT JOIN public.users u ON u.id = c.owner_user_id
-       WHERE c.id = $1 AND c.status = 'active'
+       WHERE c.id = $1 AND c.status = 'active' AND c.deletion_status <> 'pending'
          AND (c.is_system = TRUE
            OR (c.visibility = 'public' AND c.publication_status = 'approved')
            OR c.owner_user_id = $2)

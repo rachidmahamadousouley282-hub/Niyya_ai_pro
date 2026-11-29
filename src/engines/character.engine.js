@@ -126,6 +126,7 @@ async function getCharacterForConversation({
     LEFT JOIN public.users u ON u.id = c.owner_user_id
     WHERE c.id = $1
       AND c.status = 'active'
+      AND c.deletion_status <> 'pending'
       AND (
         is_system = TRUE
         OR (
@@ -172,6 +173,8 @@ async function getCharacterForOwner({
     FROM characters
     WHERE id = $1
       AND owner_user_id = $2
+      AND status = 'active'
+      AND deletion_status <> 'pending'
       AND is_system = FALSE
     LIMIT 1
     `,
