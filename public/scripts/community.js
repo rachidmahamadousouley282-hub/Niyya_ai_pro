@@ -173,6 +173,56 @@
         "a refusé ton personnage. Consulte tes créations pour voir la suite.":"رفض شخصيتك. راجع إبداعاتك لمعرفة التفاصيل."
       }
     };
+    communityTranslations.de = {
+      "Ton fil d’actualité":"Dein Feed","Découvre les publications des membres, partage tes idées et retrouve les créateurs que tu suis.":"Entdecke Beiträge der Mitglieder, teile deine Ideen und finde Creator, denen du folgen kannst.",
+      "Pour toi":"Für dich","Abonnements":"Folge ich","Mes publications":"Meine Beiträge","Notifications":"Benachrichtigungen","Découvrir":"Entdecken",
+      "Quoi de neuf dans ton univers ?":"Was gibt es Neues in deiner Welt?","Publier":"Veröffentlichen","Photo":"Foto","Création":"Kreation",
+      "Qu'as-tu envie de partager ?":"Was möchtest du teilen?","Ajouter une image":"Bild hinzufügen","Qui peut voir ?":"Wer kann das sehen?",
+      "Tout le monde":"Alle","Moi uniquement":"Nur ich","Tu peux modifier la visibilité à chaque publication.":"Du kannst die Sichtbarkeit für jeden Beitrag ändern.",
+      "Annuler":"Abbrechen","Chargement des publications…":"Beiträge werden geladen…","Chargement du profil…":"Profil wird geladen…",
+      "À découvrir":"Zu entdecken","Les membres que tu suis":"Mitglieder, denen du folgst","Tes publications":"Deine Beiträge",
+      "Les nouvelles des profils auxquels tu es abonné.":"Neuigkeiten von Profilen, denen du folgst.",
+      "Retrouve et gère tes publications publiques et privées.":"Verwalte deine öffentlichen und privaten Beiträge.",
+      "Les dernières créations partagées publiquement.":"Die neuesten öffentlich geteilten Kreationen.",
+      "Aucune publication pour le moment. Tu peux lancer la communauté en partageant la première création.":"Noch keine Beiträge. Starte die Community, indem du die erste Kreation teilst.",
+      "Tu n'as pas encore publié. Tes créations apparaîtront ici.":"Du hast noch nichts veröffentlicht. Deine Kreationen erscheinen hier.",
+      "Tu ne suis encore personne. Découvre des membres et abonne-toi à leurs profils.":"Du folgst noch niemandem. Entdecke Mitglieder und folge ihren Profilen.",
+      "Suivre":"Folgen","Abonné":"Gefolgt","Ne plus suivre":"Nicht mehr folgen","J'aime":"Gefällt mir","Commenter":"Kommentieren","Partager":"Teilen",
+      "Supprimer":"Löschen","Signaler":"Melden","Signalé":"Gemeldet","Lien copié":"Link kopiert",
+      "Écrire un commentaire…":"Kommentar schreiben…","Envoyer":"Senden","Chargement…":"Wird geladen…","Pas encore de commentaire.":"Noch keine Kommentare.",
+      "Publications":"Beiträge","Aucune publication publique pour le moment.":"Noch keine öffentlichen Beiträge.",
+      "Découvrir les membres":"Mitglieder entdecken","Rechercher un pseudo…":"Benutzernamen suchen…","Rechercher":"Suchen",
+      "Aucun compte trouvé. Vérifie le pseudo ou essaie un autre terme.":"Kein Konto gefunden. Prüfe den Benutzernamen oder versuche einen anderen Begriff.",
+      "Il n'y a pas encore de membres à découvrir.":"Es gibt noch keine Mitglieder zu entdecken.","Voir le profil →":"Profil ansehen →",
+      "Abonnés":"Follower","← Retour au profil":"← Zurück zum Profil","Bloquer":"Blockieren","Débloquer":"Blockierung aufheben",
+      "Profil du membre":"Mitgliederprofil","Ce membre n'a pas encore ajouté de présentation.":"Dieses Mitglied hat noch keine Beschreibung hinzugefügt.",
+      "Actualiser":"Aktualisieren"
+    };
+    communityTranslations.pt = {
+      "Ton fil d’actualité":"O teu feed","Découvre les publications des membres, partage tes idées et retrouve les créateurs que tu suis.":"Descobre publicações dos membros, partilha as tuas ideias e encontra criadores que podes seguir.",
+      "Pour toi":"Para ti","Abonnements":"A seguir","Mes publications":"As minhas publicações","Notifications":"Notificações","Découvrir":"Descobrir",
+      "Quoi de neuf dans ton univers ?":"O que há de novo no teu universo?","Publier":"Publicar","Photo":"Fotografia","Création":"Criação",
+      "Qu'as-tu envie de partager ?":"O que gostarias de partilhar?","Ajouter une image":"Adicionar imagem","Qui peut voir ?":"Quem pode ver?",
+      "Tout le monde":"Todos","Moi uniquement":"Só eu","Tu peux modifier la visibilité à chaque publication.":"Podes alterar a visibilidade em cada publicação.",
+      "Annuler":"Cancelar","Chargement des publications…":"A carregar publicações…","Chargement du profil…":"A carregar perfil…",
+      "À découvrir":"A descobrir","Les membres que tu suis":"Os membros que segues","Tes publications":"As tuas publicações",
+      "Les nouvelles des profils auxquels tu es abonné.":"Novidades dos perfis que segues.",
+      "Retrouve et gère tes publications publiques et privées.":"Consulta e gere as tuas publicações públicas e privadas.",
+      "Les dernières créations partagées publiquement.":"As últimas criações partilhadas publicamente.",
+      "Aucune publication pour le moment. Tu peux lancer la communauté en partageant la première création.":"Ainda não há publicações. Podes iniciar a comunidade partilhando a primeira criação.",
+      "Tu n'as pas encore publié. Tes créations apparaîtront ici.":"Ainda não publicaste. As tuas criações aparecerão aqui.",
+      "Tu ne suis encore personne. Découvre des membres et abonne-toi à leurs profils.":"Ainda não segues ninguém. Descobre membros e segue os seus perfis.",
+      "Suivre":"Seguir","Abonné":"A seguir","Ne plus suivre":"Deixar de seguir","J'aime":"Gosto","Commenter":"Comentar","Partager":"Partilhar",
+      "Supprimer":"Eliminar","Signaler":"Denunciar","Signalé":"Denunciado","Lien copié":"Ligação copiada",
+      "Écrire un commentaire…":"Escreve um comentário…","Envoyer":"Enviar","Chargement…":"A carregar…","Pas encore de commentaire.":"Ainda não há comentários.",
+      "Publications":"Publicações","Aucune publication publique pour le moment.":"Ainda não há publicações públicas.",
+      "Découvrir les membres":"Descobrir membros","Rechercher un pseudo…":"Pesquisar nome de utilizador…","Rechercher":"Pesquisar",
+      "Aucun compte trouvé. Vérifie le pseudo ou essaie un autre terme.":"Não foi encontrada nenhuma conta. Verifica o nome ou tenta outro termo.",
+      "Il n'y a pas encore de membres à découvrir.":"Ainda não há membros para descobrir.","Voir le profil →":"Ver perfil →",
+      "Abonnés":"Seguidores","← Retour au profil":"← Voltar ao perfil","Bloquer":"Bloquear","Débloquer":"Desbloquear",
+      "Profil du membre":"Perfil do membro","Ce membre n'a pas encore ajouté de présentation.":"Este membro ainda não adicionou uma apresentação.",
+      "Actualiser":"Atualizar"
+    };
     const localizeCommunityText = value => {
       if (typeof value !== "string" || value.startsWith("community-user:")) return value;
       const language = window.NiyyaI18n?.getLanguage?.() || "fr";
