@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "niyya-shell-v92";
+const CACHE_NAME = "niyya-shell-v93";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -21,7 +21,7 @@ const SHELL_URLS = [
   "/styles/experience.css?v=niyya-workspace-nav-v1-20261128",
   "/styles/comfort.css?v=senanimes-red-black-v2-20261128",
   "/scripts/community.js?v=community-notification-team-v1-20261129",
-  "/scripts/pwa.js?v=niyya-pwa-v73-20261128"
+  "/scripts/pwa.js?v=niyya-pwa-v74-20261129"
 ];
 
 self.addEventListener("install", event => {
