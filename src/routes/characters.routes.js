@@ -282,6 +282,11 @@ router.patch("/:characterId", requireAuth, requireSameOrigin, async (req, res) =
          SELECT COUNT(e.id)::integer AS submission_count
          FROM locked_user lu LEFT JOIN public.character_submission_events e
            ON e.user_id=lu.id AND e.submitted_at>=NOW()-INTERVAL '24 hours'
+       ), eligible AS MATERIALIZED (
+         SELECT id,visibility AS previous_visibility,publication_status AS previous_publication_status
+         FROM public.characters
+         WHERE id=$1 AND owner_user_id=$2 AND is_system=FALSE AND status='active'
+         FOR UPDATE
        ), updated AS (
          UPDATE public.characters c
          SET name = $3, tagline = $4, short_bio = $5, backstory = $6,
@@ -294,15 +299,17 @@ router.patch("/:characterId", requireAuth, requireSameOrigin, async (req, res) =
              published_at = CASE WHEN c.visibility='public' AND c.publication_status='approved' THEN NULL ELSE c.published_at END,
              moderation_reason = NULL,
              updated_at = NOW()
-         FROM locked_user lu, usage u
-         WHERE c.id=$1 AND c.owner_user_id=lu.id AND c.is_system=FALSE AND c.status='active'
+         FROM locked_user lu, usage u, eligible e
+         WHERE c.id=e.id AND c.owner_user_id=lu.id AND c.is_system=FALSE AND c.status='active'
            AND (
              (c.visibility='private' AND c.publication_status IN ('none','rejected'))
+             OR (c.visibility='private' AND c.publication_status='pending' AND c.avatar_status='rejected')
              OR (c.visibility='public' AND c.publication_status='approved' AND u.submission_count<2)
            )
          RETURNING c.id,c.name,c.tagline,c.short_bio,c.backstory,c.personality_prompt,
                    c.scenario,c.greeting,c.category,c.personality_traits,c.tags,c.avatar_url,
-                   c.visibility,c.publication_status,c.created_at,c.updated_at
+                   c.visibility,c.publication_status,c.created_at,c.updated_at,
+                   e.previous_visibility,e.previous_publication_status
        ), hidden_posts AS (
          UPDATE public.community_posts SET status='hidden',updated_at=NOW()
          WHERE character_id IN (SELECT id FROM updated WHERE publication_status='pending' AND visibility='private')
