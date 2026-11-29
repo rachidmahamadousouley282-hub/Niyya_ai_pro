@@ -15,8 +15,8 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
     .map(match => match[1]);
   assert.ok(assets.length > 0);
   assert.ok(assets.includes("/scripts/analytics.js?v=site-traffic-v1-20261127"));
-  assert.ok(assets.includes("/scripts/pwa.js?v=niyya-pwa-v75-20261129"));
-  assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v1-20261128"));
+  assert.ok(assets.includes("/scripts/pwa.js?v=niyya-pwa-v76-20261129"));
+  assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v2-20261129"));
   for (const asset of assets) {
     assert.ok(serviceWorker.includes(JSON.stringify(asset)), "Missing from shell cache: " + asset);
   }
@@ -30,9 +30,9 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /visibilitychange/);
 });
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v94"/);
-  assert.ok(html.includes("/scripts/app.js?v=creator-profile-review-v2-20261129"));
-  assert.ok(html.includes("/scripts/community.js?v=community-character-decisions-v2-20261129"));
+  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v95"/);
+  assert.ok(html.includes("/scripts/app.js?v=creator-profile-review-v3-20261129"));
+  assert.ok(html.includes("/scripts/community.js?v=community-character-announcement-v3-20261129"));
 });
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
@@ -133,7 +133,7 @@ test("Typing a discovery search filters the category row without moving the disc
   assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.match(html, /app\.js\?v=creator-profile-review-v2-20261129/);
+  assert.match(html, /app\.js\?v=creator-profile-review-v3-20261129/);
 });
 
 
