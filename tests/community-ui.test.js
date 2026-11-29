@@ -288,3 +288,17 @@ test("Community home uses the refined Japanese-inspired dark editorial feed styl
   assert.match(styles, /\.community-tab\.active\s*\{[^}]*rgba\(196,61,61/);
   assert.match(styles, /@media\(max-width:600px\)/);
 });
+
+
+test("Home and character catalog sections stay hidden until their navigation view is selected", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const community = fs.readFileSync(path.join(__dirname, "../public/scripts/community.js"), "utf8");
+  const worker = fs.readFileSync(path.join(__dirname, "../public/service-worker.js"), "utf8");
+  assert.match(html, /class="hero home-hero" hidden/);
+  assert.match(html, /id="trending" hidden/);
+  assert.match(html, /id="discover" aria-label="Catalogue des personnages" hidden/);
+  assert.match(html, /id="character-categories" hidden/);
+  assert.match(html, /id="creator-studio" hidden/);
+  assert.match(community, /visibleIds = view === "characters"[\s\S]*new Set\(\["discover", "character-categories", "creator-studio"\]\)/);
+  assert.match(worker, /niyya-shell-v101/);
+});
