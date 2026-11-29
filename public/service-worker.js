@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "niyya-shell-v105";
+const CACHE_NAME = "niyya-shell-v106";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -19,8 +19,8 @@ const SHELL_URLS = [
   "/styles/community.css?v=community-character-announcement-v3-20261129",
   "/styles/home.css?v=black-minimal-v3-20261126",
   "/styles/experience.css?v=niyya-workspace-nav-v1-20261128",
-  "/styles/comfort.css?v=niyya-editorial-v3-20261129",
-  "/styles/main.css?v=niyya-editorial-v3-20261129",
+  "/styles/comfort.css?v=niyya-editorial-v4-20261129",
+  "/styles/main.css?v=niyya-editorial-v4-20261129",
   "/scripts/community.js?v=community-navigation-v2-20261129",
   "/scripts/pwa.js?v=niyya-pwa-v76-20261129"
 ];
