@@ -218,7 +218,7 @@ test("Comfort stylesheet is loaded and precached with the app shell", () => {
   const worker = fs.readFileSync(path.join(__dirname, "../public/service-worker.js"), "utf8");
   assert.match(html, /comfort\.css\?v=senanimes-red-black-v2-20261128/);
   assert.match(worker, /comfort\.css\?v=senanimes-red-black-v2-20261128/);
-  assert.match(worker, /niyya-shell-v102/);
+  assert.match(worker, /niyya-shell-v103/);
 });
 
 
@@ -280,13 +280,20 @@ test("Personal profile displays the view count for each own publication", () => 
 });
 
 
-test("Community home uses the refined Japanese-inspired dark editorial feed styling", () => {
+test("Community home uses a refined editorial interface without decorative glyphs", () => {
   const styles = fs.readFileSync(path.join(__dirname, "../public/styles/comfort.css"), "utf8");
-  assert.match(styles, /refined Japanese-inspired social home/);
-  assert.match(styles, /\.community-heading::after\s*\{[^}]*content:\s*"日"/);
-  assert.match(styles, /\.community-post\s*\{[^}]*border-radius:\s*16px/);
-  assert.match(styles, /\.community-tab\.active\s*\{[^}]*rgba\(196,61,61/);
+  assert.match(styles, /considered editorial interface/);
+  assert.match(styles, /\.community-heading::after\s*\{\s*content:none/);
+  assert.match(styles, /\.community-post[^}]*border-radius:13px/);
+  assert.match(styles, /\.community-tab\.active/);
   assert.match(styles, /@media\(max-width:600px\)/);
+});
+test("Home no longer renders the recent-character companion carousel", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const app = fs.readFileSync(path.join(__dirname, "../public/scripts/app.js"), "utf8");
+  assert.doesNotMatch(html, /id="active-companions"/);
+  assert.doesNotMatch(html, /id="companion-rail"/);
+  assert.doesNotMatch(app, /renderActiveCompanions/);
 });
 
 
@@ -301,5 +308,5 @@ test("Home and character catalog sections stay hidden until their navigation vie
   assert.match(html, /id="creator-studio" hidden/);
   assert.match(community, /visibleIds = view === "characters"[\s\S]*new Set\(\["discover", "character-categories", "creator-studio"\]\)/);
   assert.match(community, /else \{\s*selectNav\(item\);\s*openCommunity\(\);\s*\}/);
-  assert.match(worker, /niyya-shell-v102/);
+  assert.match(worker, /niyya-shell-v103/);
 });
