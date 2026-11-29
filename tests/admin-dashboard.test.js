@@ -169,3 +169,10 @@ test("Admin dashboard includes a dedicated image moderation queue", () => {
   assert.match(script, /loadImagePostQueue\(\);/);
   assert.match(script, /reload-image-posts/);
 });
+
+test("Cloudflare AI status does not promise unlimited free usage",()=>{
+  assert.match(script,/quota et la facturation dépendent de ton offre Cloudflare/);
+  const provider=fs.readFileSync(path.join(root,"src/engines/provider.engine.js"),"utf8");
+  assert.match(provider,/mode: "cloudflare-workers-ai"/);
+  assert.doesNotMatch(provider,/cloudflare-free-tier/);
+});
