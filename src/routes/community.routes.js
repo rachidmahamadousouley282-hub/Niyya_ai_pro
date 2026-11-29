@@ -5,6 +5,7 @@ const { query } = require("../config/database");
 const { requireAuth, optionalAuth } = require("../middleware/auth.middleware");
 const safety = require("../engines/safety.engine");
 const { subscribeCommunityUser, publishCommunityEvent } = require("../services/community-events.service");
+const { requireTeamPermission } = require("../middleware/team-permissions.middleware");
 
 const router = express.Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -391,8 +392,7 @@ router.post("/posts/:postId/report", requireAuth, sameOrigin, writeLimiter, asyn
   }
 });
 
-router.get("/moderation/reports", requireAuth, async (req, res) => {
-  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
+router.get("/moderation/reports", requireAuth, requireTeamPermission("community.reports"), async (req, res) => {
   try {
     const result = await query(
       "SELECT r.id, r.target_type, r.target_id, r.reason, r.created_at, u.pseudonym AS reporter_name, " +
@@ -409,7 +409,7 @@ router.get("/moderation/reports", requireAuth, async (req, res) => {
   }
 });
 
-router.patch("/moderation/reports/:reportId", requireAuth, sameOrigin, writeLimiter, async (req, res) => {
+router.patch("/moderation/reports/:reportId", requireAuth, requireTeamPermission("community.reports"), sameOrigin, writeLimiter, async (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
   const reportId = req.params.reportId;
   const decision = req.body && req.body.decision;
@@ -455,7 +455,7 @@ router.patch("/moderation/reports/:reportId", requireAuth, sameOrigin, writeLimi
 
 
 // Image posts stay private from the public feed until an administrator approves them.
-router.get("/moderation/image-posts", requireAuth, async (req, res) => {
+router.get("/moderation/image-posts", requireAuth, requireTeamPermission("community.images"), async (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
   try {
     const result = await query(
@@ -468,7 +468,7 @@ router.get("/moderation/image-posts", requireAuth, async (req, res) => {
   }
 });
 
-router.patch("/moderation/image-posts/:postId", requireAuth, sameOrigin, writeLimiter, async (req, res) => {
+router.patch("/moderation/image-posts/:postId", requireAuth, requireTeamPermission("community.images"), sameOrigin, writeLimiter, async (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
   if (!validId(req.params.postId) || !["approve", "reject"].includes(req.body && req.body.decision)) return res.status(400).json({ error: "Décision invalide." });
   try {

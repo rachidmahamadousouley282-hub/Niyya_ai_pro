@@ -5,6 +5,7 @@ const { query } = require("../config/database");
 const { requireAuth, optionalAuth } = require("../middleware/auth.middleware");
 const safetyEngine = require("../engines/safety.engine");
 const { publishCommunityEvent } = require("../services/community-events.service");
+const { requireTeamPermission } = require("../middleware/team-permissions.middleware");
 
 const router = express.Router();
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -417,8 +418,7 @@ router.post("/:characterId/submit", requireAuth, requireSameOrigin, async (req, 
 });
 
 // GET /api/characters/moderation/pending — réservé à l'administration.
-router.get("/moderation/pending", requireAuth, async (req, res) => {
-  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
+router.get("/moderation/pending", requireAuth, requireTeamPermission("characters.review"), async (req, res) => {
   try {
     const result = await query(
       `SELECT c.id,c.name,c.tagline,c.short_bio,c.backstory,c.personality_prompt,c.scenario,c.greeting,c.category,
@@ -438,8 +438,7 @@ router.get("/moderation/pending", requireAuth, async (req, res) => {
 });
 
 // GET /api/characters/moderation/deletions — demandes de suppression à examiner.
-router.get("/moderation/deletions", requireAuth, async (req, res) => {
-  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l’administration." });
+router.get("/moderation/deletions", requireAuth, requireTeamPermission("characters.review"), async (req, res) => {
   try {
     const result = await query(
       `SELECT c.id,c.name,c.tagline,c.short_bio,c.category,c.created_at,c.deletion_requested_at,
@@ -457,7 +456,7 @@ router.get("/moderation/deletions", requireAuth, async (req, res) => {
 });
 
 // PATCH /api/characters/:characterId/deletion-moderation — décision de l’équipe NIYYA.
-router.patch("/:characterId/deletion-moderation", requireAuth, requireSameOrigin, async (req, res) => {
+router.patch("/:characterId/deletion-moderation", requireAuth, requireTeamPermission("characters.review"), requireSameOrigin, async (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l’administration." });
   const { characterId } = req.params;
   const decision = req.body && req.body.decision;
@@ -507,7 +506,7 @@ router.patch("/:characterId/deletion-moderation", requireAuth, requireSameOrigin
 });
 
 // PATCH /api/characters/:characterId/avatar-moderation — validation séparée de la photo.
-router.patch("/:characterId/avatar-moderation", requireAuth, requireSameOrigin, async (req, res) => {
+router.patch("/:characterId/avatar-moderation", requireAuth, requireTeamPermission("characters.review"), requireSameOrigin, async (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
   const { characterId } = req.params;
   const decision = req.body && req.body.decision;
@@ -557,7 +556,7 @@ router.patch("/:characterId/avatar-moderation", requireAuth, requireSameOrigin, 
 });
 
 // PATCH /api/characters/:characterId/moderation — décision d'un administrateur.
-router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (req, res) => {
+router.patch("/:characterId/moderation", requireAuth, requireTeamPermission("characters.review"), requireSameOrigin, async (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à l'administration." });
   const { characterId } = req.params;
   const decision=req.body&&req.body.decision;

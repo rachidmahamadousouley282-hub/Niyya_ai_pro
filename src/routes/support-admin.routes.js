@@ -3,11 +3,12 @@ const express=require("express");
 const {rateLimit}=require("express-rate-limit");
 const {query}=require("../config/database");
 const {requireAuth}=require("../middleware/auth.middleware");
+const {requireTeamPermission}=require("../middleware/team-permissions.middleware");
 const router=express.Router();
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const limiter=rateLimit({windowMs:60000,limit:15,standardHeaders:"draft-8",legacyHeaders:false});
 const statuses=new Set(["open","in_progress","resolved","closed"]);
-function admin(req,res,next){if(req.user.role!=="admin")return res.status(403).json({error:"Accès réservé à l'équipe NIYYA."});next();}
+const admin=requireTeamPermission("support.tickets");
 function origin(req,res,next){try{if(!req.get("origin")||!req.get("host")||new URL(req.get("origin")).host!==req.get("host"))return res.status(403).json({error:"Origine non autorisée."});}catch{return res.status(403).json({error:"Origine invalide."});}next();}
 router.get("/tickets",requireAuth,admin,async(req,res)=>{try{const r=await query("SELECT t.id,t.category,t.subject,t.status,t.created_at,t.updated_at,u.pseudonym AS member_name,(SELECT m.body FROM public.support_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS last_message FROM public.support_tickets t LEFT JOIN public.users u ON u.id=t.user_id ORDER BY CASE t.status WHEN 'open' THEN 0 WHEN 'in_progress' THEN 1 WHEN 'resolved' THEN 2 ELSE 3 END,t.updated_at DESC LIMIT 100");return res.json({success:true,tickets:r.rows});}catch(e){console.error("Admin support list:",e.message);return res.status(500).json({error:"Impossible de charger les demandes."});}});
 router.get("/tickets/:id",requireAuth,admin,async(req,res)=>{if(!UUID.test(req.params.id))return res.status(400).json({error:"Identifiant invalide."});try{const r=await query("SELECT t.*,u.pseudonym AS member_name FROM public.support_tickets t LEFT JOIN public.users u ON u.id=t.user_id WHERE t.id=$1",[req.params.id]);if(!r.rows.length)return res.status(404).json({error:"Demande introuvable."});const t=r.rows[0],m=await query("SELECT m.id,m.sender_role,m.body,m.created_at,u.pseudonym AS sender_name FROM public.support_ticket_messages m JOIN public.users u ON u.id=m.sender_user_id WHERE m.ticket_id=$1 ORDER BY m.created_at,m.id",[t.id]);return res.json({success:true,ticket:t,messages:m.rows.length?m.rows:[{id:"initial",sender_role:"member",body:t.message,created_at:t.created_at,sender_name:t.member_name}]});}catch(e){console.error("Admin support detail:",e.message);return res.status(500).json({error:"Impossible d'ouvrir cette demande."});}});
