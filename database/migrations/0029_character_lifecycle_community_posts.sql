@@ -19,12 +19,21 @@ ALTER TABLE public.community_posts
   ADD COLUMN IF NOT EXISTS post_type varchar(24) NOT NULL DEFAULT 'member';
 
 ALTER TABLE public.community_posts
+  DROP CONSTRAINT IF EXISTS community_posts_character_id_fkey;
+
+ALTER TABLE public.community_posts
   ADD CONSTRAINT community_posts_character_id_fkey
   FOREIGN KEY (character_id) REFERENCES public.characters(id) ON DELETE CASCADE;
 
 ALTER TABLE public.community_posts
+  DROP CONSTRAINT IF EXISTS community_posts_post_type_check;
+
+ALTER TABLE public.community_posts
   ADD CONSTRAINT community_posts_post_type_check
   CHECK (post_type IN ('member', 'character_created', 'character_updated'));
+
+ALTER TABLE public.community_posts
+  DROP CONSTRAINT IF EXISTS community_posts_character_type_check;
 
 ALTER TABLE public.community_posts
   ADD CONSTRAINT community_posts_character_type_check
