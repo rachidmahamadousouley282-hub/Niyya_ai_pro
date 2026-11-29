@@ -233,7 +233,7 @@
         container.textContent = "Mode simulation actif : les réponses sont des réponses de démonstration, pas celles d'un fournisseur IA externe.";
         container.dataset.state = "warning";
       } else if (ai.provider === "cloudflare" && ai.configured) {
-        container.textContent = "Cloudflare Workers AI est configuré. Mode : " + ai.mode + ".";
+        container.textContent = "Cloudflare Workers AI est configuré. Le quota et la facturation dépendent de ton offre Cloudflare ; vérifie les limites et l’utilisation dans ton tableau de bord.";
         container.dataset.state = "ready";
       } else {
         container.textContent = "Le fournisseur IA sélectionné n'est pas configuré ou n'est pas disponible en mode gratuit. Aucun fournisseur payant n'est activé automatiquement.";
