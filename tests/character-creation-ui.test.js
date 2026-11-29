@@ -75,7 +75,7 @@ test("Character creation shows private/public choices and only submits after exp
   const route = fs.readFileSync(path.join(__dirname, "../src/routes/characters.routes.js"), "utf8");
   assert.match(source, /Garder mon personnage privé/);
   assert.match(source, /Demander la vérification publique/);
-  assert.match(source, /La soumission à la modération est réservée aux comptes adultes confirmés/);
+  assert.match(source, /La vérification est ouverte aux comptes ayant terminé leur inscription/);
   assert.match(source, /await window.NiyyaAPI.submitCharacter\(savedCharacter.id\)/);
   assert.match(source, /DEMANDE ENVOYÉE/);
   assert.match(route, /adult_confirmed_at/);
