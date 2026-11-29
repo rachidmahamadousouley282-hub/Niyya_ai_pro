@@ -466,7 +466,10 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
       : await query(
           `WITH decided AS (
             UPDATE public.characters SET publication_status='rejected',visibility='private',
-              published_at=NULL,moderation_reason=$2,updated_at=NOW()
+              published_at=NULL,moderation_reason=$2,
+              avatar_url=CASE WHEN avatar_status='pending' THEN NULL ELSE avatar_url END,
+              avatar_status=CASE WHEN avatar_status='pending' THEN 'rejected' ELSE avatar_status END,
+              updated_at=NOW()
             WHERE id=$1 AND is_system=FALSE AND visibility='private'
               AND publication_status='pending' AND status='active'
             RETURNING id,owner_user_id,name,publication_status,visibility,published_at
