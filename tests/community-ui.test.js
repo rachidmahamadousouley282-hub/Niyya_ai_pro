@@ -278,3 +278,13 @@ test("Personal profile displays the view count for each own publication", () => 
   assert.match(source, /post\.view_count \|\| 0\) \+ " vues"/);
   assert.doesNotMatch(source, /👁/);
 });
+
+
+test("Community home uses the refined Japanese-inspired dark editorial feed styling", () => {
+  const styles = fs.readFileSync(path.join(__dirname, "../public/styles/comfort.css"), "utf8");
+  assert.match(styles, /refined Japanese-inspired social home/);
+  assert.match(styles, /\.community-heading::after\s*\{[^}]*content:\s*"日"/);
+  assert.match(styles, /\.community-post\s*\{[^}]*border-radius:\s*16px/);
+  assert.match(styles, /\.community-tab\.active\s*\{[^}]*rgba\(196,61,61/);
+  assert.match(styles, /@media\(max-width:600px\)/);
+});
