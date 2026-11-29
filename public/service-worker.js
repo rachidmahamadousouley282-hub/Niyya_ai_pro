@@ -1,27 +1,27 @@
 "use strict";
 
-const CACHE_NAME = "niyya-shell-v94";
+const CACHE_NAME = "niyya-shell-v95";
 const SHELL_URLS = [
   "/",
   "/index.html",
   "/offline.html",
   "/manifest.webmanifest",
   "/icons/niyya-icon.svg",
-  "/styles/main.css?v=niyya-workspace-nav-v1-20261128",
+  "/styles/main.css?v=niyya-workspace-nav-v2-20261129",
   "/styles/components.css?v=niyya-workspace-nav-v1-20261128",
   "/styles/responsive.css?v=responsive-safe-area-v1-20261127",
   "/scripts/i18n.js?v=niyya-workspace-nav-v1-20261128",
-  "/scripts/api.js?v=view-refresh-v1-20261128",
+  "/scripts/api.js?v=character-delete-api-v1-20261129",
   "/scripts/analytics.js?v=site-traffic-v1-20261127",
   "/scripts/onboarding.js?v=country-search-v1-20261128",
   "/scripts/navigation.js?v=niyya-workspace-nav-v1-20261128",
-  "/scripts/app.js?v=creator-profile-review-v2-20261129",
-  "/styles/community.css?v=community-badges-v2-20261128",
+  "/scripts/app.js?v=creator-profile-review-v3-20261129",
+  "/styles/community.css?v=community-character-announcement-v3-20261129",
   "/styles/home.css?v=black-minimal-v3-20261126",
   "/styles/experience.css?v=niyya-workspace-nav-v1-20261128",
   "/styles/comfort.css?v=senanimes-red-black-v2-20261128",
-  "/scripts/community.js?v=community-character-decisions-v2-20261129",
-  "/scripts/pwa.js?v=niyya-pwa-v75-20261129"
+  "/scripts/community.js?v=community-character-announcement-v3-20261129",
+  "/scripts/pwa.js?v=niyya-pwa-v76-20261129"
 ];
 
 self.addEventListener("install", event => {
