@@ -91,13 +91,13 @@ router.get("/feed", optionalAuth, async (req, res) => {
   try {
     const viewer = req.user ? req.user.id : null;
     const result = await query(
-      "SELECT p.id, p.body, p.visibility, (p.media_data IS NOT NULL) AS has_image, p.media_mime, p.created_at, u.id AS author_id, u.pseudonym AS author_name, u.is_official, u.is_verified, u.is_founder, (u.role = 'admin') AS author_is_admin, " +
+      "SELECT p.id, p.body, p.visibility, p.post_type, p.character_id, ch.name AS character_name, ch.tagline AS character_tagline, CASE WHEN ch.avatar_status='approved' THEN ch.avatar_url ELSE NULL END AS character_avatar_url, (p.media_data IS NOT NULL) AS has_image, p.media_mime, p.created_at, u.id AS author_id, u.pseudonym AS author_name, u.is_official, u.is_verified, u.is_founder, (u.role = 'admin') AS author_is_admin, " +
       "(SELECT COUNT(*)::int FROM public.community_post_likes l WHERE l.post_id = p.id) AS like_count, " +
       "(SELECT COUNT(*)::int FROM public.community_comments c WHERE c.post_id = p.id AND c.status = 'published') AS comment_count, " +
       "(SELECT COUNT(*)::int FROM public.community_post_view_events v WHERE v.post_id = p.id) AS view_count, " +
       "EXISTS (SELECT 1 FROM public.community_post_likes l WHERE l.post_id = p.id AND l.user_id = $3) AS liked_by_me, " +
       "EXISTS (SELECT 1 FROM public.community_follows f WHERE f.follower_user_id = $3 AND f.followed_user_id = u.id) AS is_following " +
-      "FROM public.community_posts p JOIN public.users u ON u.id = p.author_user_id " +
+      "FROM public.community_posts p JOIN public.users u ON u.id = p.author_user_id LEFT JOIN public.characters ch ON ch.id=p.character_id AND ch.status='active' " +
       "WHERE p.status = 'published' AND u.onboarded_at IS NOT NULL " +
       "AND (p.visibility = 'public' OR p.author_user_id = $3) " +
       "AND ($4 <> 'following' OR EXISTS (SELECT 1 FROM public.community_follows f WHERE f.follower_user_id = $3 AND f.followed_user_id = u.id)) " +
