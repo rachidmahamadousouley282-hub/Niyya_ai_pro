@@ -63,7 +63,7 @@ function getProviderConfig() {
     return {
       provider: "cloudflare",
       model: process.env.CLOUDFLARE_MODEL || CLOUDFLARE_DEFAULT_MODEL,
-      mode: "cloudflare-free-tier",
+      mode: "cloudflare-workers-ai",
       accountId,
       apiKey
     };
