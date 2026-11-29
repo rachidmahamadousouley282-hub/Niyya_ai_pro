@@ -16,6 +16,10 @@ test("Member support routes require an authenticated owner and expose private ti
  const source=require("node:fs").readFileSync(require("node:path").join(__dirname,"../src/routes/support.routes.js"),"utf8");
  assert.match(source,/WHERE t\.user_id=\$1/);
  assert.match(source,/WHERE id=\$1 AND user_id=\$2/);
+ assert.match(source,/pool\.connect\(\)/);
+ assert.match(source,/client\.query\("BEGIN"\)/);
+ assert.match(source,/client\.query\("COMMIT"\)/);
+ assert.match(source,/client\.query\("ROLLBACK"\)/);
 });
 test("Support administration is protected by the support team permission",()=>{
  const paths=routes(admin);
@@ -27,6 +31,10 @@ test("Support administration is protected by the support team permission",()=>{
  const source=require("node:fs").readFileSync(require("node:path").join(__dirname,"../src/routes/support-admin.routes.js"),"utf8");
  assert.match(source,/requireTeamPermission\(\"support\.tickets\"\)/);
  assert.doesNotMatch(source,/req\.user\.role\s*!==?\s*[\"']admin/);
+ assert.match(source,/pool\.connect\(\)/);
+ assert.match(source,/client\.query\("BEGIN"\)/);
+ assert.match(source,/client\.query\("COMMIT"\)/);
+ assert.match(source,/client\.query\("ROLLBACK"\)/);
 });
 test("Support schema stores replies separately from public community content",()=>{
  const fs=require("node:fs"),path=require("node:path");
