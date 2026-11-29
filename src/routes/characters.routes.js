@@ -276,25 +276,59 @@ router.patch("/:characterId", requireAuth, requireSameOrigin, async (req, res) =
     const tags = cleanList(body.tags, 8, 24, "mots-clés");
     const avatarData = cleanAvatarData(body.avatarData);
     const result = await query(
-      `UPDATE public.characters
-       SET name = $3, tagline = $4, short_bio = $5, backstory = $6,
-           personality_prompt = $7, scenario = $8, greeting = $9,
-           category = $10, personality_traits = $11::text[], tags = $12::text[],
-           avatar_url = CASE WHEN $14::boolean THEN NULL WHEN $13::text IS NOT NULL THEN $13 ELSE avatar_url END,
-           avatar_status = CASE WHEN $14::boolean THEN 'none' WHEN $13::text IS NULL THEN avatar_status ELSE 'pending' END,
-           updated_at = NOW()
-       WHERE id = $1 AND owner_user_id = $2 AND is_system = FALSE
-         AND status = 'active' AND visibility = 'private'
-         AND publication_status IN ('none', 'rejected')
-       RETURNING id, name, tagline, short_bio, backstory, personality_prompt,
-                 scenario, greeting, category, personality_traits, tags, avatar_url,
-                 visibility, publication_status, created_at, updated_at`,
+      `WITH locked_user AS MATERIALIZED (
+         SELECT id FROM public.users WHERE id=$2 FOR UPDATE
+       ), usage AS MATERIALIZED (
+         SELECT COUNT(e.id)::integer AS submission_count
+         FROM locked_user lu LEFT JOIN public.character_submission_events e
+           ON e.user_id=lu.id AND e.submitted_at>=NOW()-INTERVAL '24 hours'
+       ), updated AS (
+         UPDATE public.characters c
+         SET name = $3, tagline = $4, short_bio = $5, backstory = $6,
+             personality_prompt = $7, scenario = $8, greeting = $9,
+             category = $10, personality_traits = $11::text[], tags = $12::text[],
+             avatar_url = CASE WHEN $14::boolean THEN NULL WHEN $13::text IS NOT NULL THEN $13 ELSE c.avatar_url END,
+             avatar_status = CASE WHEN $14::boolean THEN 'none' WHEN $13::text IS NULL THEN c.avatar_status ELSE 'pending' END,
+             visibility = CASE WHEN c.visibility='public' AND c.publication_status='approved' THEN 'private' ELSE c.visibility END,
+             publication_status = CASE WHEN c.visibility='public' AND c.publication_status='approved' THEN 'pending' ELSE c.publication_status END,
+             published_at = CASE WHEN c.visibility='public' AND c.publication_status='approved' THEN NULL ELSE c.published_at END,
+             moderation_reason = NULL,
+             updated_at = NOW()
+         FROM locked_user lu, usage u
+         WHERE c.id=$1 AND c.owner_user_id=lu.id AND c.is_system=FALSE AND c.status='active'
+           AND (
+             (c.visibility='private' AND c.publication_status IN ('none','rejected'))
+             OR (c.visibility='public' AND c.publication_status='approved' AND u.submission_count<2)
+           )
+         RETURNING c.id,c.name,c.tagline,c.short_bio,c.backstory,c.personality_prompt,
+                   c.scenario,c.greeting,c.category,c.personality_traits,c.tags,c.avatar_url,
+                   c.visibility,c.publication_status,c.created_at,c.updated_at
+       ), recorded AS (
+         INSERT INTO public.character_submission_events(user_id,character_id)
+         SELECT $2,id FROM updated WHERE publication_status='pending'
+         RETURNING character_id
+       )
+       SELECT * FROM updated`,
       [characterId, req.user.id, name, tagline, shortBio, backstory,
        personalityPrompt, scenario, greeting, category, traits, tags, avatarData, Boolean(body.removeAvatar)]
     );
     if (!result.rows.length) {
+      const quota = await query(
+        `SELECT COUNT(*)::integer AS used, MIN(submitted_at)+INTERVAL '24 hours' AS retry_at
+         FROM public.character_submission_events
+         WHERE user_id=$2 AND submitted_at>=NOW()-INTERVAL '24 hours'
+           AND EXISTS (SELECT 1 FROM public.characters WHERE id=$1 AND owner_user_id=$2 AND visibility='public' AND publication_status='approved')`,
+        [characterId, req.user.id]
+      );
+      if (Number(quota.rows[0]?.used || 0) >= 2) {
+        return res.status(429).json({
+          error: "Tu as déjà envoyé deux demandes en vérification sur les dernières 24 heures. Réessaie après la date indiquée.",
+          code: "character_submission_daily_limit",
+          retryAt: quota.rows[0].retry_at
+        });
+      }
       return res.status(409).json({
-        error: "Ce personnage n'est pas modifiable : seuls tes brouillons privés et les demandes refusées peuvent être modifiés."
+        error: "Ce personnage n'est pas modifiable : il est peut-être déjà en vérification ou inaccessible."
       });
     }
     return res.status(200).json({
