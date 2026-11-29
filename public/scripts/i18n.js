@@ -247,6 +247,8 @@
         ? [["short","Cortas"],["normal","Equilibradas"],["long","Detalladas"]]
         : current === "ar"
           ? [["short","قصيرة"],["normal","متوازنة"],["long","مفصلة"]]
+          : current === "de" ? [["short","Kurz"],["normal","Ausgewogen"],["long","Detailliert"]]
+          : current === "pt" ? [["short","Curtas"],["normal","Equilibradas"],["long","Detalhadas"]]
           : [["short","Courtes"],["normal","Équilibrées"],["long","Détaillées"]];
     lengthOptions.forEach(([value,name]) => {
       const option = document.createElement("option");
@@ -267,6 +269,8 @@
         ? [["dark","Oscuro"],["light","Claro"]]
         : current === "ar"
           ? [["dark","داكن"],["light","فاتح"]]
+          : current === "de" ? [["dark","Dunkel"],["light","Hell"]]
+          : current === "pt" ? [["dark","Escuro"],["light","Claro"]]
           : [["dark","Sombre"],["light","Clair"]];
     themeOptions.forEach(([value,name]) => {
       const option = document.createElement("option");
@@ -319,7 +323,7 @@
     const save = async payload => {
       if (!settingsReady || saveInProgress) return;
       saveInProgress = true;
-      note.textContent = current === "en" ? "Saving…" : current === "es" ? "Guardando…" : current === "ar" ? "جارٍ الحفظ…" : "Enregistrement…";
+      note.textContent = current === "en" ? "Saving…" : current === "es" ? "Guardando…" : current === "ar" ? "جارٍ الحفظ…" : current === "de" ? "Wird gespeichert…" : current === "pt" ? "A guardar…" : "Enregistrement…";
       try {
         await window.NiyyaAPI.updateSettings(payload);
         if (Object.prototype.hasOwnProperty.call(payload, "thinkingPause")) {
@@ -344,10 +348,10 @@
         title.textContent = updated.settings;
         languageLabel.textContent = updated.language;
         lengthLabel.textContent = current === "en" ? "Reply length" : current === "es" ? "Longitud de las respuestas" : current === "ar" ? "طول الردود" : "Longueur des réponses";
-        themeLabel.textContent = current === "en" ? "Appearance" : current === "es" ? "Apariencia" : current === "ar" ? "المظهر" : "Apparence";
-        pauseText.textContent = current === "en" ? "Show thinking indicator" : current === "es" ? "Mostrar indicador de reflexión" : current === "ar" ? "إظهار مؤشر التفكير" : "Afficher l’indicateur de réflexion";
-        termsLink.textContent = current === "en" ? "Terms of use" : current === "es" ? "Términos de uso" : current === "ar" ? "شروط الاستخدام" : "Conditions d’utilisation";
-        privacyLink.textContent = current === "en" ? "Privacy policy" : current === "es" ? "Política de privacidad" : current === "ar" ? "سياسة الخصوصية" : "Politique de confidentialité";
+        themeLabel.textContent = current === "en" ? "Appearance" : current === "es" ? "Apariencia" : current === "ar" ? "المظهر" : current === "de" ? "Darstellung" : current === "pt" ? "Aparência" : "Apparence";
+        pauseText.textContent = current === "en" ? "Show thinking indicator" : current === "es" ? "Mostrar indicador de reflexión" : current === "ar" ? "إظهار مؤشر التفكير" : current === "de" ? "Denkhinweis anzeigen" : current === "pt" ? "Mostrar indicador de pensamento" : "Afficher l’indicateur de réflexion";
+        termsLink.textContent = current === "en" ? "Terms of use" : current === "es" ? "Términos de uso" : current === "ar" ? "شروط الاستخدام" : current === "de" ? "Nutzungsbedingungen" : current === "pt" ? "Termos de uso" : "Conditions d’utilisation";
+        privacyLink.textContent = current === "en" ? "Privacy policy" : current === "es" ? "Política de privacidad" : current === "ar" ? "سياسة الخصوصية" : current === "de" ? "Datenschutzerklärung" : current === "pt" ? "Política de privacidade" : "Politique de confidentialité";
         note.textContent = updated.saved;
         close.textContent = updated.close;
         const nextOptions = current === "en"
@@ -410,7 +414,7 @@
       .then(() => window.NiyyaAPI.getSettings())
       .then(data => {
         const settings = data.settings || {};
-        if (!localStorage.getItem(STORAGE_KEY) && ["fr","en","es","ar"].includes(settings.language)) {
+        if (!localStorage.getItem(STORAGE_KEY) && supported.includes(settings.language)) {
           apply(settings.language);
         }
         if (typeof settings.thinkingPause === "boolean") {
