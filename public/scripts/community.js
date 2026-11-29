@@ -61,7 +61,10 @@
         const href = item.getAttribute("href");
         if (href === "#discover") showStandaloneView("characters");
         else if (href === "#trending") showStandaloneView("trending");
-        else restoreHome();
+        else {
+          selectNav(item);
+          openCommunity();
+        }
       });
     });
 
