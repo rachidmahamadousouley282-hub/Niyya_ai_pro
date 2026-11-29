@@ -216,8 +216,8 @@ test("Create menu fully blacks out the landing page and blocks background scroll
 test("Comfort stylesheet is loaded and precached with the app shell", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const worker = fs.readFileSync(path.join(__dirname, "../public/service-worker.js"), "utf8");
-  assert.match(html, /comfort\.css\?v=senanimes-red-black-v2-20261128/);
-  assert.match(worker, /comfort\.css\?v=senanimes-red-black-v2-20261128/);
+  assert.match(html, /comfort\.css\?v=niyya-editorial-v1-20261129/);
+  assert.match(worker, /comfort\.css\?v=niyya-editorial-v1-20261129/);
   assert.match(worker, /niyya-shell-v103/);
 });
 
