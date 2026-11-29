@@ -118,7 +118,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const info = element("div", "trending-info");
       info.append(element("h3", "", character.name));
       info.append(element("p", "", character.tagline || "Personnage à découvrir"));
-      info.append(element("span", "trending-metrics", Number(character.messages_7d).toLocaleString() + " messages · 7 j"));
+      info.append(element("span", "trending-metrics", Number(character.message_count || 0).toLocaleString() + " messages au total"));
+      info.append(element("span", "trending-metrics", Number(character.messages_7d || 0).toLocaleString() + " messages · 7 j"));
       info.append(element("span", "trending-metrics", Number(character.users_7d||0).toLocaleString() + " membres · " + Number(character.favorites_7d||0).toLocaleString() + " favoris"));
       if (character.growth_pct !== null && character.growth_pct > 0)
         info.append(element("span", "trending-growth", "↗ +" + character.growth_pct + "%"));
@@ -213,6 +214,11 @@ document.addEventListener("DOMContentLoaded", () => {
         element("span", "character-tag",
           isOfficialCharacter ? t("officialTag") : t("communityCharacterTag"))
       );
+      if (!isOfficialCharacter && character.creator_pseudonym) {
+        info.append(element("span", "character-creator", "Créé par " + character.creator_pseudonym));
+      }
+      info.append(element("span", "character-message-count",
+        Number(character.message_count || 0).toLocaleString() + " messages"));
       const button = element("button", "chat-button", t("discoverButton"));
       button.type = "button";
       button.addEventListener("click", () => openProfile(character, button));
@@ -660,7 +666,9 @@ document.addEventListener("DOMContentLoaded", () => {
       element("p", "", localized.greeting || character.greeting || t("noGreeting")));
     const creator = element("p", "profile-creator",
       t("creator") + ": " + (character.creator_pseudonym || "NIYYA.ai"));
-    body.append(about, story, personality, greeting, creator);
+    const messageCount = element("p", "profile-creator",
+      Number(character.message_count || 0).toLocaleString() + " messages envoyés à ce personnage");
+    body.append(about, story, personality, greeting, creator, messageCount);
 
     const footer = element("div", "profile-footer");
     const start = element("button", "chat-send profile-start", t("startChat"));
