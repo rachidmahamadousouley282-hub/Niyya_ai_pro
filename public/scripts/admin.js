@@ -911,12 +911,29 @@
           chart.append(dateLabel);
         });
 
-        const last = points[points.length - 1];
-        const dot = document.createElementNS(ns, "circle");
-        dot.setAttribute("cx", String(last[0])); dot.setAttribute("cy", String(last[1]));
-        dot.setAttribute("r", "4.5"); dot.setAttribute("class", "admin-chart-last-point");
-        chart.append(dot);
-        section.append(chart);
+        const selection = document.createElement("p");
+        selection.className = "admin-chart-selection";
+        const formatPoint = index => {
+          const date = new Date(data[index].day).toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" });
+          selection.textContent = date + " · " + number(values[index]);
+        };
+        points.forEach((point, index) => {
+          const dot = document.createElementNS(ns, "circle");
+          dot.setAttribute("cx", String(point[0])); dot.setAttribute("cy", String(point[1]));
+          dot.setAttribute("r", index === points.length - 1 ? "5.5" : "4");
+          dot.setAttribute("class", "admin-chart-point" + (index === points.length - 1 ? " is-selected" : ""));
+          dot.setAttribute("tabindex", "0"); dot.setAttribute("role", "button");
+          dot.setAttribute("aria-label", new Date(data[index].day).toLocaleDateString("fr-FR") + " : " + number(values[index]));
+          const selectPoint = () => {
+            chart.querySelectorAll(".admin-chart-point").forEach(node => node.classList.remove("is-selected"));
+            dot.classList.add("is-selected"); formatPoint(index);
+          };
+          dot.addEventListener("click", selectPoint);
+          dot.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectPoint(); } });
+          chart.append(dot);
+        });
+        formatPoint(points.length - 1);
+        section.append(chart, selection);
       } else {
         const empty = document.createElement("p");
         empty.className = "admin-chart-empty";
