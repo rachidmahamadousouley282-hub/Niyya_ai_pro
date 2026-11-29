@@ -30,7 +30,7 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /visibilitychange/);
 });
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v109"/);
+  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v112"/);
   assert.ok(html.includes("/scripts/app.js?v=conversation-avatar-v2-20261130"));
   assert.ok(html.includes("/scripts/community.js?v=community-navigation-v2-20261129"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v6-20261129"));
@@ -98,7 +98,7 @@ test("Community characters are not mislabeled as official NIYYA characters", () 
   assert.match(app, /isOfficialCharacter \? t\("officialTag"\) : t\("communityCharacterTag"\)/);
   assert.match(app, /isOfficialCharacter \? "NIYYA ORIGINAL" : t\("communityArtLabel"\)/);
   for (const label of ["communityCharacterTag", "communityArtLabel"]) {
-    assert.equal((i18n.match(new RegExp(label + ":", "g")) || []).length, 4);
+    assert.equal((i18n.match(new RegExp(label + ":", "g")) || []).length, 6);
   }
 });
 
@@ -110,7 +110,7 @@ test("All discovery categories have explicit translated labels", () => {
     assert.ok(app.includes('category === "' + category + '"'));
   }
   for (const key of ["categoryAnime", "categoryFantasy", "categoryScienceFiction"]) {
-    assert.equal((i18n.match(new RegExp(key + ":", "g")) || []).length, 4);
+    assert.equal((i18n.match(new RegExp(key + ":", "g")) || []).length, 6);
   }
 });
 
@@ -123,7 +123,7 @@ test("Explorer offers a working reset when search or category filters return no 
   assert.match(app, /activeCategory = "all"/);
   assert.match(app, /searchInput\.value = ""/);
   for (const key of ["resetDiscovery"]) {
-    assert.equal((i18n.match(new RegExp(key + ":", "g")) || []).length, 4);
+    assert.equal((i18n.match(new RegExp(key + ":", "g")) || []).length, 6);
   }
 });
 
@@ -173,7 +173,7 @@ test("Home puts character discovery immediately after the hero and renders visib
 test("Character loading and retry messages are translated in all supported languages", () => {
   const i18n = fs.readFileSync(path.join(root, "public/scripts/i18n.js"), "utf8");
   for (const key of ["charactersLoading", "charactersSlow", "charactersError", "retryCharacters"]) {
-    assert.equal((i18n.match(new RegExp(key + ":", "g")) || []).length, 4);
+    assert.equal((i18n.match(new RegExp(key + ":", "g")) || []).length, 6);
   }
 });
 
