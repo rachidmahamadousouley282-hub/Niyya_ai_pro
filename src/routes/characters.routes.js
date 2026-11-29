@@ -303,9 +303,14 @@ router.patch("/:characterId", requireAuth, requireSameOrigin, async (req, res) =
          RETURNING c.id,c.name,c.tagline,c.short_bio,c.backstory,c.personality_prompt,
                    c.scenario,c.greeting,c.category,c.personality_traits,c.tags,c.avatar_url,
                    c.visibility,c.publication_status,c.created_at,c.updated_at
+       ), hidden_posts AS (
+         UPDATE public.community_posts SET status='hidden',updated_at=NOW()
+         WHERE character_id IN (SELECT id FROM updated WHERE publication_status='pending' AND visibility='private')
+           AND status='published'
+         RETURNING id
        ), recorded AS (
          INSERT INTO public.character_submission_events(user_id,character_id)
-         SELECT $2,id FROM updated WHERE publication_status='pending'
+         SELECT $2,id FROM updated WHERE previous_visibility='public' AND previous_publication_status='approved'
          RETURNING character_id
        )
        SELECT * FROM updated`,
@@ -515,6 +520,10 @@ router.patch("/:characterId/moderation", requireAuth, requireSameOrigin, async (
             WHERE id=$1 AND is_system=FALSE AND visibility='private'
               AND publication_status='pending' AND status='active'
             RETURNING id,owner_user_id,name,publication_status,visibility,published_at
+          ), hidden_posts AS (
+            UPDATE public.community_posts SET status='hidden',updated_at=NOW()
+            WHERE character_id IN (SELECT id FROM decided) AND status='published'
+            RETURNING id
           ), notified AS (
             INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,moderator_user_id,event_type,character_id)
             SELECT owner_user_id,'00000000-0000-4000-8000-000000000015'::uuid,$3,'char_rejected',id FROM decided RETURNING id
