@@ -136,8 +136,16 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const data = await window.NiyyaAPI.getTrendingCharacters();
       trendingData = { trending: Array.isArray(data.trending) ? data.trending : [], official: Array.isArray(data.official) ? data.official : [] };
+      const updatedLabel = document.getElementById("trending-updated");
+      const updatedAt = data.updated_at ? new Date(data.updated_at) : new Date();
+      if (updatedLabel && !Number.isNaN(updatedAt.getTime())) {
+        updatedLabel.textContent = "Actualisé à " + updatedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      }
       renderTrending();
-    } catch {
+    } catch (error) {
+      const updatedLabel = document.getElementById("trending-updated");
+      if (updatedLabel) updatedLabel.textContent = "Actualisation momentanément indisponible";
+      console.warn("Actualisation des tendances indisponible :", error.message);
       rail.replaceChildren(element("p", "trending-empty", "Les tendances sont momentanément indisponibles."));
     }
   }
@@ -1177,7 +1185,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const copy = element("div", "niyya-profile-character-copy");
             copy.append(
               element("strong", "", character.name || "Personnage sans nom"),
-              element("small", "", character.tagline || "Ton personnage")
+              element("small", "", character.tagline || "Ton personnage"),
+              element("small", "niyya-profile-activity-note", Number(character.message_count || 0).toLocaleString() + " messages envoyés à ce personnage")
             );
             const statusLabels = { none: "Brouillon privé", pending: "En vérification", approved: "Approuvé", rejected: "À revoir" };
             card.append(copy, element("span", "niyya-profile-activity-note", statusLabels[character.publication_status] || "Personnage"));
@@ -1503,7 +1512,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const details = element("div", "creator-character-details");
         details.append(
           element("h3", "", character.name || "Personnage sans nom"),
-          element("p", "", character.tagline || "Aucune description courte")
+          element("p", "", character.tagline || "Aucune description courte"),
+          element("p", "creator-note", Number(character.message_count || 0).toLocaleString() + " messages envoyés à ce personnage")
         );
         const statusLabels = {
           none: "Brouillon privé",
@@ -2010,7 +2020,6 @@ function openCreateMenu() {
       await accessReady;
       const data = await window.NiyyaAPI.getCharacters();
       characters = Array.isArray(data.characters) ? data.characters : [];
-      loadTrending();
       try {
         await window.NiyyaAPI.getSession();
         const favorites = await window.NiyyaAPI.getFavorites();
@@ -2078,6 +2087,7 @@ function openCreateMenu() {
     }
   });
 
+  loadTrending();
   loadCharacters();
   window.setInterval(()=>{
     if(document.hidden)return;

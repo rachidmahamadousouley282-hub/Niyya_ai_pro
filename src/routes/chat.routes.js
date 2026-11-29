@@ -104,7 +104,7 @@ router.post("/conversations", requireAuth, requireSameOrigin, async (req, res) =
       `SELECT id, title, character_id, created_at, updated_at
        FROM public.conversations
        WHERE user_id = $1 AND character_id = $2
-       ORDER BY created_at ASC, id ASC
+       ORDER BY created_at ASC, CASE role WHEN 'user' THEN 0 WHEN 'assistant' THEN 1 ELSE 2 END ASC, id ASC
        FOR UPDATE`,
       [req.user.id, characterId]
     );
@@ -286,7 +286,7 @@ router.post("/:conversationId/messages", requireAuth, requireSameOrigin, async (
     const historyResult = await query(
       `SELECT role, content FROM public.messages
        WHERE conversation_id = $1 AND role IN ('user', 'assistant')
-       ORDER BY created_at DESC, id DESC LIMIT 30`,
+       ORDER BY created_at DESC, CASE role WHEN 'assistant' THEN 0 WHEN 'user' THEN 1 ELSE 2 END ASC, id DESC LIMIT 30`,
       [conversationId]
     );
     const history = historyResult.rows.reverse();

@@ -120,6 +120,7 @@ function ownCharacter(character) {
     visibility: character.visibility,
     publication_status: character.publication_status,
     moderation_reason: character.moderation_reason || null,
+    message_count: Number(character.message_count || 0),
     created_at: character.created_at,
     updated_at: character.updated_at
   };
@@ -173,12 +174,15 @@ router.get("/", async (req, res) => {
 router.get("/mine", requireAuth, async (req, res) => {
   try {
     const result = await query(
-      `SELECT id, name, tagline, short_bio, backstory, personality_prompt,
-              scenario, greeting, category, personality_traits, tags, avatar_url,
-              visibility, publication_status, moderation_reason, created_at, updated_at
-       FROM public.characters
-       WHERE owner_user_id = $1 AND is_system = FALSE AND status <> 'deleted'
-       ORDER BY updated_at DESC LIMIT 50`,
+      `SELECT c.id, c.name, c.tagline, c.short_bio, c.backstory, c.personality_prompt,
+              c.scenario, c.greeting, c.category, c.personality_traits, c.tags, c.avatar_url,
+              c.visibility, c.publication_status, c.moderation_reason, c.created_at, c.updated_at,
+              (SELECT COUNT(*)::bigint FROM public.conversations cv
+               JOIN public.messages m ON m.conversation_id = cv.id AND m.role = 'user'
+               WHERE cv.character_id = c.id) AS message_count
+       FROM public.characters c
+       WHERE c.owner_user_id = $1 AND c.is_system = FALSE AND c.status <> 'deleted'
+       ORDER BY c.updated_at DESC LIMIT 50`,
       [req.user.id]
     );
     return res.status(200).json({ success: true, characters: result.rows.map(ownCharacter) });
