@@ -133,6 +133,10 @@
       });
     },
 
+    deleteCharacter(characterId) {
+      return request(`/characters/${encodeURIComponent(characterId)}`, { method: "DELETE" });
+    },
+
     submitCharacter(characterId) {
       return request(`/characters/${encodeURIComponent(characterId)}/submit`, { method: "POST" });
     },
