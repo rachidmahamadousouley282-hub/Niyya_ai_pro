@@ -35,6 +35,8 @@ test("Support administration is protected by the support team permission",()=>{
  assert.match(source,/client\.query\("BEGIN"\)/);
  assert.match(source,/client\.query\("COMMIT"\)/);
  assert.match(source,/client\.query\("ROLLBACK"\)/);
+ assert.match(source,/process\.env\.NODE_ENV==="production"&&parsed\.protocol!=="https:"/);
+ assert.match(source,/sec-fetch-site/);
 });
 test("Support schema stores replies separately from public community content",()=>{
  const fs=require("node:fs"),path=require("node:path");
