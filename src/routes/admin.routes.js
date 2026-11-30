@@ -13,7 +13,7 @@ router.patch("/official-profile-avatar", requireAuth, async (req, res) => {
   const hasAvatar = Object.prototype.hasOwnProperty.call(body, "profileAvatarData");
   const removeAvatar = body.removeProfileAvatar === true;
   if (hasAvatar === removeAvatar) return res.status(400).json({ error: "Choisis une photo ou sa suppression." });
-  if (hasAvatar && (typeof body.profileAvatarData !== "string" || body.profileAvatarData.length > 260000 || !/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.profileAvatarData))) {
+  if (hasAvatar && (typeof body.profileAvatarData !== "string" || body.profileAvatarData.length > 260000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.profileAvatarData))) {
     return res.status(400).json({ error: "La photo doit être un JPEG compressé de 190 Ko maximum." });
   }
   try {
