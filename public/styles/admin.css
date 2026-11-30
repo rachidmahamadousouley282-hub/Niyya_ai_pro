@@ -220,3 +220,15 @@
 .admin-system-character-actions button{background:#252525;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:8px 10px}
 .admin-system-character-feedback{grid-column:1/-1;color:#aaa;font-size:12px}
 @media(max-width:650px){.admin-system-character-grid{grid-template-columns:1fr}}
+
+
+/* Founder account avatar controls in the direction dashboard. */
+.admin-account-profile-content { display:flex; align-items:center; gap:16px; }
+.admin-profile-avatar { width:76px; height:76px; flex:0 0 76px; display:grid; place-items:center; overflow:hidden; border:1px solid rgba(255,255,255,.16); border-radius:50%; background:#292929; color:#f4f4f4; font-size:26px; font-weight:700; }
+.admin-profile-avatar img { width:100%; height:100%; display:block; object-fit:cover; }
+.admin-account-profile-fields { min-width:0; display:grid; gap:7px; }
+.admin-account-profile-fields strong { color:#fff; }
+.admin-account-profile-fields small { color:#a5a5a5; font-size:12px; }
+.admin-account-profile-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.admin-account-profile-actions button[hidden] { display:none; }
+@media(max-width:560px){.admin-account-profile-content{align-items:flex-start}.admin-profile-avatar{width:62px;height:62px;flex-basis:62px}.admin-account-profile-actions button{font-size:12px;padding:8px 10px}}
