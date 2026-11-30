@@ -30,14 +30,14 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /visibilitychange/);
 });
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v115"/);
-  assert.ok(html.includes("/scripts/app.js?v=account-avatar-v3-20261130"));
+  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v116"/);
+  assert.ok(html.includes("/scripts/app.js?v=account-avatar-v4-20261130"));
   assert.ok(html.includes("/scripts/community.js?v=profile-avatars-v7-20261130"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
 });
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
-  assert.ok(admin.includes("admin.css?v=niyya-direction-v4-20261130"));
+  assert.ok(admin.includes("admin.css?v=niyya-direction-v5-20261130"));
   assert.match(admin, /admin\.js\?v=niyya-direction-v5-20261130/);
 });
 
@@ -134,7 +134,7 @@ test("Typing a discovery search filters the category row without moving the disc
   assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.ok(html.includes("app.js?v=account-avatar-v3-20261130"));
+  assert.ok(html.includes("app.js?v=account-avatar-v4-20261130"));
 });
 
 
