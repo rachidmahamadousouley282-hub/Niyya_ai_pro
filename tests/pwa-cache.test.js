@@ -33,7 +33,7 @@ test("The app cache version is advanced when shell assets change", () => {
   assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v114"/);
   assert.ok(html.includes("/scripts/app.js?v=account-avatar-v3-20261130"));
   assert.ok(html.includes("/scripts/community.js?v=profile-avatars-v6-20261130"));
-  assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v6-20261129"));
+  assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
 });
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
