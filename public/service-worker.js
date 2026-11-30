@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "niyya-shell-v112";
+const CACHE_NAME = "niyya-shell-v113";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -20,9 +20,8 @@ const SHELL_URLS = [
   "/styles/home.css?v=black-minimal-v3-20261126",
   "/styles/experience.css?v=niyya-workspace-nav-v1-20261128",
   "/styles/comfort.css?v=niyya-editorial-v6-20261129",
-  "/styles/main.css?v=niyya-editorial-v4-20261129",
-  "/scripts/community.js?v=community-navigation-v3-20261130",
-  "/scripts/pwa.js?v=niyya-pwa-v76-20261129"
+  "/scripts/community.js?v=community-navigation-v4-20261130",
+  "/scripts/pwa.js?v=niyya-pwa-v77-20261130"
 ];
 
 self.addEventListener("install", event => {
@@ -52,11 +51,26 @@ self.addEventListener("fetch", event => {
   if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
+    // Open the cached NIYYA shell immediately while Render wakes in the background.
+    // Refresh it for the next launch; never cache API data or personal content.
+    const refresh = fetch(request, { cache: "no-store" }).then(async response => {
+      if (response.ok && response.type === "basic") {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put("/index.html", response.clone());
+        await cache.put("/", response.clone());
+      }
+      return response;
+    });
+
+    event.waitUntil(refresh.then(() => undefined).catch(() => undefined));
     event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match("/index.html") || await cache.match("/");
+      if (cached) return cached;
       try {
-        return await fetch(request);
+        return await refresh;
       } catch {
-        return (await caches.match("/offline.html")) || Response.error();
+        return (await cache.match("/offline.html")) || Response.error();
       }
     })());
     return;
