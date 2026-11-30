@@ -466,7 +466,7 @@ router.patch("/:characterId/deletion-moderation", requireAuth, requireTeamPermis
     const result = await query(
       `WITH decided AS (
          UPDATE public.characters SET
-           deletion_status=$2::varchar, deletion_decided_at=NOW(), deletion_decided_by=$3, deletion_decision_reason=$4,
+           deletion_status=$2::text, deletion_decided_at=NOW(), deletion_decided_by=$3, deletion_decision_reason=$4,
            status=CASE WHEN $2::text='approved' THEN 'deleted' ELSE 'active' END,
            deleted_at=CASE WHEN $2::text='approved' THEN NOW() ELSE NULL END,
            visibility=CASE WHEN $2::text='approved' THEN 'private' ELSE COALESCE(deletion_previous_visibility,'private') END,
