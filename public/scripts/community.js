@@ -599,6 +599,11 @@
         const identity=el("button","community-post-identity");
         identity.type="button";
         const avatar=el("span","community-avatar",initials(post.author_name));
+        if(post.author_avatar_url){
+          const portrait=el("img","community-avatar-image");
+          portrait.src=post.author_avatar_url;portrait.alt="";portrait.loading="lazy";
+          avatar.replaceChildren(portrait);
+        }
         const nameWrap=el("span","community-author-copy");
         appendNameWithBadge(nameWrap, post.author_name, post.is_official, post.is_verified, post.is_founder, post.author_is_admin);
         nameWrap.append(el("small","",dateLabel(post.created_at)));
