@@ -978,7 +978,7 @@ document.addEventListener("DOMContentLoaded", () => {
         svg.setAttribute("viewBox", "0 0 24 24");
         svg.setAttribute("aria-hidden", "true");
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", "M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-1 2v-5.2A7.5 7.5 0 1 1 20 11.5Z M8 10h8 M8 14h5");
+        path.setAttribute("d", "M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l-2 2v-6.5a8.5 8.5 0 1 1 18-4Z M8 10h8 M8 14h5");
         path.setAttribute("fill", "none");
         path.setAttribute("stroke", "currentColor");
         path.setAttribute("stroke-width", "1.8");
