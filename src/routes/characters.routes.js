@@ -466,19 +466,19 @@ router.patch("/:characterId/deletion-moderation", requireAuth, requireTeamPermis
     const result = await query(
       `WITH decided AS (
          UPDATE public.characters SET
-           deletion_status=$2, deletion_decided_at=NOW(), deletion_decided_by=$3, deletion_decision_reason=$4,
-           status=CASE WHEN $2='approved' THEN 'deleted' ELSE 'active' END,
-           deleted_at=CASE WHEN $2='approved' THEN NOW() ELSE NULL END,
-           visibility=CASE WHEN $2='approved' THEN 'private' ELSE COALESCE(deletion_previous_visibility,'private') END,
-           publication_status=CASE WHEN $2='approved' THEN 'none' ELSE publication_status END,
-           published_at=CASE WHEN $2='approved' THEN NULL ELSE deletion_previous_published_at END,
-           avatar_url=CASE WHEN $2='approved' THEN NULL ELSE avatar_url END,
-           avatar_status=CASE WHEN $2='approved' THEN 'none' ELSE avatar_status END, updated_at=NOW()
+           deletion_status=$2::varchar, deletion_decided_at=NOW(), deletion_decided_by=$3, deletion_decision_reason=$4,
+           status=CASE WHEN $2::text='approved' THEN 'deleted' ELSE 'active' END,
+           deleted_at=CASE WHEN $2::text='approved' THEN NOW() ELSE NULL END,
+           visibility=CASE WHEN $2::text='approved' THEN 'private' ELSE COALESCE(deletion_previous_visibility,'private') END,
+           publication_status=CASE WHEN $2::text='approved' THEN 'none' ELSE publication_status END,
+           published_at=CASE WHEN $2::text='approved' THEN NULL ELSE deletion_previous_published_at END,
+           avatar_url=CASE WHEN $2::text='approved' THEN NULL ELSE avatar_url END,
+           avatar_status=CASE WHEN $2::text='approved' THEN 'none' ELSE avatar_status END, updated_at=NOW()
          WHERE id=$1 AND deletion_status='pending' AND status='active'
          RETURNING id,owner_user_id,publication_status,deletion_previous_visibility
        ), updated_posts AS (
          UPDATE public.community_posts SET
-           status=CASE WHEN $2='approved' THEN 'deleted'
+           status=CASE WHEN $2::text='approved' THEN 'deleted'
              WHEN (SELECT deletion_previous_visibility FROM decided)='public'
                AND (SELECT publication_status FROM decided)='approved' THEN 'published'
              ELSE 'hidden' END, updated_at=NOW()
@@ -488,7 +488,7 @@ router.patch("/:characterId/deletion-moderation", requireAuth, requireTeamPermis
          RETURNING id
        ), notified AS (
          INSERT INTO public.community_notifications(recipient_user_id,actor_user_id,event_type,character_id,moderator_user_id)
-         SELECT owner_user_id,$3,CASE WHEN $2='approved' THEN 'char_deletion_approved' ELSE 'char_deletion_rejected' END,id,$3 FROM decided
+         SELECT owner_user_id,$3,CASE WHEN $2::text='approved' THEN 'char_deletion_approved' ELSE 'char_deletion_rejected' END,id,$3 FROM decided
          RETURNING id
        )
        SELECT id,owner_user_id,publication_status FROM decided`,
