@@ -1139,3 +1139,13 @@ body {
 
 .history-avatar{display:grid;place-items:center;overflow:hidden;flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#292929;color:#fff;font-weight:700}
 .history-avatar-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+
+/* Member account photo controls and portrait. */
+.niyya-account-page .niyya-profile-avatar { overflow:hidden; display:grid; place-items:center; padding:0; }
+.niyya-account-page .niyya-profile-avatar-image { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+.niyya-profile-photo-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
+.niyya-profile-photo-actions .profile-link-button { min-height:32px; padding:7px 11px; }
+.niyya-profile-photo-input { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+.niyya-profile-photo-status { display:block; margin-top:6px; color:#999; font-size:11px; line-height:1.45; }
+.niyya-profile-menu-icon svg { display:block; width:22px; height:22px; }
