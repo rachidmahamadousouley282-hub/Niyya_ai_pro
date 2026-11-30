@@ -15,7 +15,7 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
     .map(match => match[1]);
   assert.ok(assets.length > 0);
   assert.ok(assets.includes("/scripts/analytics.js?v=site-traffic-v1-20261127"));
-  assert.ok(assets.includes("/scripts/pwa.js?v=niyya-pwa-v76-20261129"));
+  assert.ok(assets.includes("/scripts/pwa.js?v=niyya-pwa-v77-20261130"));
   assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v1-20261128"));
   for (const asset of assets) {
     assert.ok(serviceWorker.includes(JSON.stringify(asset)), "Missing from shell cache: " + asset);
@@ -30,15 +30,15 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /visibilitychange/);
 });
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v112"/);
-  assert.ok(html.includes("/scripts/app.js?v=conversation-avatar-v2-20261130"));
+  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v114"/);
+  assert.ok(html.includes("/scripts/app.js?v=account-avatar-v3-20261130"));
   assert.ok(html.includes("/scripts/community.js?v=community-navigation-v3-20261130"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v6-20261129"));
 });
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
-  assert.ok(admin.includes("admin.css?v=niyya-direction-v3-20261129"));
-  assert.match(admin, /admin\.js\?v=niyya-direction-v3-20261129/);
+  assert.ok(admin.includes("admin.css?v=niyya-direction-v4-20261130"));
+  assert.match(admin, /admin\.js\?v=niyya-direction-v4-20261130/);
 });
 
 
@@ -134,7 +134,7 @@ test("Typing a discovery search filters the category row without moving the disc
   assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.ok(html.includes("app.js?v=conversation-avatar-v2-20261130"));
+  assert.ok(html.includes("app.js?v=account-avatar-v3-20261130"));
 });
 
 
