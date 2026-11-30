@@ -257,10 +257,10 @@
   async function loadAdminProfile() {
     if (!adminProfileInput || !adminProfileStatus) return;
     try {
-      const { response, data } = await requestJson("/api/community/profiles/me");
+      const { response, data } = await requestJson("/api/community/official");
       if (!response.ok) throw new Error(data.error || "Impossible de charger le profil direction.");
-      adminProfileAvatarCurrent = data.profile?.profile_avatar_url || null;
-      adminProfileName.textContent = data.profile?.pseudonym || "Compte NIYYA";
+      adminProfileAvatarCurrent = data.account?.profile_avatar_url || null;
+      adminProfileName.textContent = data.account?.pseudonym || "Compte NIYYA";
       paintAdminProfileAvatar(adminProfileAvatarCurrent);
       adminProfileRemove.hidden = !adminProfileAvatarCurrent;
       adminProfileStatus.textContent = "Photo du compte synchronisée.";
@@ -290,14 +290,14 @@
     adminProfileSave.disabled = true;
     adminProfileStatus.textContent = "Enregistrement…";
     try {
-      const response = await fetch("/api/community/profiles/me", {
+      const response = await fetch("/api/admin/official-profile-avatar", {
         method: "PATCH", credentials: "same-origin",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ profileAvatarData: adminProfileAvatarData })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Impossible d’enregistrer la photo.");
-      adminProfileAvatarCurrent = data.profile?.profile_avatar_url || adminProfileAvatarData;
+      adminProfileAvatarCurrent = data.account?.profile_avatar_url || adminProfileAvatarData;
       adminProfileAvatarData = null;
       paintAdminProfileAvatar(adminProfileAvatarCurrent);
       adminProfileRemove.hidden = false;
