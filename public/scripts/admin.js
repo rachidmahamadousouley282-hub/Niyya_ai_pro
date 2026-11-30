@@ -263,9 +263,9 @@
       adminProfileName.textContent = data.account?.pseudonym || "Compte NIYYA";
       paintAdminProfileAvatar(adminProfileAvatarCurrent);
       adminProfileRemove.hidden = !adminProfileAvatarCurrent;
-      adminProfileStatus.textContent = "Photo du compte synchronisée.";
+      adminProfileStatus.textContent = "Photo du compte officiel synchronisée.";
     } catch (error) {
-      adminProfileStatus.textContent = error.message || "Profil direction indisponible.";
+      adminProfileStatus.textContent = error.message || "Compte officiel indisponible.";
     }
   }
 
@@ -302,7 +302,7 @@
       paintAdminProfileAvatar(adminProfileAvatarCurrent);
       adminProfileRemove.hidden = false;
       adminProfileInput.value = "";
-      adminProfileStatus.textContent = "Photo du compte NIYYA mise à jour.";
+      adminProfileStatus.textContent = "Photo du compte officiel NIYYA mise à jour.";
     } catch (error) {
       adminProfileSave.disabled = false;
       adminProfileStatus.textContent = error.message;
@@ -312,7 +312,7 @@
     adminProfileRemove.disabled = true;
     adminProfileStatus.textContent = "Suppression…";
     try {
-      const response = await fetch("/api/community/profiles/me", {
+      const response = await fetch("/api/admin/official-profile-avatar", {
         method: "PATCH", credentials: "same-origin",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ removeProfileAvatar: true })
