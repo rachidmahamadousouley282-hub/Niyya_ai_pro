@@ -387,3 +387,6 @@
 .community-character-announcement-info strong{font-size:16px;overflow-wrap:anywhere}
 .community-character-announcement-info p{margin:0;color:#a9a9a9;font-size:13px}
 .community-character-announcement-open{border:1px solid rgba(255,74,102,.6);border-radius:999px;background:rgba(255,74,102,.12);color:#ff7186;padding:8px 12px;font-weight:700}
+
+.community-profile-avatar { overflow:hidden; }
+.community-profile-avatar-image { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
