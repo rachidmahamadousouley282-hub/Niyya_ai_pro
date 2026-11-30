@@ -7,6 +7,28 @@ const { requireAuth } = require("../middleware/auth.middleware");
 
 const router = express.Router();
 
+router.patch("/official-profile-avatar", requireAuth, async (req, res) => {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction NIYYA.ai." });
+  const body = req.body || {};
+  const hasAvatar = Object.prototype.hasOwnProperty.call(body, "profileAvatarData");
+  const removeAvatar = body.removeProfileAvatar === true;
+  if (hasAvatar === removeAvatar) return res.status(400).json({ error: "Choisis une photo ou sa suppression." });
+  if (hasAvatar && (typeof body.profileAvatarData !== "string" || body.profileAvatarData.length > 260000 || !/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.profileAvatarData))) {
+    return res.status(400).json({ error: "La photo doit être un JPEG compressé de 190 Ko maximum." });
+  }
+  try {
+    const result = await query(
+      "UPDATE public.users SET profile_avatar_url = CASE WHEN $1::boolean THEN NULL ELSE $2::text END, updated_at = NOW() WHERE is_official = TRUE RETURNING id, pseudonym, profile_avatar_url",
+      [removeAvatar, hasAvatar ? body.profileAvatarData : null]
+    );
+    if (!result.rows.length) return res.status(404).json({ error: "Le compte officiel NIYYA est introuvable." });
+    return res.status(200).json({ success: true, account: result.rows[0] });
+  } catch (error) {
+    console.error("Erreur de photo du compte officiel :", error.message);
+    return res.status(500).json({ error: "Impossible de modifier la photo du compte officiel." });
+  }
+});
+
 const SYSTEM_CHARACTER_CATEGORIES = new Set(["original", "anime", "fantasy", "mystery", "comedy", "friendship", "adventure", "science-fiction"]);
 router.get("/system-characters", requireAuth, async (req, res) => {
   if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction NIYYA.ai." });
