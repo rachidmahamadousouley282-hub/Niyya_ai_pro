@@ -30,7 +30,7 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /visibilitychange/);
 });
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v117"/);
+  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v118"/);
   assert.ok(html.includes("/scripts/app.js?v=account-avatar-v5-20261130"));
   assert.ok(html.includes("/scripts/community.js?v=profile-avatars-v7-20261130"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
