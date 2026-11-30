@@ -21,6 +21,39 @@ document.addEventListener("DOMContentLoaded", () => {
     return node;
   }
 
+  async function compressProfileAvatar(file) {
+    if (!file || !/^image\\/(jpeg|png|webp)$/i.test(file.type) || file.size > 8 * 1024 * 1024) {
+      throw new Error("Choisis une image JPG, PNG ou WebP de moins de 8 Mo.");
+    }
+    return new Promise((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        if (!context) return reject(new Error("Impossible de préparer cette image."));
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const qualities = [0.82, 0.72, 0.62, 0.52];
+        const encode = index => canvas.toBlob(blob => {
+          if (!blob) return reject(new Error("Impossible de compresser cette image."));
+          if (blob.size > 190 * 1024 && index < qualities.length - 1) return encode(index + 1);
+          if (blob.size > 190 * 1024) return reject(new Error("Cette photo est trop lourde. Essaie une image plus simple."));
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => reject(new Error("Impossible de lire cette image."));
+          reader.readAsDataURL(blob);
+        }, "image/jpeg", qualities[index]);
+        encode(0);
+      };
+      image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("Cette image ne peut pas être ouverte.")); };
+      image.src = objectUrl;
+    });
+  }
+
   const t = key => window.NiyyaI18n?.translate(key) || key;
 
   // Keep overlays aligned with the visible iOS Safari viewport when the keyboard opens.
@@ -939,7 +972,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const addMenu = (label, detail, symbol, action) => {
       const button = element("button", "niyya-profile-menu-item");
       button.type = "button";
-      const icon = element("span", "niyya-profile-menu-icon", symbol);
+      const icon = element("span", "niyya-profile-menu-icon");
+      if (symbol === "messages") {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-1 2v-5.2A7.5 7.5 0 1 1 20 11.5Z M8 10h8 M8 14h5");
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "currentColor");
+        path.setAttribute("stroke-width", "1.8");
+        path.setAttribute("stroke-linecap", "round");
+        path.setAttribute("stroke-linejoin", "round");
+        svg.append(path); icon.append(svg);
+      } else icon.textContent = symbol;
       const copy = element("span", "niyya-profile-menu-copy");
       copy.append(element("strong", "", label), element("small", "", detail));
       button.append(icon, copy, element("span", "niyya-profile-chevron", "›"));
@@ -961,7 +1007,16 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       content.replaceChildren();
       const identity = element("section", "niyya-profile-identity");
-      const avatar = element("div", "niyya-profile-avatar", (profile?.pseudonym || user.pseudonym || user.email || "N").slice(0,1).toUpperCase());
+      const avatar = element("div", "niyya-profile-avatar");
+      const paintProfileAvatar = source => {
+        avatar.replaceChildren();
+        if (source) {
+          const image = element("img", "niyya-profile-avatar-image");
+          image.src = source; image.alt = "Photo de profil"; image.loading = "lazy";
+          avatar.append(image);
+        } else avatar.textContent = (profile?.pseudonym || user.pseudonym || user.email || "N").slice(0,1).toUpperCase();
+      };
+      paintProfileAvatar(profile?.profile_avatar_url);
       const identityCopy = element("div", "niyya-profile-identity-copy");
       const identityName = accountNameWithBadges(profile || user);
       identityCopy.append(
@@ -970,6 +1025,61 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       identity.append(avatar, identityCopy);
       content.append(identity);
+
+      if (!user.isGuest && profile) {
+        const photoActions = element("div", "niyya-profile-photo-actions");
+        const picker = element("input", "niyya-profile-photo-input");
+        picker.type = "file"; picker.accept = "image/jpeg,image/png,image/webp";
+        picker.setAttribute("aria-label", "Choisir une photo de profil");
+        const choosePhoto = element("button", "profile-link-button", profile.profile_avatar_url ? "Changer ma photo" : "Ajouter une photo");
+        choosePhoto.type = "button";
+        choosePhoto.addEventListener("click", () => picker.click());
+        const photoStatus = element("small", "niyya-profile-photo-status", "JPG, PNG ou WebP · photo privée au compte, affichée sur ton profil.");
+        picker.addEventListener("change", async () => {
+          const selected = picker.files?.[0];
+          if (!selected) return;
+          choosePhoto.disabled = true; photoStatus.textContent = "Préparation et enregistrement…";
+          try {
+            const profileAvatarData = await compressProfileAvatar(selected);
+            const response = await fetch("/api/community/profiles/me", {
+              method: "PATCH", credentials: "same-origin",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ profileAvatarData })
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || "Impossible d’enregistrer la photo.");
+            profile = data.profile; paintProfileAvatar(profile.profile_avatar_url);
+            choosePhoto.textContent = "Changer ma photo";
+            photoStatus.textContent = "Photo de profil mise à jour.";
+            window.dispatchEvent(new CustomEvent("niyya:data-changed", { detail: { resource: "profile" } }));
+          } catch (error) { photoStatus.textContent = error.message; }
+          finally { choosePhoto.disabled = false; picker.value = ""; }
+        });
+        photoActions.append(picker, choosePhoto);
+        if (profile.profile_avatar_url) {
+          const removePhoto = element("button", "profile-link-button", "Supprimer");
+          removePhoto.type = "button";
+          removePhoto.addEventListener("click", async () => {
+            removePhoto.disabled = true; photoStatus.textContent = "Suppression…";
+            try {
+              const response = await fetch("/api/community/profiles/me", {
+                method: "PATCH", credentials: "same-origin",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify({ removeProfileAvatar: true })
+              });
+              const data = await response.json().catch(() => ({}));
+              if (!response.ok) throw new Error(data.error || "Impossible de supprimer la photo.");
+              profile = data.profile; paintProfileAvatar(null);
+              choosePhoto.textContent = "Ajouter une photo"; removePhoto.remove();
+              photoStatus.textContent = "Photo de profil supprimée.";
+              window.dispatchEvent(new CustomEvent("niyya:data-changed", { detail: { resource: "profile" } }));
+            } catch (error) { photoStatus.textContent = error.message; }
+            finally { removePhoto.disabled = false; }
+          });
+          photoActions.append(removePhoto);
+        }
+        identityCopy.append(photoActions, photoStatus);
+      }
 
       const stats = element("div", "niyya-profile-stats");
       const stat = (value, label) => {
@@ -1028,7 +1138,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!response.ok) throw new Error(data.error || "Impossible d'enregistrer le profil.");
             profile = data.profile;
             identityName.replaceWith(accountNameWithBadges(profile));
-            avatar.textContent = profile.pseudonym.slice(0,1).toUpperCase();
+            paintProfileAvatar(profile.profile_avatar_url);
             bio.textContent = profile.bio || "Aucune présentation pour le moment.";
             status.textContent = "Profil mis à jour.";
             window.dispatchEvent(new CustomEvent("niyya:data-changed",{detail:{resource:"profile"}}));
@@ -1192,7 +1302,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const menuTitle = element("h3", "niyya-profile-section-title", "Mon espace");
       content.append(menuTitle);
       addMenu("Offre VIP", "Découvrir les avantages premium", "✦", openVipOffers);
-      addMenu("Messages", "Retrouver toutes tes discussions", "▤", openConversationHistory);
+      addMenu("Messages", "Retrouver toutes tes discussions", "messages", openConversationHistory);
       addMenu("Mes personnages", "Gérer les personnages que tu as créés", "✦", openMyCharacters);
       addMenu("Communauté", "Publications et membres NIYYA", "◎", () => {
         document.querySelector('.bottom-nav [href="#community"]')?.click();
