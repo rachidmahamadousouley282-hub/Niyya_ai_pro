@@ -42,3 +42,12 @@ test("Deletion notifications and additive schema migration are registered", () =
   assert.ok(notifications.includes("char_deletion_approved"));
   assert.ok(notifications.includes("Équipe NIYYA"));
 });
+
+test("Deletion moderation query pins the decision parameter to explicit SQL types", () => {
+  const start = route.indexOf('router.patch("/:characterId/deletion-moderation"');
+  const end = route.indexOf("// PATCH /api/characters/:characterId/avatar-moderation", start);
+  const decision = route.slice(start, end);
+  assert.ok(decision.includes("deletion_status=$2::varchar"));
+  assert.ok(decision.includes("$2::text='approved'"));
+  assert.ok(!/\\$2(?!::)/.test(decision));
+});
