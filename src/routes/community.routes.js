@@ -53,7 +53,7 @@ async function requireOnboarded(userId) {
 }
 async function getProfile(userId, viewerId) {
   const result = await query(
-    "SELECT u.id,u.pseudonym,u.bio,u.created_at,u.pseudonym_changed_at," +
+    "SELECT u.id,u.pseudonym,u.bio,u.profile_avatar_url,u.created_at,u.pseudonym_changed_at," +
     "CASE WHEN u.pseudonym_changed_at IS NULL THEN NULL ELSE u.pseudonym_changed_at+INTERVAL '30 days' END AS next_pseudonym_change_at," +
     "u.is_official,u.is_verified,u.is_founder,(u.role='admin') AS is_admin, " +
     "(SELECT COUNT(*)::int FROM public.community_posts p WHERE p.author_user_id = u.id AND p.status = 'published' AND (p.visibility = 'public' OR u.id = $2)) AS post_count, " +
@@ -133,7 +133,11 @@ router.patch("/profiles/me", requireAuth, sameOrigin, writeLimiter, async (req, 
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const hasBio = Object.prototype.hasOwnProperty.call(body, "bio");
   const hasPseudonym = Object.prototype.hasOwnProperty.call(body, "pseudonym");
-  if (!hasBio && !hasPseudonym) return res.status(400).json({ error: "Aucune modification à enregistrer." });
+  const hasProfileAvatar = Object.prototype.hasOwnProperty.call(body, "profileAvatarData");
+  const removeProfileAvatar = body.removeProfileAvatar === true;
+  if (!hasBio && !hasPseudonym && !hasProfileAvatar && !removeProfileAvatar) return res.status(400).json({ error: "Aucune modification à enregistrer." });
+  if (hasProfileAvatar && removeProfileAvatar) return res.status(400).json({ error: "Choisis une photo ou sa suppression, pas les deux." });
+  if (hasProfileAvatar && (typeof body.profileAvatarData !== "string" || body.profileAvatarData.length > 260000 || !/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.profileAvatarData))) return res.status(400).json({ error: "La photo doit être un JPEG compressé de 190 Ko maximum." });
 
   try {
     if (!await requireOnboarded(req.user.id)) return res.status(403).json({ error: "Termine d'abord ton inscription." });
@@ -148,6 +152,8 @@ router.patch("/profiles/me", requireAuth, sameOrigin, writeLimiter, async (req, 
       const bio = body.bio === "" ? "" : cleanText(body.bio, 180, "bio", 0);
       add("bio", bio);
     }
+    if (hasProfileAvatar) add("profile_avatar_url", body.profileAvatarData);
+    if (removeProfileAvatar) updates.push("profile_avatar_url = NULL");
     if (hasPseudonym) {
       if (typeof body.pseudonym !== "string") return res.status(400).json({ error: "Le pseudo est invalide." });
       const pseudonym = body.pseudonym.trim();
@@ -171,7 +177,7 @@ router.patch("/profiles/me", requireAuth, sameOrigin, writeLimiter, async (req, 
     if(hasPseudonym)where+=" AND (lower(trim(pseudonym))=lower(trim($"+pseudoParam+")) OR pseudonym_changed_at IS NULL OR pseudonym_changed_at<=NOW()-INTERVAL '30 days')";
     const result=await query(
       "UPDATE public.users SET "+updates.join(", ")+",updated_at=NOW() WHERE "+where+
-      " RETURNING id,pseudonym,bio,created_at,pseudonym_changed_at,(pseudonym_changed_at+INTERVAL '30 days') AS next_pseudonym_change_at,is_official,is_verified,is_founder,(role='admin') AS is_admin",
+      " RETURNING id,pseudonym,bio,profile_avatar_url,created_at,pseudonym_changed_at,(pseudonym_changed_at+INTERVAL '30 days') AS next_pseudonym_change_at,is_official,is_verified,is_founder,(role='admin') AS is_admin",
       values
     );
     if(!result.rows.length){
