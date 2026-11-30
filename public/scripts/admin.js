@@ -846,7 +846,7 @@
       document.getElementById("metric-characters").textContent = number(summary.public_characters);
       renderRanking(data.topCharacters || []);
       status.hidden = true;
-      loadAdminProfile();
+      if (!refreshOnly) loadAdminProfile();
     } catch (error) {
       showDashboardMessage(error.message || "Impossible de charger le dashboard.", true, true);
       return;
