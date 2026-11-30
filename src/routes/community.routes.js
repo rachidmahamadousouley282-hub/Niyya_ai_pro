@@ -70,7 +70,7 @@ async function getProfile(userId, viewerId) {
 router.get("/official", optionalAuth, async (req, res) => {
   try {
     const result = await query(
-      "SELECT u.id, u.pseudonym, u.bio, u.is_official, u.is_verified, u.is_founder, (u.role = 'admin') AS is_admin, " +
+      "SELECT u.id, u.pseudonym, u.bio, u.profile_avatar_url, u.is_official, u.is_verified, u.is_founder, (u.role = 'admin') AS is_admin, " +
       "(SELECT COUNT(*)::int FROM public.community_follows f WHERE f.followed_user_id = u.id) AS follower_count, " +
       "(SELECT COUNT(*)::int FROM public.community_follows f WHERE f.follower_user_id = u.id) AS following_count, " +
       "EXISTS (SELECT 1 FROM public.community_follows f WHERE f.follower_user_id = $1 AND f.followed_user_id = u.id) AS is_following " +
