@@ -137,7 +137,7 @@ router.patch("/profiles/me", requireAuth, sameOrigin, writeLimiter, async (req, 
   const removeProfileAvatar = body.removeProfileAvatar === true;
   if (!hasBio && !hasPseudonym && !hasProfileAvatar && !removeProfileAvatar) return res.status(400).json({ error: "Aucune modification à enregistrer." });
   if (hasProfileAvatar && removeProfileAvatar) return res.status(400).json({ error: "Choisis une photo ou sa suppression, pas les deux." });
-  if (hasProfileAvatar && (typeof body.profileAvatarData !== "string" || body.profileAvatarData.length > 260000 || !/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.profileAvatarData))) return res.status(400).json({ error: "La photo doit être un JPEG compressé de 190 Ko maximum." });
+  if (hasProfileAvatar && (typeof body.profileAvatarData !== "string" || body.profileAvatarData.length > 260000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.profileAvatarData))) return res.status(400).json({ error: "La photo doit être un JPEG compressé de 190 Ko maximum." });
 
   try {
     if (!await requireOnboarded(req.user.id)) return res.status(403).json({ error: "Termine d'abord ton inscription." });
