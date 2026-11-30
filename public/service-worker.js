@@ -51,6 +51,15 @@ self.addEventListener("fetch", event => {
   if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
+    // Dedicated pages must load their own HTML, never the cached home shell.
+    if (url.pathname !== "/" && url.pathname !== "/index.html") {
+      event.respondWith(fetch(request, { cache: "no-store" }).catch(() => new Response(
+        "Cette page nécessite une connexion Internet. Réessaie lorsque le réseau est disponible.",
+        { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }
+      )));
+      return;
+    }
+
     // Open the cached NIYYA shell immediately while Render wakes in the background.
     // Refresh it for the next launch; never cache API data or personal content.
     const refresh = fetch(request, { cache: "no-store" }).then(async response => {
