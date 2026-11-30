@@ -200,6 +200,134 @@
     }
   }
 
+  let adminProfileAvatarData = null;
+  let adminProfileAvatarCurrent = null;
+
+  async function compressAdminProfileAvatar(file) {
+    if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
+      throw new Error("Choisis une image JPG, PNG ou WebP de moins de 8 Mo.");
+    }
+    return new Promise((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        if (!context) return reject(new Error("Impossible de préparer cette image."));
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const qualities = [0.82, 0.72, 0.62, 0.52];
+        const encode = index => canvas.toBlob(blob => {
+          if (!blob) return reject(new Error("Impossible de compresser cette image."));
+          if (blob.size > 190 * 1024 && index < qualities.length - 1) return encode(index + 1);
+          if (blob.size > 190 * 1024) return reject(new Error("Cette photo est trop lourde. Essaie une image plus simple."));
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => reject(new Error("Impossible de lire cette image."));
+          reader.readAsDataURL(blob);
+        }, "image/jpeg", qualities[index]);
+        encode(0);
+      };
+      image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("Cette image ne peut pas être ouverte.")); };
+      image.src = objectUrl;
+    });
+  }
+
+  function paintAdminProfileAvatar(source) {
+    const preview = document.getElementById("admin-profile-avatar");
+    if (!preview) return;
+    preview.replaceChildren();
+    if (source) {
+      const image = document.createElement("img");
+      image.src = source; image.alt = "Photo du compte NIYYA"; image.loading = "lazy";
+      preview.append(image);
+    } else preview.textContent = (adminProfileName?.textContent || "N").slice(0, 1).toUpperCase();
+  }
+
+  const adminProfileName = document.getElementById("admin-profile-name");
+  const adminProfileInput = document.getElementById("admin-profile-avatar-input");
+  const adminProfileChoose = document.getElementById("admin-profile-avatar-choose");
+  const adminProfileSave = document.getElementById("admin-profile-avatar-save");
+  const adminProfileRemove = document.getElementById("admin-profile-avatar-remove");
+  const adminProfileStatus = document.getElementById("admin-profile-avatar-status");
+
+  async function loadAdminProfile() {
+    if (!adminProfileInput || !adminProfileStatus) return;
+    try {
+      const { response, data } = await requestJson("/api/community/profiles/me");
+      if (!response.ok) throw new Error(data.error || "Impossible de charger le profil direction.");
+      adminProfileAvatarCurrent = data.profile?.profile_avatar_url || null;
+      adminProfileName.textContent = data.profile?.pseudonym || "Compte NIYYA";
+      paintAdminProfileAvatar(adminProfileAvatarCurrent);
+      adminProfileRemove.hidden = !adminProfileAvatarCurrent;
+      adminProfileStatus.textContent = "Photo du compte synchronisée.";
+    } catch (error) {
+      adminProfileStatus.textContent = error.message || "Profil direction indisponible.";
+    }
+  }
+
+  adminProfileChoose?.addEventListener("click", () => adminProfileInput?.click());
+  adminProfileInput?.addEventListener("change", async () => {
+    const file = adminProfileInput.files?.[0];
+    if (!file) return;
+    adminProfileChoose.disabled = true;
+    adminProfileStatus.textContent = "Préparation de la photo…";
+    try {
+      adminProfileAvatarData = await compressAdminProfileAvatar(file);
+      paintAdminProfileAvatar(adminProfileAvatarData);
+      adminProfileSave.disabled = false;
+      adminProfileStatus.textContent = "Aperçu prêt. Appuie sur Enregistrer pour appliquer la photo.";
+    } catch (error) {
+      adminProfileStatus.textContent = error.message;
+      adminProfileInput.value = "";
+    } finally { adminProfileChoose.disabled = false; }
+  });
+  adminProfileSave?.addEventListener("click", async () => {
+    if (!adminProfileAvatarData || adminProfileSave.disabled) return;
+    adminProfileSave.disabled = true;
+    adminProfileStatus.textContent = "Enregistrement…";
+    try {
+      const response = await fetch("/api/community/profiles/me", {
+        method: "PATCH", credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ profileAvatarData: adminProfileAvatarData })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Impossible d’enregistrer la photo.");
+      adminProfileAvatarCurrent = data.profile?.profile_avatar_url || adminProfileAvatarData;
+      adminProfileAvatarData = null;
+      paintAdminProfileAvatar(adminProfileAvatarCurrent);
+      adminProfileRemove.hidden = false;
+      adminProfileInput.value = "";
+      adminProfileStatus.textContent = "Photo du compte NIYYA mise à jour.";
+    } catch (error) {
+      adminProfileSave.disabled = false;
+      adminProfileStatus.textContent = error.message;
+    }
+  });
+  adminProfileRemove?.addEventListener("click", async () => {
+    adminProfileRemove.disabled = true;
+    adminProfileStatus.textContent = "Suppression…";
+    try {
+      const response = await fetch("/api/community/profiles/me", {
+        method: "PATCH", credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ removeProfileAvatar: true })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Impossible de supprimer la photo.");
+      adminProfileAvatarCurrent = null;
+      paintAdminProfileAvatar(null);
+      adminProfileRemove.hidden = true;
+      adminProfileStatus.textContent = "Photo du compte supprimée.";
+    } catch (error) {
+      adminProfileStatus.textContent = error.message;
+    } finally { adminProfileRemove.disabled = false; }
+  });
+
   function showDashboardMessage(message, retry = false, isError = false) {
     status.hidden = false;
     status.replaceChildren(document.createTextNode(message));
@@ -718,6 +846,7 @@
       document.getElementById("metric-characters").textContent = number(summary.public_characters);
       renderRanking(data.topCharacters || []);
       status.hidden = true;
+      loadAdminProfile();
     } catch (error) {
       showDashboardMessage(error.message || "Impossible de charger le dashboard.", true, true);
       return;
