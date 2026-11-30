@@ -216,9 +216,9 @@ test("Create menu fully blacks out the landing page and blocks background scroll
 test("Comfort stylesheet is loaded and precached with the app shell", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const worker = fs.readFileSync(path.join(__dirname, "../public/service-worker.js"), "utf8");
-  assert.match(html, /comfort\.css\?v=niyya-editorial-v6-20261129/);
-  assert.match(worker, /comfort\.css\?v=niyya-editorial-v6-20261129/);
-  assert.match(worker, /niyya-shell-v112/);
+  assert.match(html, /comfort\.css\?v=niyya-editorial-v7-20261130/);
+  assert.match(worker, /comfort\.css\?v=niyya-editorial-v7-20261130/);
+  assert.match(worker, /niyya-shell-v114/);
 });
 
 
@@ -249,7 +249,7 @@ test("Guest publication actions open the account or onboarding flow instead of s
 
 test("Personal profile badge flags are returned after a pseudonym change", () => {
   const routes = fs.readFileSync(path.join(__dirname, "../src/routes/community.routes.js"), "utf8");
-  assert.ok(routes.includes("RETURNING id,pseudonym,bio,created_at,pseudonym_changed_at,(pseudonym_changed_at+INTERVAL '30 days') AS next_pseudonym_change_at,is_official,is_verified,is_founder,(role='admin') AS is_admin"));
+  assert.ok(routes.includes("RETURNING id,pseudonym,bio,profile_avatar_url,created_at,pseudonym_changed_at,(pseudonym_changed_at+INTERVAL '30 days') AS next_pseudonym_change_at,is_official,is_verified,is_founder,(role='admin') AS is_admin"));
 });
 
 
@@ -308,5 +308,5 @@ test("Home and character catalog sections stay hidden until their navigation vie
   assert.match(html, /id="creator-studio" hidden/);
   assert.match(community, /visibleIds = view === "characters"[\s\S]*new Set\(\["discover", "character-categories", "creator-studio"\]\)/);
   assert.match(community, /else \{\s*selectNav\(item\);\s*openCommunity\(\);\s*\}/);
-  assert.match(worker, /niyya-shell-v112/);
+  assert.match(worker, /niyya-shell-v114/);
 });
