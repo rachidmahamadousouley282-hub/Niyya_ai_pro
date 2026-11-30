@@ -84,7 +84,7 @@ test("Community feed and member discovery include official verification flags", 
 
 test("Profile PATCH returns identity flags needed to preserve badges immediately", () => {
   const source = fs.readFileSync(path.join(__dirname, "../src/routes/community.routes.js"), "utf8");
-  assert.ok(source.includes("RETURNING id,pseudonym,bio,created_at,pseudonym_changed_at,(pseudonym_changed_at+INTERVAL '30 days') AS next_pseudonym_change_at,is_official,is_verified,is_founder,(role='admin') AS is_admin"));
+  assert.ok(source.includes("RETURNING id,pseudonym,bio,profile_avatar_url,created_at,pseudonym_changed_at,(pseudonym_changed_at+INTERVAL '30 days') AS next_pseudonym_change_at,is_official,is_verified,is_founder,(role='admin') AS is_admin"));
   assert.ok(source.includes("Ce pseudo est déjà utilisé. Choisis-en un autre."));
   assert.match(source,/pseudonym_changed_at<=NOW\(\)-INTERVAL '30 days'/);
   assert.match(source,/pseudonym_change_cooldown/);
