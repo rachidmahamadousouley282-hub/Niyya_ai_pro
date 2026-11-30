@@ -38,7 +38,7 @@ test("The app cache version is advanced when shell assets change", () => {
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
   assert.ok(admin.includes("admin.css?v=niyya-direction-v4-20261130"));
-  assert.match(admin, /admin\.js\?v=niyya-direction-v4-20261130/);
+  assert.match(admin, /admin\.js\?v=niyya-direction-v5-20261130/);
 });
 
 
