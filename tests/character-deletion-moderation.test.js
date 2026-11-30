@@ -47,7 +47,7 @@ test("Deletion moderation query pins the decision parameter to explicit SQL type
   const start = route.indexOf('router.patch("/:characterId/deletion-moderation"');
   const end = route.indexOf("// PATCH /api/characters/:characterId/avatar-moderation", start);
   const decision = route.slice(start, end);
-  assert.ok(decision.includes("deletion_status=$2::varchar"));
+  assert.ok(decision.includes("deletion_status=$2::text"));
   assert.ok(decision.includes("$2::text='approved'"));
   assert.ok(!/\\$2(?!::)/.test(decision));
 });
