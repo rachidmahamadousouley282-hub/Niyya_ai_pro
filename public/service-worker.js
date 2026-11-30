@@ -55,9 +55,14 @@ self.addEventListener("fetch", event => {
     // Refresh it for the next launch; never cache API data or personal content.
     const refresh = fetch(request, { cache: "no-store" }).then(async response => {
       if (response.ok && response.type === "basic") {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put("/index.html", response.clone());
-        await cache.put("/", response.clone());
+        const contentType = response.headers.get("content-type") || "";
+        const html = contentType.includes("text/html") ? await response.clone().text() : "";
+        // Do not replace the saved app shell with a hosting-provider splash or error page.
+        if (html.includes("<title>NIYYA.ai") && html.includes('class="app-shell"')) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put("/index.html", response.clone());
+          await cache.put("/", response.clone());
+        }
       }
       return response;
     });
