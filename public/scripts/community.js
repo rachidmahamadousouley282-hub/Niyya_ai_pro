@@ -768,6 +768,11 @@
           wrap.append(back);
           const top=el("div","community-profile-hero");
           const avatar=el("div","community-profile-avatar",initials(p.pseudonym));
+          if(p.profile_avatar_url){
+            const portrait=el("img","community-profile-avatar-image");
+            portrait.src=p.profile_avatar_url;portrait.alt="Photo de profil de "+(p.pseudonym||"ce membre");portrait.loading="lazy";
+            avatar.replaceChildren(portrait);
+          }
           const info=el("div","community-profile-info");
           const profileName = el("div", "community-profile-name-line");
           appendNameWithBadge(profileName, p.pseudonym, p.is_official, p.is_verified, p.is_founder, p.is_admin);
