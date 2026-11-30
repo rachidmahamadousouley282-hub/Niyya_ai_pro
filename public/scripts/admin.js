@@ -212,7 +212,7 @@
       const image = new Image();
       image.onload = () => {
         URL.revokeObjectURL(objectUrl);
-        const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
+        const scale = Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight));
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
         canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -222,8 +222,8 @@
         const qualities = [0.82, 0.72, 0.62, 0.52];
         const encode = index => canvas.toBlob(blob => {
           if (!blob) return reject(new Error("Impossible de compresser cette image."));
-          if (blob.size > 190 * 1024 && index < qualities.length - 1) return encode(index + 1);
-          if (blob.size > 190 * 1024) return reject(new Error("Cette photo est trop lourde. Essaie une image plus simple."));
+          if (blob.size > 60 * 1024 && index < qualities.length - 1) return encode(index + 1);
+          if (blob.size > 60 * 1024) return reject(new Error("Cette photo est trop lourde. Essaie une image plus simple."));
           const reader = new FileReader();
           reader.onload = () => resolve(String(reader.result || ""));
           reader.onerror = () => reject(new Error("Impossible de lire cette image."));
