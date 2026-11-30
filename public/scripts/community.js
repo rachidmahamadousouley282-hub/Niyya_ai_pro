@@ -478,8 +478,8 @@
         trigger.append(avatar,prompt,triggerAction);
         const helper = el("div","community-composer-quick-actions");
         helper.append(
-          el("span","community-composer-quick-item","▧  Photo"),
-          el("span","community-composer-quick-item","✦  Création")
+          el("span","community-composer-quick-item","▧"),
+          el("span","community-composer-quick-item","✦")
         );
         const form = el("form","community-post-form");
         form.hidden = true;
