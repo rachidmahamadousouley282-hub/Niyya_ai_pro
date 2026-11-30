@@ -476,11 +476,6 @@
         const prompt = el("span","community-composer-prompt","Quoi de neuf dans ton univers ?");
         const triggerAction = el("span","community-composer-action","Publier");
         trigger.append(avatar,prompt,triggerAction);
-        const helper = el("div","community-composer-quick-actions");
-        helper.append(
-          el("span","community-composer-quick-item","▧"),
-          el("span","community-composer-quick-item","✦")
-        );
         const form = el("form","community-post-form");
         form.hidden = true;
         const textarea = el("textarea","community-textarea");
@@ -555,7 +550,7 @@
           }catch(error){status.textContent=error.message;}
           finally{submit.disabled=false;}
         });
-        card.append(trigger,helper,form);
+        card.append(trigger,form);
         return card;
       }
 
