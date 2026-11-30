@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function compressProfileAvatar(file) {
-    if (!file || !/^image\\/(jpeg|png|webp)$/i.test(file.type) || file.size > 8 * 1024 * 1024) {
+    if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > 8 * 1024 * 1024) {
       throw new Error("Choisis une image JPG, PNG ou WebP de moins de 8 Mo.");
     }
     return new Promise((resolve, reject) => {
