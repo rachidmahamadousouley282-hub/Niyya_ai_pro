@@ -40,9 +40,9 @@ async function requireFounder(req, res, next) {
       req.teamRole = "founder";
       return next();
     }
-    return res.status(403).json({ error: "Cette action est réservée au fondateur de NIYYA." });
+    return res.status(403).json({ error: "Cette action est réservée au fondateur de CHARIT.AI." });
   } catch (error) {
-    console.error("Vérification équipe NIYYA:", error.message);
+    console.error("Vérification équipe CHARIT.AI:", error.message);
     return res.status(500).json({ error: "Impossible de vérifier les autorisations de l'équipe." });
   }
 }
@@ -51,14 +51,14 @@ router.get("/me", requireAuth, async (req, res) => {
   try {
     const member = await getMembership(req.user.id);
     const teamRole = req.user.role === "admin" ? "founder" : member?.team_role || null;
-    if (!teamRole) return res.status(403).json({ error: "Ce compte ne fait pas partie de l'équipe NIYYA." });
+    if (!teamRole) return res.status(403).json({ error: "Ce compte ne fait pas partie de l'équipe CHARIT.AI." });
     return res.json({
       success: true,
       member: { id: req.user.id, email: req.user.email || null, role: teamRole },
       canManageTeam: teamRole === "founder"
     });
   } catch (error) {
-    console.error("Espace équipe NIYYA:", error.message);
+    console.error("Espace équipe CHARIT.AI:", error.message);
     return res.status(500).json({ error: "Impossible de charger ton espace équipe." });
   }
 });
@@ -72,7 +72,7 @@ router.get("/members", requireAuth, requireFounder, async (req, res) => {
     );
     return res.json({ success: true, members: result.rows });
   } catch (error) {
-    console.error("Liste équipe NIYYA:", error.message);
+    console.error("Liste équipe CHARIT.AI:", error.message);
     return res.status(500).json({ error: "Impossible de charger les membres de l'équipe." });
   }
 });
@@ -87,7 +87,7 @@ router.get("/invitations", requireAuth, requireFounder, async (req, res) => {
     );
     return res.json({ success: true, invitations: result.rows });
   } catch (error) {
-    console.error("Invitations équipe NIYYA:", error.message);
+    console.error("Invitations équipe CHARIT.AI:", error.message);
     return res.status(500).json({ error: "Impossible de charger les invitations." });
   }
 });
@@ -166,7 +166,7 @@ router.post("/invitations/accept", requireAuth, sameOrigin, async (req, res) => 
       [req.user.id, req.user.id, JSON.stringify({ role: invite.team_role })]
     );
     await client.query("COMMIT");
-    return res.status(200).json({ success: true, role: invite.team_role, message: "Bienvenue dans l'équipe NIYYA." });
+    return res.status(200).json({ success: true, role: invite.team_role, message: "Bienvenue dans l'équipe CHARIT.AI." });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     console.error("Acceptation invitation équipe:", error.message);
