@@ -244,7 +244,11 @@
       if (typeof value !== "string" || value.startsWith("community-user:")) return value;
       const language = window.NiyyaI18n?.getLanguage?.() || "fr";
       const dictionary = communityTranslations[language];
-      if (communitySharedTranslations[language]?.[value]) return communitySharedTranslations[language][value];
+      const shared = communitySharedTranslations[language] || {};
+      if (shared[value]) return shared[value];
+      for (const [prefix, translatedPrefix] of Object.entries(shared)) {
+        if (prefix.endsWith(" ") && value.startsWith(prefix)) return translatedPrefix + value.slice(prefix.length);
+      }
       if (!dictionary) return value;
       if (dictionary[value]) return dictionary[value];
       if (language === "en") {
