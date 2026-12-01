@@ -53,6 +53,16 @@
         <div id="image-post-queue" class="admin-image-queue" aria-live="polite"><p class="admin-report-empty">Chargement des images…</p></div>
       </section>
 
+      <section class="admin-panel" id="member-badge-management">
+        <div class="admin-panel-heading"><div><span class="eyebrow">COMMUNAUTÉ · DISTINCTIONS</span><h2>Gestion des badges spéciaux</h2></div></div>
+        <p class="admin-footnote">Attribue ou retire manuellement un badge public. Cette distinction est indépendante de la validation du compte et de l’abonnement VIP.</p>
+        <form id="member-badge-search-form" class="admin-badge-search">
+          <input id="member-badge-search" type="search" minlength="2" maxlength="30" placeholder="Rechercher un pseudo…" aria-label="Rechercher un membre par pseudo" required>
+          <button type="submit" class="admin-export">Rechercher</button>
+        </form>
+        <div id="member-badge-results" class="admin-badge-results" aria-live="polite"><p class="admin-report-empty">Recherche un membre pour gérer son badge.</p></div>
+        <div id="member-badge-history" class="admin-badge-history"></div>
+      </section>
       <section class="admin-panel">
         <div class="admin-panel-heading"><div><span class="eyebrow">VUE D’ENSEMBLE</span><h2>Statistiques globales de CHARIT.AI</h2></div></div>
         <div class="admin-metrics admin-global-metrics">
