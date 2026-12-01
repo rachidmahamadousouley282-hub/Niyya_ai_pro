@@ -30,7 +30,7 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /visibilitychange/);
 });
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "niyya-shell-v118"/);
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v1"/);
   assert.ok(html.includes("/scripts/app.js?v=account-avatar-v5-20261130"));
   assert.ok(html.includes("/scripts/community.js?v=profile-avatars-v7-20261130"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
@@ -91,7 +91,7 @@ test("The refreshed landing page keeps real discovery and character creation act
 });
 
 
-test("Community characters are not mislabeled as official NIYYA characters", () => {
+test("Community characters are not mislabeled as official CHARIT.AI characters", () => {
   const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
   const i18n = fs.readFileSync(path.join(root, "public/scripts/i18n.js"), "utf8");
   assert.match(app, /character\.creator_pseudonym === "NIYYA\.ai"/);
