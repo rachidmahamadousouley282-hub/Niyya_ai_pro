@@ -7,6 +7,7 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
+const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
 const serviceWorker = fs.readFileSync(path.join(root, "public/service-worker.js"), "utf8");
 const admin = fs.readFileSync(path.join(root, "public/admin.html"), "utf8");
 
@@ -29,9 +30,13 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /setInterval\([\s\S]*?120000/);
   assert.match(app, /visibilitychange/);
 });
+test("The create publication option uses a pencil icon", () => {
+  assert.ok(app.includes('makeChoice("✎", "Nouvelle publication"'));
+});
+
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v4"/);
-  assert.ok(html.includes("/scripts/app.js?v=trending-community-signals-v3"));
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v5"/);
+  assert.ok(html.includes("/scripts/app.js?v=create-publication-pencil-v1"));
   assert.ok(html.includes("/scripts/community.js?v=feed-rotation-special-badges-v2"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
 });
@@ -135,7 +140,7 @@ test("Typing a discovery search filters the category row without moving the disc
   assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.ok(html.includes("app.js?v=trending-community-signals-v3"));
+  assert.ok(html.includes("app.js?v=create-publication-pencil-v1"));
 });
 
 

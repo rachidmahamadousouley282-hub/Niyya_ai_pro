@@ -1666,7 +1666,7 @@ function openCreateMenu() {
     sheet.append(
       handle, heading,
       makeChoice("✦", "Créer un personnage", "Imaginer et configurer un nouveau personnage", () => openCreator()),
-      makeChoice("▤", "Nouvelle publication", "Partager un texte ou une image avec la communauté", () => {
+      makeChoice("✎", "Nouvelle publication", "Partager un texte ou une image avec la communauté", () => {
         setActiveNav("#community");
         window.location.hash = "community";
         window.addEventListener("niyya:community-ready", () => {
