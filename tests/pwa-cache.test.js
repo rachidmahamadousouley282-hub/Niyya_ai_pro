@@ -94,7 +94,7 @@ test("The refreshed landing page keeps real discovery and character creation act
 test("Community characters are not mislabeled as official CHARIT.AI characters", () => {
   const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
   const i18n = fs.readFileSync(path.join(root, "public/scripts/i18n.js"), "utf8");
-  assert.match(app, /character\.creator_pseudonym === "NIYYA\.ai"/);
+  assert.match(app, /character\.creator_pseudonym === "CHARIT\.AI"/);
   assert.match(app, /isOfficialCharacter \? t\("officialTag"\) : t\("communityCharacterTag"\)/);
   assert.match(app, /isOfficialCharacter \? "CHARIT.AI ORIGINAL" : t\("communityArtLabel"\)/);
   for (const label of ["communityCharacterTag", "communityArtLabel"]) {
