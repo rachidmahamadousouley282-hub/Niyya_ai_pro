@@ -223,7 +223,6 @@
       "Profil du membre":"Perfil do membro","Ce membre n'a pas encore ajouté de présentation.":"Este membro ainda não adicionou uma apresentação.",
       "Actualiser":"Atualizar"
     };
-    const localizeCommunityText = value => {
     const communitySharedTranslations = {
       en: {
         "Partage quelque chose":"Share something","Créer un compte ou se connecter":"Create an account or sign in","Retirer":"Remove","Charger la suite":"Load more","Privé":"Private","Découvrir ce personnage":"Discover this character","← Retour":"← Back","Personnages publics":"Public characters","Aucun personnage public pour le moment.":"No public characters yet.","Chargement de la liste…":"Loading the list…","Chargement des notifications…":"Loading notifications…","Ton activité":"Your activity","Images en attente de validation":"Images awaiting approval","Ces images ne sont pas visibles dans le fil public tant qu’elles ne sont pas validées.":"These images will not appear in the public feed until approved.","Chargement des images…":"Loading images…","Aucune image en attente. La file de modération est à jour.":"No images awaiting approval. The review queue is up to date.","Aucune image en attente.":"No images awaiting approval.","Approuver":"Approve","Refuser":"Reject","Voir le profil":"View profile","Charger plus de membres":"Load more members","CHARIT.AI · TON ESPACE":"CHARIT.AI · YOUR SPACE"
