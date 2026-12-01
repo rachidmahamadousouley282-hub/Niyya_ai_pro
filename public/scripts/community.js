@@ -316,7 +316,28 @@
       badge.setAttribute("viewBox", "0 0 24 24");
       badge.setAttribute("class", "community-admin-badge");
       badge.setAttribute("role", "img");
-      badge.setAttribute("aria-label", "Compte reconnu par CHARIT.AI");
+      badge.setAttribute("aria-label", "Administrateur CHARIT.AI");
+      const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      shape.setAttribute("d", "M12 2 20 5v6c0 5-3.3 8.8-8 11-4.7-2.2-8-6-8-11V5Z");
+      shape.setAttribute("fill", "#596579");
+      const mark = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      mark.setAttribute("d", "M8.2 15.8 12 8l3.8 7.8M9.6 13.1h4.8");
+      mark.setAttribute("fill", "none");
+      mark.setAttribute("stroke", "#fff");
+      mark.setAttribute("stroke-width", "1.8");
+      mark.setAttribute("stroke-linecap", "round");
+      mark.setAttribute("stroke-linejoin", "round");
+      badge.append(shape, mark);
+      return badge;
+    };
+    const specialMemberBadge = badgeKey => {
+      if (badgeKey !== "special") return null;
+      const badge = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      badge.setAttribute("viewBox", "0 0 24 24");
+      badge.setAttribute("class", "community-special-member-badge");
+      badge.setAttribute("role", "img");
+      badge.setAttribute("aria-label", "Badge CHARIT.AI attribué par la direction");
+      badge.setAttribute("title", "Badge CHARIT.AI");
       const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
       shape.setAttribute("d", "M12 1.8 14.7 4l3.5-.1 1.1 3.3 2.8 2.1-1.1 3.3 1.1 3.3-2.8 2.1-1.1 3.3-3.5-.1L12 23l-2.7-2.2-3.5.1-1.1-3.3-2.8-2.1L3 12.2 1.9 8.9l2.8-2.1 1.1-3.3 3.5.1Z");
       shape.setAttribute("fill", "#2588F5");
@@ -330,7 +351,6 @@
       badge.append(shape, tick);
       return badge;
     };
-    const specialMemberBadge = badgeKey => { if (badgeKey !== 'special') return null; const badge = el('span','community-special-member-badge','✦'); badge.setAttribute('role','img'); badge.setAttribute('aria-label','Badge spécial CHARIT.AI'); badge.title='Membre distingué CHARIT.AI'; return badge; };
     const appendNameWithBadge = (parent, name, isOfficial, isVerified, isFounder, isAdmin, specialBadge) => {
       const line = el("span", "community-name-line");
       line.append(el("strong", "", name || "Membre CHARIT.AI"));

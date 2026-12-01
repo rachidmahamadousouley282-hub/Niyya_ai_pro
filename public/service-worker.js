@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "charit-ai-shell-v7";
+const CACHE_NAME = "charit-ai-shell-v11";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -10,17 +10,17 @@ const SHELL_URLS = [
   "/styles/main.css?v=niyya-workspace-nav-v3-20261129",
   "/styles/components.css?v=niyya-workspace-nav-v3-20261129",
   "/styles/responsive.css?v=responsive-safe-area-v1-20261127",
-  "/scripts/i18n.js?v=charit-ai-i18n-v1-20261201",
+  "/scripts/i18n.js?v=public-i18n-v2-20261201",
   "/scripts/api.js?v=character-delete-api-v1-20261129",
   "/scripts/analytics.js?v=site-traffic-v1-20261127",
   "/scripts/onboarding.js?v=charit-ai-onboarding-v1-20261201",
   "/scripts/navigation.js?v=charit-ai-nav-v1-20261201",
-  "/scripts/app.js?v=navigation-active-state-v1",
-  "/styles/community.css?v=member-badges-feed-rotation-v1",
+  "/scripts/app.js?v=public-ui-i18n-v5-badges",
+  "/styles/community.css?v=charit-blue-member-badge-v2",
   "/styles/home.css?v=charit-ai-brand-v3-20261201",
   "/styles/experience.css?v=niyya-workspace-nav-v1-20261128",
   "/styles/comfort.css?v=niyya-editorial-v7-20261130",
-  "/scripts/community.js?v=feed-rotation-special-badges-v2",
+  "/scripts/community.js?v=feed-rotation-blue-member-badges-v3",
   "/scripts/pwa.js?v=charit-ai-pwa-v1-20261201"
 ];
 

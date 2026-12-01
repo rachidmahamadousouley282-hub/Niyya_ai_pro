@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
+    if (text !== undefined) node.textContent = window.NiyyaI18n?.translateText?.(text) || text;
     return node;
   }
 
@@ -174,12 +174,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const updatedLabel = document.getElementById("trending-updated");
       const updatedAt = data.updated_at ? new Date(data.updated_at) : new Date();
       if (updatedLabel && !Number.isNaN(updatedAt.getTime())) {
-        updatedLabel.textContent = "Actualisé à " + updatedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        const stamp = "Actualisé à " + updatedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        updatedLabel.textContent = window.NiyyaI18n?.translateText?.(stamp) || stamp;
       }
       renderTrending();
     } catch (error) {
       const updatedLabel = document.getElementById("trending-updated");
-      if (updatedLabel) updatedLabel.textContent = "Actualisation momentanément indisponible";
+      if (updatedLabel) updatedLabel.textContent = window.NiyyaI18n?.translateText?.("Actualisation momentanément indisponible") || "Actualisation momentanément indisponible";
       console.warn("Actualisation des tendances indisponible :", error.message);
       rail.replaceChildren(element("p", "trending-empty", "Les tendances sont momentanément indisponibles."));
     }
@@ -960,12 +961,16 @@ document.addEventListener("DOMContentLoaded", () => {
       if (account?.is_founder) line.append(makeSvg("community-founder-badge", "Créateur de CHARIT.AI",
         "M12 1.8 21 5v6.1c0 5.3-3.6 9.1-9 11.1-5.4-2-9-5.8-9-11.1V5Z", "#D9A441",
         "m6.8 9 3.1 2.7L12 7.2l2.1 4.5L17.2 9l-1 7H7.8Z", "#172033"));
-      if (account?.is_admin) line.append(makeSvg("community-admin-badge", "Compte reconnu par CHARIT.AI",
-        "M12 1.8 14.7 4l3.5-.1 1.1 3.3 2.8 2.1-1.1 3.3 1.1 3.3-2.8 2.1-1.1 3.3-3.5-.1L12 23l-2.7-2.2-3.5.1-1.1-3.3-2.8-2.1L3 12.2 1.9 8.9l2.8-2.1 1.1-3.3 3.5.1Z", "#d51f36",
-        "m7.5 12.2 3 3 6.2-6.4", "#fff"));
-      else if (account?.is_official || account?.is_verified) line.append(makeSvg("community-verified-badge",
+      if (account?.is_admin) line.append(makeSvg("community-admin-badge", "Administrateur CHARIT.AI",
+        "M12 2 20 5v6c0 5-3.3 8.8-8 11-4.7-2.2-8-6-8-11V5Z", "#596579",
+        "M8.2 15.8 12 8l3.8 7.8M9.6 13.1h4.8", "#fff"));
+      if (account?.is_official || account?.is_verified) line.append(makeSvg("community-verified-badge",
         account?.is_official ? "Compte officiel CHARIT.AI" : "Identité vérifiée",
-        "M12 1.8 14.7 4l3.5-.1 1.1 3.3 2.8 2.1-1.1 3.3 1.1 3.3-2.8 2.1-1.1 3.3-3.5-.1L12 23l-2.7-2.2-3.5.1-1.1-3.3-2.8-2.1L3 12.2 1.9 8.9l2.8-2.1 1.1-3.3 3.5.1Z", "#d51f36",
+        "M12 1.8 14.7 4l3.5-.1 1.1 3.3 2.8 2.1-1.1 3.3 1.1 3.3-2.8 2.1-1.1 3.3-3.5-.1L12 23l-2.7-2.2-3.5.1-1.1-3.3-2.8-2.1L3 12.2 1.9 8.9l2.8-2.1 1.1-3.3 3.5.1Z", "#2588F5",
+        "m7.5 12.2 3 3 6.2-6.4", "#fff"));
+      if (account?.special_badge === "special") line.append(makeSvg("community-special-member-badge",
+        "Badge CHARIT.AI attribué par la direction",
+        "M12 1.8 14.7 4l3.5-.1 1.1 3.3 2.8 2.1-1.1 3.3 1.1 3.3-2.8 2.1-1.1 3.3-3.5-.1L12 23l-2.7-2.2-3.5.1-1.1-3.3-2.8-2.1L3 12.2 1.9 8.9l2.8-2.1 1.1-3.3 3.5.1Z", "#2588F5",
         "m7.5 12.2 3 3 6.2-6.4", "#fff"));
       return line;
     };
