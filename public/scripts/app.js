@@ -155,7 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
       info.append(element("span", "trending-metrics", Number(character.total_users || 0).toLocaleString() + " comptes au total"));
       info.append(element("span", "trending-metrics", Number(character.messages_7d || 0).toLocaleString() + " messages · 7 j"));
       info.append(element("span", "trending-metrics", Number(character.users_7d||0).toLocaleString() + " membres · " + Number(character.favorites_7d||0).toLocaleString() + " favoris"));
-      if (Number(character.community_posts_7d||0)+Number(character.community_likes_7d||0)+Number(character.community_comments_7d||0)>0) info.append(element("span", "trending-metrics", Number(character.community_posts_7d||0).toLocaleString()+" publications · "+Number(character.community_likes_7d||0).toLocaleString()+" j’aime · "+Number(character.community_comments_7d||0).toLocaleString()+" commentaires · 7 j"));
+      if (Number(character.community_posts_7d||0)+Number(character.community_likes_7d||0)+Number(character.community_comments_7d||0)+Number(character.community_shares_7d||0)>0) info.append(element("span", "trending-metrics", Number(character.community_posts_7d||0).toLocaleString()+" publications · "+Number(character.community_likes_7d||0).toLocaleString()+" j’aime · "+Number(character.community_comments_7d||0).toLocaleString()+" commentaires · "+Number(character.community_shares_7d||0).toLocaleString()+" partages · 7 j"));
       if (character.growth_pct !== null && character.growth_pct > 0)
         info.append(element("span", "trending-growth", "↗ +" + character.growth_pct + "%"));
       card.append(rank, art, info);
