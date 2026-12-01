@@ -8,7 +8,7 @@ const { requireAuth } = require("../middleware/auth.middleware");
 const router = express.Router();
 
 router.patch("/official-profile-avatar", requireAuth, async (req, res) => {
-  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI.ai." });
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI." });
   const body = req.body || {};
   const hasAvatar = Object.prototype.hasOwnProperty.call(body, "profileAvatarData");
   const removeAvatar = body.removeProfileAvatar === true;
@@ -31,7 +31,7 @@ router.patch("/official-profile-avatar", requireAuth, async (req, res) => {
 
 const SYSTEM_CHARACTER_CATEGORIES = new Set(["original", "anime", "fantasy", "mystery", "comedy", "friendship", "adventure", "science-fiction"]);
 router.get("/system-characters", requireAuth, async (req, res) => {
-  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI.ai." });
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI." });
   try {
     const result = await query(`SELECT id, name, tagline, category, avatar_url, created_at, updated_at FROM public.characters WHERE is_system = TRUE AND status = 'active' ORDER BY category ASC, name ASC`);
     return res.status(200).json({ success: true, characters: result.rows });
@@ -41,7 +41,7 @@ router.get("/system-characters", requireAuth, async (req, res) => {
   }
 });
 router.patch("/system-characters/:id", requireAuth, async (req, res) => {
-  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI.ai." });
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI." });
   const id = req.params.id;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return res.status(400).json({ error: "Identifiant de personnage invalide." });
   const category = req.body?.category, avatarData = req.body?.avatarData, removeAvatar = req.body?.removeAvatar === true;
@@ -63,7 +63,7 @@ router.patch("/system-characters/:id", requireAuth, async (req, res) => {
 
 router.get("/character-analytics", requireAuth, async (req, res) => {
   if (req.user.role !== "admin") {
-    return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI.ai." });
+    return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI." });
   }
 
   const requestedDays = Number(req.query.days || 30);
@@ -157,7 +157,7 @@ router.get("/character-analytics", requireAuth, async (req, res) => {
 });
 
 router.get("/platform-analytics", requireAuth, async (req, res) => {
-  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI.ai." });
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI." });
   const requestedDays = Number(req.query.days || 30);
   const days = [7, 30, 90].includes(requestedDays) ? requestedDays : 30;
   try {
@@ -239,7 +239,7 @@ router.get("/platform-analytics", requireAuth, async (req, res) => {
 });
 
 router.get("/site-traffic", requireAuth, async (req, res) => {
-  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI.ai." });
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI." });
   const requestedDays = Number(req.query.days || 30);
   const days = [7, 30, 90].includes(requestedDays) ? requestedDays : 30;
   try {
@@ -333,7 +333,7 @@ router.post("/official/announcements", requireAuth, async (req, res) => {
 
 router.get("/registrations", requireAuth, async (req, res) => {
   if (req.user.role !== "admin") {
-    return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI.ai." });
+    return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI." });
   }
   try {
     const result = await query(
@@ -354,7 +354,7 @@ router.get("/registrations", requireAuth, async (req, res) => {
 
 router.patch("/registrations/:id", requireAuth, async (req, res) => {
   if (req.user.role !== "admin") {
-    return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI.ai." });
+    return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI." });
   }
   const origin = req.get("origin");
   const host = req.get("host");
@@ -403,7 +403,7 @@ module.exports = router;
 
 router.get("/system-status", requireAuth, async (req, res) => {
   if (req.user.role !== "admin") {
-    return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI.ai." });
+    return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI." });
   }
   try {
     const activeName = String(process.env.AI_PROVIDER || providerEngine.DEFAULT_PROVIDER).trim().toLowerCase();
