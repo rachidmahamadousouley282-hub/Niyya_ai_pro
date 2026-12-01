@@ -76,7 +76,7 @@ app.use("/api/auth", (req, res, next) => {
 app.get("/api/health", (req, res) => {
   return res.status(200).json({
     status: "ok",
-    application: "CHARIT.AI.ai V2",
+    application: "CHARIT.AI V2",
     message: "Le serveur fonctionne."
   });
 });
