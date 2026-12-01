@@ -37,7 +37,7 @@
       announcementBody.value = "";
       announcementCount.textContent = "0 / 600";
       clearAnnouncementImage();
-      announcementFeedback.textContent = "Publication envoyée sur NIYYA Officiel.";
+      announcementFeedback.textContent = "Publication envoyée sur CHARIT.AI Officiel.";
       loadOfficialAnnouncements();
     } catch (error) {
       announcementFeedback.textContent = error.message || "Erreur de publication.";
@@ -63,7 +63,7 @@
     try{
       const r=await fetch("/api/admin/support/tickets/"+encodeURIComponent(id),{credentials:"same-origin",headers:{Accept:"application/json"},cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Impossible d’ouvrir la demande.");
       box.replaceChildren();const title=document.createElement("h3");title.textContent=d.ticket.subject;const meta=document.createElement("p");meta.className="admin-report-meta";meta.textContent=(d.ticket.member_name||"Membre")+" · "+new Date(d.ticket.created_at).toLocaleString("fr-FR");const messages=document.createElement("div");messages.className="admin-support-messages";
-      d.messages.forEach(m=>{const card=document.createElement("article");card.className="admin-support-message "+m.sender_role;const who=document.createElement("strong");who.textContent=m.sender_role==="admin"?"Équipe NIYYA":(m.sender_name||"Membre");const body=document.createElement("p");body.textContent=m.body;const date=document.createElement("small");date.textContent=new Date(m.created_at).toLocaleString("fr-FR");card.append(who,body,date);messages.append(card);});
+      d.messages.forEach(m=>{const card=document.createElement("article");card.className="admin-support-message "+m.sender_role;const who=document.createElement("strong");who.textContent=m.sender_role==="admin"?"Équipe CHARIT.AI":(m.sender_name||"Membre");const body=document.createElement("p");body.textContent=m.body;const date=document.createElement("small");date.textContent=new Date(m.created_at).toLocaleString("fr-FR");card.append(who,body,date);messages.append(card);});
       const controls=document.createElement("div");controls.className="admin-support-controls";const select=document.createElement("select");select.setAttribute("aria-label","Statut de la demande");[["open","En attente"],["in_progress","En cours"],["resolved","Résolue"],["closed","Clôturée"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;o.selected=v===d.ticket.status;select.append(o);});
       const save=document.createElement("button");save.type="button";save.className="admin-export";save.textContent="Enregistrer le statut";save.addEventListener("click",async()=>{save.disabled=true;try{const q=await fetch("/api/admin/support/tickets/"+encodeURIComponent(id),{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({status:select.value})});const x=await q.json().catch(()=>({}));if(!q.ok)throw new Error(x.error||"Échec de mise à jour.");await loadSupportTickets();await openSupportTicket(id);}catch(e){feedback.textContent=e.message;}finally{save.disabled=false;}});controls.append(select,save);
       const form=document.createElement("form");form.className="admin-support-reply";const area=document.createElement("textarea");area.rows=4;area.maxLength=5000;area.minLength=2;area.required=true;area.placeholder="Répondre au membre…";area.disabled=d.ticket.status==="closed";const send=document.createElement("button");send.type="submit";send.className="admin-export";send.textContent="Envoyer la réponse";send.disabled=d.ticket.status==="closed";const feedback=document.createElement("p");feedback.className="admin-report-feedback";feedback.setAttribute("role","status");form.append(area,send,feedback);form.addEventListener("submit",async e=>{e.preventDefault();send.disabled=true;try{const q=await fetch("/api/admin/support/tickets/"+encodeURIComponent(id)+"/messages",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({body:area.value})});const x=await q.json().catch(()=>({}));if(!q.ok)throw new Error(x.error||"Échec de l’envoi.");await loadSupportTickets();await openSupportTicket(id);}catch(e){feedback.textContent=e.message;}finally{send.disabled=false;}});
@@ -242,7 +242,7 @@
     preview.replaceChildren();
     if (source) {
       const image = document.createElement("img");
-      image.src = source; image.alt = "Photo du compte NIYYA"; image.loading = "lazy";
+      image.src = source; image.alt = "Photo du compte CHARIT.AI"; image.loading = "lazy";
       preview.append(image);
     } else preview.textContent = (adminProfileName?.textContent || "N").slice(0, 1).toUpperCase();
   }
@@ -260,7 +260,7 @@
       const { response, data } = await requestJson("/api/community/official");
       if (!response.ok) throw new Error(data.error || "Impossible de charger le profil direction.");
       adminProfileAvatarCurrent = data.account?.profile_avatar_url || null;
-      adminProfileName.textContent = data.account?.pseudonym || "Compte NIYYA";
+      adminProfileName.textContent = data.account?.pseudonym || "Compte CHARIT.AI";
       paintAdminProfileAvatar(adminProfileAvatarCurrent);
       adminProfileRemove.hidden = !adminProfileAvatarCurrent;
       adminProfileStatus.textContent = "Photo du compte officiel synchronisée.";
@@ -302,7 +302,7 @@
       paintAdminProfileAvatar(adminProfileAvatarCurrent);
       adminProfileRemove.hidden = false;
       adminProfileInput.value = "";
-      adminProfileStatus.textContent = "Photo du compte officiel NIYYA mise à jour.";
+      adminProfileStatus.textContent = "Photo du compte officiel CHARIT.AI mise à jour.";
     } catch (error) {
       adminProfileSave.disabled = false;
       adminProfileStatus.textContent = error.message;
@@ -827,12 +827,12 @@
       const { response, data } = await characterRequest;
       if (response.status === 401) {
         dashboard.hidden = true;
-        showDashboardMessage("Connecte-toi à ton compte NIYYA.ai, puis ouvre à nouveau ce tableau.", true, true);
+        showDashboardMessage("Connecte-toi à ton compte CHARIT.AI, puis ouvre à nouveau ce tableau.", true, true);
         return;
       }
       if (response.status === 403) {
         dashboard.hidden = true;
-        showDashboardMessage("Accès réservé aux comptes autorisés de la direction NIYYA.ai.", false, true);
+        showDashboardMessage("Accès réservé aux comptes autorisés de la direction CHARIT.AI.", false, true);
         return;
       }
       if (!response.ok) throw new Error(data.error || "Impossible de vérifier les accès au dashboard.");
@@ -1249,7 +1249,7 @@
   }
   async function loadSystemCharacters(){
     const box=document.getElementById("system-character-library-list");if(!box)return;
-    box.replaceChildren();const loading=document.createElement("p");loading.className="admin-report-empty";loading.textContent="Chargement des créations NIYYA…";box.append(loading);
+    box.replaceChildren();const loading=document.createElement("p");loading.className="admin-report-empty";loading.textContent="Chargement des créations CHARIT.AI…";box.append(loading);
     try{
       const response=await fetch("/api/admin/system-characters",{credentials:"same-origin",headers:{Accept:"application/json"},cache:"no-store"});
       const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Catalogue indisponible.");
