@@ -140,7 +140,7 @@ test("Personal account profile displays the founder and NIYYA recognition badges
   assert.match(profile, /account\?\.special_badge === "special"/);
   assert.match(profile, /"#2588F5"/);
   assert.match(profile, /Créateur de CHARIT\.AI/);
-  assert.match(profile, /Compte reconnu par CHARIT.AI/);
+  assert.match(profile, /Identité vérifiée/);
   assert.match(profile, /identityName\.replaceWith\(accountNameWithBadges\(profile\)\)/);
 });
 
@@ -244,7 +244,7 @@ test("Comfort stylesheet is loaded and precached with the app shell", () => {
   const worker = fs.readFileSync(path.join(__dirname, "../public/service-worker.js"), "utf8");
   assert.match(html, /comfort\.css\?v=niyya-editorial-v7-20261130/);
   assert.match(worker, /comfort\.css\?v=niyya-editorial-v7-20261130/);
-  assert.match(worker, /charit-ai-shell-v10/);
+  assert.match(worker, /charit-ai-shell-v12/);
 });
 
 
@@ -334,5 +334,5 @@ test("Home and character catalog sections stay hidden until their navigation vie
   assert.match(html, /id="creator-studio" hidden/);
   assert.match(community, /visibleIds = view === "characters"[\s\S]*new Set\(\["discover", "character-categories", "creator-studio"\]\)/);
   assert.match(community, /else \{\s*selectNav\(item\);\s*openCommunity\(\);\s*\}/);
-  assert.match(worker, /charit-ai-shell-v10/);
+  assert.match(worker, /charit-ai-shell-v12/);
 });
