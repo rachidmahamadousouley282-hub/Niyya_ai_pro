@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "charit-ai-shell-v2";
+const CACHE_NAME = "charit-ai-shell-v3";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -16,7 +16,7 @@ const SHELL_URLS = [
   "/scripts/onboarding.js?v=charit-ai-onboarding-v1-20261201",
   "/scripts/navigation.js?v=charit-ai-nav-v1-20261201",
   "/scripts/app.js?v=charit-ai-app-v1-20261201",
-  "/styles/community.css?v=profile-avatars-v5-20261130",
+  "/styles/community.css?v=member-avatars-v7-20261201",
   "/styles/home.css?v=charit-ai-brand-v3-20261201",
   "/styles/experience.css?v=niyya-workspace-nav-v1-20261128",
   "/styles/comfort.css?v=niyya-editorial-v7-20261130",
