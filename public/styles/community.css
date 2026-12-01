@@ -393,3 +393,7 @@
 
 .community-avatar { overflow:hidden; }
 .community-avatar-image { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+
+/* Member profile photos are shown anywhere a member identity appears. */
+.community-avatar-image,.community-notification-avatar-image,.community-composer-avatar-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.community-composer-avatar{overflow:hidden}
