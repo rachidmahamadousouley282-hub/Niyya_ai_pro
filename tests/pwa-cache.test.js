@@ -9,7 +9,7 @@ const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
 const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
 const serviceWorker = fs.readFileSync(path.join(root, "public/service-worker.js"), "utf8");
-const admin = fs.readFileSync(path.join(root, "public/admin.html"), "utf8");
+const admin = fs.readFileSync(path.join(root, "public/admin.html"), "utf8");\nconst team = fs.readFileSync(path.join(root, "public/team.html"), "utf8");\nconst support = fs.readFileSync(path.join(root, "public/support.html"), "utf8");
 
 test("The service worker precaches the exact CSS and JS URLs used by the app", () => {
   assert.ok(html.includes('rel="canonical" href="https://charit-ai.onrender.com/"'));
@@ -233,4 +233,14 @@ test("Public shell language catalogue covers six languages and keeps private pag
   assert.match(i18n, /document\.documentElement\.dir = current === "ar" \? "rtl" : "ltr"/);
   assert.match(html, /i18n\.js\?v=public-i18n-v2-20261201/);
   assert.match(html, /app\.js\?v=public-ui-i18n-v4/);
+});
+
+test("The public support page follows the saved language while private workspaces stay French-only", () => {
+  const supportI18n = fs.readFileSync(path.join(root, "public/scripts/public-pages-i18n.js"), "utf8");
+  const supportScript = fs.readFileSync(path.join(root, "public/scripts/support.js"), "utf8");
+  assert.match(support, /public-pages-i18n\.js\?v=support-i18n-v1/);
+  assert.match(supportScript, /window\.PublicPageI18n/);
+  for (const language of ["fr", "en", "es", "ar", "de", "pt"]) assert.match(supportI18n, new RegExp(language + ": \\{"));
+  assert.doesNotMatch(admin, /public-pages-i18n/);
+  assert.doesNotMatch(team, /public-pages-i18n/);
 });
