@@ -873,36 +873,26 @@ document.addEventListener("DOMContentLoaded", () => {
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-labelledby", "niyya-vip-title");
-
     const header = element("div", "niyya-profile-header");
     const heading = element("div");
-    heading.append(element("span", "eyebrow", "ABONNEMENT"));
+    heading.append(element("span", "eyebrow", "CHARIT.AI VIP"));
     const close = element("button", "modal-close", "×");
-    close.type = "button"; close.setAttribute("aria-label", "Fermer");
-    const title = element("h2", "", "Offre VIP"); title.id = "niyya-vip-title";
-    heading.append(title); header.append(heading, close);
-
+    close.type = "button";
+    close.setAttribute("aria-label", window.NiyyaI18n?.translateText?.("Fermer") || "Fermer");
+    const title = element("h2", "", "Bientôt disponible");
+    title.id = "niyya-vip-title";
+    heading.append(title);
+    header.append(heading, close);
     const body = element("div", "niyya-profile-content");
     const plan = element("section", "niyya-vip-plan niyya-vip-featured");
-    const benefits = element("ul", "niyya-vip-benefits");
-    [
-      "Un quota de messages plus élevé, soumis à des règles d’utilisation raisonnable.",
-      "Un badge VIP distinctif affiché sur ton profil.",
-      "L’accès aux fonctionnalités premium au fur et à mesure de leur disponibilité."
-    ].forEach(benefit => benefits.append(element("li", "", benefit)));
-
     plan.append(
-      element("h3", "", "Les avantages"),
-      benefits,
       element("strong", "niyya-vip-price", "Bientôt disponible"),
-      element("p", "niyya-vip-note", "L’offre VIP arrive prochainement. Les tarifs et les modalités seront annoncés au lancement. Aucun paiement n’est possible pour le moment.")
+      element("p", "niyya-vip-note", "L’offre VIP sera bientôt disponible. Aucun paiement n’est possible pour le moment.")
     );
-
     body.append(plan);
     panel.append(header, body);
     modal.append(panel);
     document.body.append(modal);
-
     const dismiss = () => modal.remove();
     close.addEventListener("click", dismiss);
     modal.addEventListener("click", event => {
