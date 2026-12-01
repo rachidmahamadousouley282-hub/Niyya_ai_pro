@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const card = element("article", "character-card");
       card.dataset.category = character.category || "all";
       const art = element("div", "character-art art-" + ["one","two","three","four"][index % 4]);
-      const isOfficialCharacter = character.creator_pseudonym === "NIYYA.ai";
+      const isOfficialCharacter = character.creator_pseudonym === "CHARIT.AI";
       const label = element("span", "art-label",
         isOfficialCharacter ? "CHARIT.AI ORIGINAL" : t("communityArtLabel"));
       art.append(label);
