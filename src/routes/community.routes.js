@@ -503,7 +503,7 @@ router.get("/profiles/:userId/relations", optionalAuth, async(req,res)=>{
     const col=type==="followers"?"followed_user_id":"follower_user_id";
     const join=type==="followers"?"f.follower_user_id":"f.followed_user_id";
     const result=await query(
-      "SELECT u.id,u.pseudonym,u.bio,u.is_official,u.is_verified,u.is_founder,(u.role = 'admin') AS is_admin FROM public.community_follows f JOIN public.users u ON u.id="+join+
+      "SELECT u.id,u.pseudonym,u.bio,u.profile_avatar_url,u.is_official,u.is_verified,u.is_founder,(u.role = 'admin') AS is_admin FROM public.community_follows f JOIN public.users u ON u.id="+join+
       " WHERE f."+col+"=$1 AND u.onboarded_at IS NOT NULL AND ($2 IS NULL OR NOT EXISTS(SELECT 1 FROM public.community_blocks b WHERE (b.blocker_user_id=$2 AND b.blocked_user_id=u.id) OR (b.blocker_user_id=u.id AND b.blocked_user_id=$2))) ORDER BY f.created_at DESC LIMIT 100",
       [target,req.user?req.user.id:null]);
     return res.json({success:true,members:result.rows,type});
@@ -555,7 +555,7 @@ router.get("/profiles/:userId/posts", optionalAuth, async (req,res) => {
   try {
     const viewer=req.user ? req.user.id : null;
     const result=await query(
-      "SELECT p.id,p.body,p.visibility,p.post_type,p.character_id,ch.name AS character_name,ch.tagline AS character_tagline,CASE WHEN ch.avatar_status='approved' THEN ch.avatar_url ELSE NULL END AS character_avatar_url,(p.media_data IS NOT NULL) AS has_image,p.media_mime,p.created_at,u.id AS author_id,u.pseudonym AS author_name,u.is_founder,"+
+      "SELECT p.id,p.body,p.visibility,p.post_type,p.character_id,ch.name AS character_name,ch.tagline AS character_tagline,CASE WHEN ch.avatar_status='approved' THEN ch.avatar_url ELSE NULL END AS character_avatar_url,(p.media_data IS NOT NULL) AS has_image,p.media_mime,p.created_at,u.id AS author_id,u.pseudonym AS author_name,u.profile_avatar_url AS author_avatar_url,u.is_founder,"+
       "(SELECT COUNT(*)::int FROM public.community_post_likes l WHERE l.post_id=p.id) AS like_count,"+
       "(SELECT COUNT(*)::int FROM public.community_comments c WHERE c.post_id=p.id AND c.status='published') AS comment_count,"+
       "(SELECT COUNT(*)::int FROM public.community_post_view_events v WHERE v.post_id=p.id) AS view_count,"+
@@ -600,7 +600,7 @@ router.get("/members", optionalAuth, async (req, res) => {
   try {
     const viewer = req.user ? req.user.id : null;
     const result = await query(
-      "SELECT u.id, u.pseudonym, u.bio, u.created_at, u.is_official, u.is_verified, u.is_founder, (u.role = 'admin') AS is_admin, " +
+      "SELECT u.id, u.pseudonym, u.bio, u.profile_avatar_url, u.created_at, u.is_official, u.is_verified, u.is_founder, (u.role = 'admin') AS is_admin, " +
       "(SELECT COUNT(*)::int FROM public.community_follows f WHERE f.followed_user_id = u.id) AS follower_count, " +
       "EXISTS (SELECT 1 FROM public.community_follows f WHERE f.follower_user_id = $3 AND f.followed_user_id = u.id) AS is_following " +
       "FROM public.users u WHERE u.onboarded_at IS NOT NULL AND u.pseudonym IS NOT NULL " +
@@ -621,7 +621,7 @@ router.get("/search", optionalAuth, async (req,res)=>{
   if(term.length<2) return res.json({success:true,profiles:[]});
   try{
     const result=await query(
-      "SELECT u.id,u.pseudonym,u.bio,u.is_official,u.is_verified,u.is_founder,(u.role = 'admin') AS is_admin,(SELECT COUNT(*)::int FROM public.community_follows f WHERE f.followed_user_id=u.id) AS follower_count, "+
+      "SELECT u.id,u.pseudonym,u.bio,u.profile_avatar_url,u.is_official,u.is_verified,u.is_founder,(u.role = 'admin') AS is_admin,(SELECT COUNT(*)::int FROM public.community_follows f WHERE f.followed_user_id=u.id) AS follower_count, "+
       "EXISTS(SELECT 1 FROM public.community_follows f WHERE f.follower_user_id=$2 AND f.followed_user_id=u.id) AS is_following "+
       "FROM public.users u WHERE u.onboarded_at IS NOT NULL AND u.pseudonym ILIKE $1 "+
       "AND ($2 IS NULL OR u.id <> $2) "+
@@ -656,7 +656,7 @@ router.get("/badges", requireAuth, async (req, res) => {
 router.get("/notifications", requireAuth, async(req,res)=>{
   try{
     const result=await query(
-      "SELECT n.id,n.event_type,n.created_at,n.read_at,n.post_id,n.character_id,u.id AS actor_id,CASE WHEN u.is_official THEN 'NIYYA OFFICIEL' ELSE u.pseudonym END AS actor_name,u.is_official AS actor_is_official,u.is_verified AS actor_is_verified "+
+      "SELECT n.id,n.event_type,n.created_at,n.read_at,n.post_id,n.character_id,u.id AS actor_id,CASE WHEN u.is_official THEN 'CHARIT.AI Officiel' ELSE u.pseudonym END AS actor_name,u.profile_avatar_url AS actor_profile_avatar_url,u.is_official AS actor_is_official,u.is_verified AS actor_is_verified "+
       "FROM public.community_notifications n LEFT JOIN public.users u ON u.id=n.actor_user_id "+
       "WHERE n.recipient_user_id=$1 ORDER BY n.created_at DESC LIMIT 40",[req.user.id]);
     return res.json({success:true,notifications:result.rows,unread_count:result.rows.filter(x=>!x.read_at).length});
