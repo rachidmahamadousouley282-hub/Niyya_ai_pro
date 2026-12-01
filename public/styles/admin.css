@@ -232,3 +232,20 @@
 .admin-account-profile-actions { display:flex; flex-wrap:wrap; gap:7px; }
 .admin-account-profile-actions button[hidden] { display:none; }
 @media(max-width:560px){.admin-account-profile-content{align-items:flex-start}.admin-profile-avatar{width:62px;height:62px;flex-basis:62px}.admin-account-profile-actions button{font-size:12px;padding:8px 10px}}
+
+
+.admin-badge-search,.admin-badge-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.admin-badge-search{margin:14px 0}
+.admin-badge-search input,.admin-badge-duration,.admin-badge-date{min-height:38px;min-width:0;padding:8px 11px;border:1px solid rgba(182,154,255,.22);border-radius:9px;background:#0b0911;color:#eee}
+.admin-badge-search input{flex:1}
+.admin-badge-results{display:grid;gap:10px}
+.admin-badge-member{display:grid;gap:12px;padding:14px;border:1px solid rgba(182,154,255,.15);border-radius:12px;background:rgba(15,22,36,.72)}
+.admin-badge-member-identity{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#eee}
+.admin-badge-active,.admin-badge-inactive{font-size:11px;color:#a99bbf}
+.admin-badge-active{color:#d5b9ff}
+.admin-badge-actions .admin-export{cursor:pointer}
+.admin-badge-history{margin-top:18px}
+.admin-badge-history h3{color:#eee;font-size:15px}
+.admin-badge-history-list{display:grid;gap:7px}
+.admin-badge-history-list p{margin:0;padding:9px;border-radius:8px;background:rgba(255,255,255,.035);color:#b9aec9;font-size:11px;line-height:1.5}
+@media(max-width:520px){.admin-badge-member-identity{align-items:flex-start;flex-direction:column}.admin-badge-actions>*{flex:1 1 100%}}
