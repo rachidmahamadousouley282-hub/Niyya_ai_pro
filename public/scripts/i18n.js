@@ -149,6 +149,15 @@
     "Pas encore assez d'activité récente pour établir ce classement.": {en:"Not enough recent activity to rank yet.",es:"Aún no hay suficiente actividad reciente para crear esta clasificación.",ar:"لا يوجد نشاط حديث كافٍ لإعداد هذا الترتيب.",de:"Noch nicht genügend aktuelle Aktivität für eine Rangliste.",pt:"Ainda não há atividade recente suficiente para criar esta classificação."},
     "Personnage à découvrir": {en:"Character to discover",es:"Personaje por descubrir",ar:"شخصية لاكتشافها",de:"Figur zum Entdecken",pt:"Personagem a descobrir"},
     "Personnage à découvrir.": {en:"A character to discover.",es:"Un personaje por descubrir.",ar:"شخصية تستحق الاكتشاف.",de:"Eine Figur zum Entdecken.",pt:"Uma personagem a descobrir."},
+    "Les tendances sont momentanément indisponibles.": {en:"Trends are temporarily unavailable.",es:"Las tendencias no están disponibles temporalmente.",ar:"الاتجاهات غير متاحة مؤقتًا.",de:"Trends sind vorübergehend nicht verfügbar.",pt:"As tendências estão temporariamente indisponíveis."},
+    "Les tendances sont momentanément indisponibles": {en:"Trends are temporarily unavailable",es:"Las tendencias no están disponibles temporalmente",ar:"الاتجاهات غير متاحة مؤقتًا",de:"Trends sind vorübergehend nicht verfügbar",pt:"As tendências estão temporariamente indisponíveis"},
+    " messages · 7 j": {en:" messages · 7 days",es:" mensajes · 7 días",ar:" رسالة · ٧ أيام",de:" Nachrichten · 7 Tage",pt:" mensagens · 7 dias"},
+    " membres · ": {en:" members · ",es:" miembros · ",ar:" أعضاء · ",de:" Mitglieder · ",pt:" membros · "},
+    " favoris": {en:" favorites",es:" favoritos",ar:" إعجابات",de:" Favoriten",pt:" favoritos"},
+    " publications · ": {en:" posts · ",es:" publicaciones · ",ar:" منشورات · ",de:" Beiträge · ",pt:" publicações · "},
+    " j’aime · ": {en:" likes · ",es:" me gusta · ",ar:" إعجابات · ",de:" Likes · ",pt:" gostos · "},
+    " commentaires · ": {en:" comments · ",es:" comentarios · ",ar:" تعليقات · ",de:" Kommentare · ",pt:" comentários · "},
+    " partages · 7 j": {en:" shares · 7 days",es:" compartidos · 7 días",ar:" مشاركات · ٧ أيام",de:" geteilte Beiträge · 7 Tage",pt:" partilhas · 7 dias"},
     " messages envoyés au total": {en:" messages sent in total",es:" mensajes enviados en total",ar:" رسالة مرسلة إجمالًا",de:" Nachrichten insgesamt gesendet",pt:" mensagens enviadas no total"},
     " comptes au total": {en:" accounts in total",es:" cuentas en total",ar:" حسابات إجمالًا",de:" Konten insgesamt",pt:" contas no total"},
     "Créé par ": {en:"Created by ",es:"Creado por ",ar:"أنشأه ",de:"Erstellt von ",pt:"Criado por "},
@@ -164,6 +173,11 @@
   };
   function translateText(value) {
     if (typeof value !== "string" || current === "fr") return value;
+    if (value.startsWith("Actualisé à ")) {
+      const prefix = {en:"Updated at ",es:"Actualizado a las ",ar:"تم التحديث في ",de:"Aktualisiert um ",pt:"Atualizado às "}[current];
+      return prefix + value.slice("Actualisé à ".length);
+    }
+    if (value.startsWith("Actualisation momentanément indisponible")) return uiText["Actualisation momentanément indisponible"][current];
     const exact = uiText[value];
     if (exact?.[current]) return exact[current];
     for (const [suffix, translationsByLanguage] of Object.entries(uiText)) {
