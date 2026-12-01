@@ -38,7 +38,7 @@ test("The app cache version is advanced when shell assets change", () => {
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
   assert.ok(admin.includes("admin.css?v=charit-ai-direction-v1-20261201"));
-  assert.match(admin, /admin\.js\?v=niyya-direction-v6-20261130/);
+  assert.match(admin, /admin\.js\?v=charit-ai-admin-v1-20261201/);
 });
 
 
@@ -96,7 +96,7 @@ test("Community characters are not mislabeled as official CHARIT.AI characters",
   const i18n = fs.readFileSync(path.join(root, "public/scripts/i18n.js"), "utf8");
   assert.match(app, /character\.creator_pseudonym === "NIYYA\.ai"/);
   assert.match(app, /isOfficialCharacter \? t\("officialTag"\) : t\("communityCharacterTag"\)/);
-  assert.match(app, /isOfficialCharacter \? "NIYYA ORIGINAL" : t\("communityArtLabel"\)/);
+  assert.match(app, /isOfficialCharacter \? "CHARIT.AI ORIGINAL" : t\("communityArtLabel"\)/);
   for (const label of ["communityCharacterTag", "communityArtLabel"]) {
     assert.equal((i18n.match(new RegExp(label + ":", "g")) || []).length, 6);
   }
