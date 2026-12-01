@@ -47,7 +47,7 @@ async function listDiscoverableCharacters({
         c.id, c.slug, c.name, c.tagline, c.avatar_url,
         c.short_bio, c.backstory, c.profile_i18n, c.personality_traits,
         c.greeting, c.category, c.tags,
-        'NIYYA.ai'::varchar AS creator_pseudonym,
+        'CHARIT.AI.ai'::varchar AS creator_pseudonym,
         c.published_at, c.created_at
       FROM public.characters c
       WHERE c.is_system = TRUE
@@ -120,7 +120,7 @@ async function getCharacterForConversation({
       c.greeting,
       c.category,
       c.tags,
-      CASE WHEN c.is_system THEN 'NIYYA.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym,
+      CASE WHEN c.is_system THEN 'CHARIT.AI.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym,
       c.created_at
     FROM public.characters c
     LEFT JOIN public.users u ON u.id = c.owner_user_id
