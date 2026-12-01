@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "charit-ai-shell-v6";
+const CACHE_NAME = "charit-ai-shell-v7";
 const SHELL_URLS = [
   "/",
   "/index.html",
