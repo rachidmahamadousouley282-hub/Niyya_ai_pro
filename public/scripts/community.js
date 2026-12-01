@@ -330,7 +330,8 @@
       badge.append(shape, tick);
       return badge;
     };
-    const appendNameWithBadge = (parent, name, isOfficial, isVerified, isFounder, isAdmin) => {
+    const specialMemberBadge = badgeKey => { if (badgeKey !== 'special') return null; const badge = el('span','community-special-member-badge','✦'); badge.setAttribute('role','img'); badge.setAttribute('aria-label','Badge spécial CHARIT.AI'); badge.title='Membre distingué CHARIT.AI'; return badge; };
+    const appendNameWithBadge = (parent, name, isOfficial, isVerified, isFounder, isAdmin, specialBadge) => {
       const line = el("span", "community-name-line");
       line.append(el("strong", "", name || "Membre CHARIT.AI"));
       const creator = founderBadge(isFounder);
@@ -339,6 +340,8 @@
       if (badge) line.append(badge);
       const adminMark = adminBadge(isAdmin);
       if (adminMark) line.append(adminMark);
+      const specialMark = specialMemberBadge(specialBadge);
+      if (specialMark) line.append(specialMark);
       parent.append(line);
       return line;
     };
@@ -418,6 +421,10 @@
       let myId = null;
       let isAdmin = false;
       let activeProfileId = null;
+      let activeFeedSeed = '';
+      let deviceFeedSeed = '';
+      try { deviceFeedSeed = localStorage.getItem('charit-community-device-seed') || ''; if (!/^[a-z0-9]{8,32}$/i.test(deviceFeedSeed)) { deviceFeedSeed = Math.random().toString(36).slice(2,14); localStorage.setItem('charit-community-device-seed',deviceFeedSeed); } } catch { deviceFeedSeed = Math.random().toString(36).slice(2,14); }
+      const makeFeedSeed = () => deviceFeedSeed + '-' + Math.floor(Date.now()/900000);
       let showingProfile = false;
       let offset = 0;
       let syncInProgress = false;
@@ -573,7 +580,7 @@
       async function renderFeed(mode, refresh=false) {
         activeProfileId = null;
         showingProfile = false;
-        offset=0; loading=false; content.replaceChildren();
+        offset=0; loading=false; activeFeedSeed=makeFeedSeed(); content.replaceChildren();
         if(mode==="all") content.append(renderComposer());
         const intro=el("div","community-feed-intro");
         intro.append(el("h3","community-section-title",mode==="following"?"Les membres que tu suis":mode==="mine"?"Tes publications":"À découvrir"));
@@ -589,7 +596,7 @@
         if(!append)feed.replaceChildren(el("p","community-muted","Chargement des publications…"));
         try{
           await ensureSession();
-          const data=await api("/feed?mode="+mode+"&limit=20&offset="+offset);
+          const data=await api("/feed?mode="+mode+"&limit=20&offset="+offset+"&seed="+encodeURIComponent(activeFeedSeed));
           if(!append)feed.replaceChildren();
           if(!data.posts.length&&!append){
             const emptyMessage = mode === "following"
@@ -616,7 +623,7 @@
         identity.type="button";
         const avatar=createMemberAvatar(post.author_name,post.author_avatar_url);
         const nameWrap=el("span","community-author-copy");
-        appendNameWithBadge(nameWrap, post.author_name, post.is_official, post.is_verified, post.is_founder, post.author_is_admin);
+        appendNameWithBadge(nameWrap, post.author_name, post.is_official, post.is_verified, post.is_founder, post.author_is_admin, post.author_special_badge);
         nameWrap.append(el("small","",dateLabel(post.created_at)));
         identity.append(avatar,nameWrap);
         identity.addEventListener("click",()=>showProfile(post.author_id));
@@ -738,7 +745,7 @@
           const data=await api("/posts/"+post.id+"/comments");container.replaceChildren();
           (data.comments||[]).forEach(comment=>{
             const row=el("div","community-comment-row");
-            row.append(createMemberAvatar(comment.author_name,comment.author_avatar_url,"community-comment-avatar"));const author=el("span","community-comment-author");appendNameWithBadge(author,comment.author_name,false,false,comment.is_founder,comment.is_admin);row.append(author,el("p","",comment.body));
+            row.append(createMemberAvatar(comment.author_name,comment.author_avatar_url,"community-comment-avatar"));const author=el("span","community-comment-author");appendNameWithBadge(author,comment.author_name,false,false,comment.is_founder,comment.is_admin,comment.special_badge);row.append(author,el("p","",comment.body));
             if (myId && comment.author_id !== myId) {
               const report=el("button","community-action community-comment-report","Signaler");
               report.type="button";
@@ -758,7 +765,7 @@
           const send=el("button","community-secondary","Envoyer");send.type="submit";form.append(input,send);
           form.addEventListener("submit",async event=>{
             event.preventDefault();send.disabled=true;
-            try{const result=await api("/posts/"+post.id+"/comments",{method:"POST",body:{body:input.value}});const row=el("div","community-comment-row");row.append(createMemberAvatar(result.comment.author_name,result.comment.author_avatar_url,"community-comment-avatar"));const author=el("span","community-comment-author");appendNameWithBadge(author,result.comment.author_name,false,false,result.comment.is_founder,result.comment.is_admin);row.append(author,el("p","",result.comment.body));container.insertBefore(row,form);input.value="";}
+            try{const result=await api("/posts/"+post.id+"/comments",{method:"POST",body:{body:input.value}});const row=el("div","community-comment-row");row.append(createMemberAvatar(result.comment.author_name,result.comment.author_avatar_url,"community-comment-avatar"));const author=el("span","community-comment-author");appendNameWithBadge(author,result.comment.author_name,false,false,result.comment.is_founder,result.comment.is_admin,result.comment.special_badge);row.append(author,el("p","",result.comment.body));container.insertBefore(row,form);input.value="";}
             catch(error){alert(error.message);}finally{send.disabled=false;}
           });
           container.append(form);container.dataset.loaded="true";
@@ -791,7 +798,7 @@
           }
           const info=el("div","community-profile-info");
           const profileName = el("div", "community-profile-name-line");
-          appendNameWithBadge(profileName, p.pseudonym, p.is_official, p.is_verified, p.is_founder, p.is_admin);
+          appendNameWithBadge(profileName, p.pseudonym, p.is_official, p.is_verified, p.is_founder, p.is_admin, p.special_badge);
           info.append(profileName,el("p","community-muted",p.bio||"Ce membre n'a pas encore ajouté de présentation."));
           top.append(avatar,info);wrap.append(top);
           const stats=el("div","community-profile-stats");
@@ -1033,7 +1040,8 @@
           } else if (["all", "following", "mine"].includes(currentMode)) {
             const feed = content.querySelector(".community-feed-area");
             if (!feed || loading) return;
-            const data = await api("/feed?mode=" + currentMode + "&limit=20&offset=0");
+            activeFeedSeed=makeFeedSeed();
+            const data = await api("/feed?mode=" + currentMode + "&limit=20&offset=0&seed="+encodeURIComponent(activeFeedSeed));
             const cards = (data.posts || []).map(post => renderPost(post, feed));
             if (!cards.length) {
               feed.replaceChildren(el("div", "community-empty",
@@ -1087,7 +1095,8 @@
         }
         // Reconcile missed events only while the stream is unavailable.
         communitySyncTimer = setInterval(() => {
-          if (!communityEventSource || communityEventSource.readyState !== EventSource.OPEN) refreshVisibleCommunityView();
+          if (currentMode === 'all' && !showingProfile) { activeFeedSeed=makeFeedSeed(); refreshVisibleCommunityView(true); }
+          else if (!communityEventSource || communityEventSource.readyState !== EventSource.OPEN) refreshVisibleCommunityView();
         }, 120000);
         const syncOnReturn = () => { if (!document.hidden) refreshVisibleCommunityView(true); };
         document.addEventListener("visibilitychange", syncOnReturn);
