@@ -29,7 +29,9 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /setInterval\([\s\S]*?120000/);
   assert.match(app, /visibilitychange/);
 });
-test("The create publication option uses a pencil icon", () => {\n  assert.match(app, /makeChoice\\("✎", "Nouvelle publication"/);\n});\n\ntest("The app cache version is advanced when shell assets change", () => {
+test("The create publication option uses a pencil icon", () => {
+  assert.ok(app.includes('makeChoice("✎", "Nouvelle publication"'));
+});\n\ntest("The app cache version is advanced when shell assets change", () => {
   assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v5"/);
   assert.ok(html.includes("/scripts/app.js?v=create-publication-pencil-v1"));
   assert.ok(html.includes("/scripts/community.js?v=feed-rotation-special-badges-v2"));
