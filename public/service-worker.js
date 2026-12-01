@@ -1,12 +1,12 @@
 "use strict";
 
-const CACHE_NAME = "niyya-shell-v118";
+const CACHE_NAME = "charit-ai-shell-v1";
 const SHELL_URLS = [
   "/",
   "/index.html",
   "/offline.html",
   "/manifest.webmanifest",
-  "/icons/niyya-icon.svg",
+  "/icons/charit-ai-icon.svg",
   "/styles/main.css?v=niyya-workspace-nav-v3-20261129",
   "/styles/components.css?v=niyya-workspace-nav-v3-20261129",
   "/styles/responsive.css?v=responsive-safe-area-v1-20261127",
@@ -60,14 +60,14 @@ self.addEventListener("fetch", event => {
       return;
     }
 
-    // Open the cached NIYYA shell immediately while Render wakes in the background.
+    // Open the cached CHARIT.AI shell immediately while Render wakes in the background.
     // Refresh it for the next launch; never cache API data or personal content.
     const refresh = fetch(request, { cache: "no-store" }).then(async response => {
       if (response.ok && response.type === "basic") {
         const contentType = response.headers.get("content-type") || "";
         const html = contentType.includes("text/html") ? await response.clone().text() : "";
         // Do not replace the saved app shell with a hosting-provider splash or error page.
-        if (html.includes("<title>NIYYA.ai") && html.includes('class="app-shell"')) {
+        if (html.includes("<title>CHARIT.AI") && html.includes('class="app-shell"')) {
           const cache = await caches.open(CACHE_NAME);
           await cache.put("/index.html", response.clone());
           await cache.put("/", response.clone());
