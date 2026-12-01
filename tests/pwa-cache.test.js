@@ -9,7 +9,9 @@ const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
 const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
 const serviceWorker = fs.readFileSync(path.join(root, "public/service-worker.js"), "utf8");
-const admin = fs.readFileSync(path.join(root, "public/admin.html"), "utf8");\nconst team = fs.readFileSync(path.join(root, "public/team.html"), "utf8");\nconst support = fs.readFileSync(path.join(root, "public/support.html"), "utf8");
+const admin = fs.readFileSync(path.join(root, "public/admin.html"), "utf8");
+const team = fs.readFileSync(path.join(root, "public/team.html"), "utf8");
+const support = fs.readFileSync(path.join(root, "public/support.html"), "utf8");
 
 test("The service worker precaches the exact CSS and JS URLs used by the app", () => {
   assert.ok(html.includes('rel="canonical" href="https://charit-ai.onrender.com/"'));
