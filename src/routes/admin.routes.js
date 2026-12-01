@@ -398,6 +398,80 @@ router.patch("/registrations/:id", requireAuth, async (req, res) => {
   }
 });
 
+
+router.get("/member-badges", requireAuth, async (req, res) => {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI." });
+  const search = String(req.query.search || "").trim().replace(/^@/, "");
+  if (search.length < 2 || search.length > 30) return res.status(400).json({ error: "Saisis au moins 2 caractères du pseudo." });
+  try {
+    const result = await query(
+      "SELECT u.id,u.pseudonym,(b.user_id IS NOT NULL AND b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at>NOW())) AS has_badge,b.expires_at,b.granted_at " +
+      "FROM public.users u LEFT JOIN public.community_member_badges b ON b.user_id=u.id " +
+      "WHERE u.is_guest=FALSE AND u.role='user' AND u.onboarded_at IS NOT NULL AND u.pseudonym ILIKE $1 " +
+      "ORDER BY CASE WHEN lower(u.pseudonym)=lower($2) THEN 0 ELSE 1 END,u.pseudonym ASC LIMIT 20",
+      ["%" + search + "%", search]
+    );
+    return res.status(200).json({ success:true, members:result.rows });
+  } catch (error) {
+    console.error("Erreur recherche badges :", error.message);
+    return res.status(500).json({ error:"Impossible de rechercher les membres." });
+  }
+});
+
+router.get("/member-badges/:id/history", requireAuth, async (req, res) => {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI." });
+  const id=String(req.params.id||"");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return res.status(400).json({error:"Identifiant de membre invalide."});
+  try {
+    const result=await query("SELECT h.action,h.duration_label,h.expires_at,h.created_at,actor.pseudonym AS actor_name FROM public.community_member_badge_history h LEFT JOIN public.users actor ON actor.id=h.actor_user_id WHERE h.user_id=$1 ORDER BY h.created_at DESC LIMIT 50",[id]);
+    return res.status(200).json({success:true,history:result.rows});
+  } catch(error) {
+    console.error("Erreur historique badges :",error.message);
+    return res.status(500).json({error:"Impossible de charger l'historique des badges."});
+  }
+});
+
+router.post("/member-badges/:id", requireAuth, async (req, res) => {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Accès réservé à la direction CHARIT.AI." });
+  const origin=req.get("origin"),host=req.get("host");
+  try { if(!origin||!host||new URL(origin).host!==host) return res.status(403).json({error:"Origine de requête non autorisée."}); }
+  catch { return res.status(403).json({error:"Origine de requête invalide."}); }
+  const id=String(req.params.id||""), action=req.body?.action;
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return res.status(400).json({error:"Identifiant de membre invalide."});
+  if(!["grant","revoke"].includes(action)) return res.status(400).json({error:"Action de badge invalide."});
+  try {
+    const member=await query("SELECT id FROM public.users WHERE id=$1 AND is_guest=FALSE AND role='user' AND onboarded_at IS NOT NULL LIMIT 1",[id]);
+    if(!member.rows.length) return res.status(404).json({error:"Membre introuvable."});
+    if(action==="revoke") {
+      const result=await query(
+        "WITH revoked AS (UPDATE public.community_member_badges SET revoked_at=NOW() WHERE user_id=$1 AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at>NOW()) RETURNING user_id, badge_key, expires_at), history AS (INSERT INTO public.community_member_badge_history(user_id,badge_key,action,duration_label,expires_at,actor_user_id) SELECT user_id,badge_key,'revoked','Retrait manuel',expires_at,$2 FROM revoked RETURNING id) SELECT (SELECT COUNT(*)::int FROM revoked) AS revoked",
+        [id,req.user.id]
+      );
+      if(!result.rows[0].revoked) return res.status(409).json({error:"Ce membre n'a pas de badge actif à retirer."});
+      return res.status(200).json({success:true,action:"revoked"});
+    }
+    const duration=req.body?.duration;
+    let expiresAt=null, label="À vie";
+    if(duration==="30d"){expiresAt=new Date(Date.now()+30*86400000).toISOString();label="30 jours";}
+    else if(duration==="365d"){expiresAt=new Date(Date.now()+365*86400000).toISOString();label="365 jours";}
+    else if(duration==="custom"){
+      const date=String(req.body?.expiresOn||"");
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({error:"Choisis une date de fin valide."});
+      expiresAt=new Date(date+"T23:59:59.000Z");
+      if(!Number.isFinite(expiresAt.getTime())||expiresAt.getTime()<=Date.now()) return res.status(400).json({error:"La date de fin doit être dans le futur."});
+      expiresAt=expiresAt.toISOString();label="Date personnalisée";
+    } else if(duration!=="lifetime") return res.status(400).json({error:"Choisis une durée valide."});
+    const result=await query(
+      "WITH granted AS (INSERT INTO public.community_member_badges(user_id,badge_key,granted_by,granted_at,expires_at,revoked_at) VALUES($1,'special',$2,NOW(),$3,NULL) ON CONFLICT(user_id) DO UPDATE SET badge_key='special',granted_by=EXCLUDED.granted_by,granted_at=NOW(),expires_at=EXCLUDED.expires_at,revoked_at=NULL RETURNING user_id,badge_key,expires_at), history AS (INSERT INTO public.community_member_badge_history(user_id,badge_key,action,duration_label,expires_at,actor_user_id) SELECT user_id,badge_key,'granted',$4,expires_at,$2 FROM granted RETURNING id) SELECT user_id,expires_at FROM granted",
+      [id,req.user.id,expiresAt,label]
+    );
+    return res.status(200).json({success:true,action:"granted",badge:result.rows[0]});
+  } catch(error) {
+    console.error("Erreur attribution badge :",error.message);
+    return res.status(500).json({error:"Impossible de modifier le badge de ce membre."});
+  }
+});
+
 module.exports = router;
 
 
