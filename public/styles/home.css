@@ -425,3 +425,7 @@ body { background-image:none !important; }
   object-fit: cover;
   object-position: center;
 }
+
+
+/* Slightly shift the CHARIT.AI header mark left for visual balance */
+.topbar .charit-brand { transform: translateX(-12px); }
