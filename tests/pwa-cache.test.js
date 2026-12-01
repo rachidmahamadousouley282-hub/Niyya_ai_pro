@@ -17,7 +17,7 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
   const assets = [...html.matchAll(/(?:href|src)="(\/(?:styles|scripts)\/[^"]+)"/g)]
     .map(match => match[1]);
   assert.ok(assets.length > 0);
-  assert.ok(assets.includes("/scripts/analytics.js?v=site-traffic-v1-20261127"));
+  assert.ok(assets.includes("/scripts/i18n.js?v=public-i18n-v2-20261201"));\n  assert.ok(assets.includes("/scripts/analytics.js?v=site-traffic-v1-20261127"));
   assert.ok(assets.includes("/scripts/pwa.js?v=charit-ai-pwa-v1-20261201"));
   assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v1-20261128"));
   for (const asset of assets) {
@@ -37,8 +37,8 @@ test("The create publication option uses a pencil icon", () => {
 });
 
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v7"/);
-  assert.ok(html.includes("/scripts/app.js?v=navigation-active-state-v1"));
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v8"/);
+  assert.ok(html.includes("/scripts/app.js?v=public-ui-i18n-v2"));
   assert.ok(html.includes("/scripts/community.js?v=feed-rotation-special-badges-v2"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
 });
@@ -220,4 +220,16 @@ test("Every bottom navigation destination receives the selected state, including
   const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
   const handler = app.slice(app.indexOf('bottomNavigation?.addEventListener("click"'), app.indexOf('document.addEventListener("niyya:language-changed"'));
   assert.ok(handler.indexOf('setActiveNav(href)') < handler.indexOf('if (!["create", "messages", "profile"].includes(target))'));
+});
+
+test("Public shell language catalogue covers six languages and keeps private pages outside it", () => {
+  const i18n = fs.readFileSync(path.join(root, "public/scripts/i18n.js"), "utf8");
+  assert.match(i18n, /const shellCopy = \{/);
+  for (const language of ["fr", "en", "es", "ar", "de", "pt"]) {
+    assert.match(i18n, new RegExp(language + ": \\{"));
+  }
+  assert.match(i18n, /translateText/);
+  assert.match(i18n, /document\.documentElement\.dir = current === "ar" \? "rtl" : "ltr"/);
+  assert.match(html, /i18n\.js\?v=public-i18n-v2-20261201/);
+  assert.match(html, /app\.js\?v=public-ui-i18n-v2/);
 });
