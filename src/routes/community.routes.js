@@ -47,7 +47,7 @@ function cleanText(value, max, field, min) {
   return cleaned;
 }
 async function requireOnboarded(userId) {
-  const result = await query("SELECT id, pseudonym, profile_avatar_url, age_band, onboarded_at, is_founder, (role = 'admin') AS is_admin FROM public.users WHERE id = $1 LIMIT 1", [userId]);
+  const result = await query("SELECT id, pseudonym, profile_avatar_url, age_band, onboarded_at, is_founder, (role = 'admin') AS is_admin, (SELECT b.badge_key FROM public.community_member_badges b WHERE b.user_id=users.id AND b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at>NOW()) LIMIT 1) AS special_badge FROM public.users WHERE id = $1 LIMIT 1", [userId]);
   const user = result.rows[0];
   return user && user.onboarded_at && user.pseudonym ? user : null;
 }
@@ -55,7 +55,7 @@ async function getProfile(userId, viewerId) {
   const result = await query(
     "SELECT u.id,u.pseudonym,u.bio,u.profile_avatar_url,u.created_at,u.pseudonym_changed_at," +
     "CASE WHEN u.pseudonym_changed_at IS NULL THEN NULL ELSE u.pseudonym_changed_at+INTERVAL '30 days' END AS next_pseudonym_change_at," +
-    "u.is_official,u.is_verified,u.is_founder,(u.role='admin') AS is_admin, " +
+    "u.is_official,u.is_verified,u.is_founder,(u.role='admin') AS is_admin, (SELECT b.badge_key FROM public.community_member_badges b WHERE b.user_id=u.id AND b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at>NOW()) LIMIT 1) AS special_badge, " +
     "(SELECT COUNT(*)::int FROM public.community_posts p WHERE p.author_user_id = u.id AND p.status = 'published' AND (p.visibility = 'public' OR u.id = $2)) AS post_count, " +
     "(SELECT COUNT(*)::int FROM public.community_follows f WHERE f.followed_user_id = u.id) AS follower_count, " +
     "(SELECT COUNT(*)::int FROM public.community_follows f WHERE f.follower_user_id = u.id) AS following_count, " +
@@ -93,7 +93,7 @@ router.get("/feed", optionalAuth, async (req, res) => {
   try {
     const viewer = req.user ? req.user.id : null;
     const result = await query(
-      "SELECT p.id, p.body, p.visibility, p.post_type, p.character_id, ch.name AS character_name, ch.tagline AS character_tagline, CASE WHEN ch.avatar_status='approved' THEN ch.avatar_url ELSE NULL END AS character_avatar_url, (p.media_data IS NOT NULL) AS has_image, p.media_mime, p.created_at, u.id AS author_id, u.pseudonym AS author_name, u.profile_avatar_url AS author_avatar_url, u.is_official, u.is_verified, u.is_founder, (u.role = 'admin') AS author_is_admin, " +
+      "SELECT p.id, p.body, p.visibility, p.post_type, p.character_id, ch.name AS character_name, ch.tagline AS character_tagline, CASE WHEN ch.avatar_status='approved' THEN ch.avatar_url ELSE NULL END AS character_avatar_url, (p.media_data IS NOT NULL) AS has_image, p.media_mime, p.created_at, u.id AS author_id, u.pseudonym AS author_name, u.profile_avatar_url AS author_avatar_url, u.is_official, u.is_verified, u.is_founder, (u.role = 'admin') AS author_is_admin, (SELECT b.badge_key FROM public.community_member_badges b WHERE b.user_id=u.id AND b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at>NOW()) LIMIT 1) AS author_special_badge, " +
       "(SELECT COUNT(*)::int FROM public.community_post_likes l WHERE l.post_id = p.id) AS like_count, " +
       "(SELECT COUNT(*)::int FROM public.community_comments c WHERE c.post_id = p.id AND c.status = 'published') AS comment_count, " +
       "(SELECT COUNT(*)::int FROM public.community_post_view_events v WHERE v.post_id = p.id) AS view_count, " +
@@ -105,8 +105,8 @@ router.get("/feed", optionalAuth, async (req, res) => {
       "AND ($4 <> 'following' OR EXISTS (SELECT 1 FROM public.community_follows f WHERE f.follower_user_id = $3 AND f.followed_user_id = u.id)) " +
       "AND ($4 <> 'mine' OR p.author_user_id = $3) " +
       "AND ($3 IS NULL OR NOT EXISTS (SELECT 1 FROM public.community_blocks b WHERE (b.blocker_user_id = $3 AND b.blocked_user_id = u.id) OR (b.blocker_user_id = u.id AND b.blocked_user_id = $3))) " +
-      "ORDER BY p.created_at DESC, p.id DESC LIMIT $1 OFFSET $2",
-      [limit, offset, viewer, mode]
+      "ORDER BY CASE WHEN $4 = 'all' THEN (0.50 * ((('x' || substr(md5(p.id::text || $5),1,8))::bit(32)::bigint)::double precision / 4294967295.0) + 0.30 * EXP(-GREATEST(0, EXTRACT(EPOCH FROM (NOW()-p.created_at))) / 604800.0) + 0.20 * LEAST(1.0, LN(1.0 + (SELECT COUNT(*) FROM public.community_post_likes l WHERE l.post_id=p.id) + (SELECT COUNT(*) FROM public.community_comments c WHERE c.post_id=p.id AND c.status='published')) / LN(100.0))) ELSE 0 END DESC, p.created_at DESC, p.id DESC LIMIT $1 OFFSET $2",
+      [limit, offset, viewer, mode, String(req.query.seed || 'shared-feed-seed').slice(0,80)]
     );
     const followedCount = mode === "following" && viewer
       ? (await query("SELECT COUNT(*)::int AS count FROM public.community_follows WHERE follower_user_id = $1", [viewer])).rows[0].count
@@ -343,7 +343,7 @@ router.get("/posts/:postId/comments", optionalAuth, async (req, res) => {
   if (!validId(req.params.postId)) return res.status(400).json({ error: "Publication invalide." });
   try {
     const result = await query(
-      "SELECT c.id, c.body, c.created_at, u.id AS author_id, u.pseudonym AS author_name, u.profile_avatar_url AS author_avatar_url, u.is_founder, (u.role = 'admin') AS is_admin " +
+      "SELECT c.id, c.body, c.created_at, u.id AS author_id, u.pseudonym AS author_name, u.profile_avatar_url AS author_avatar_url, u.is_founder, (u.role = 'admin') AS is_admin, (SELECT b.badge_key FROM public.community_member_badges b WHERE b.user_id=u.id AND b.revoked_at IS NULL AND (b.expires_at IS NULL OR b.expires_at>NOW()) LIMIT 1) AS special_badge " +
       "FROM public.community_comments c JOIN public.users u ON u.id = c.author_user_id " +
       "JOIN public.community_posts p ON p.id = c.post_id AND p.status = 'published' " +
       "WHERE c.post_id = $1 AND c.status = 'published' AND (p.visibility = 'public' OR p.author_user_id = $2) AND ($2 IS NULL OR NOT EXISTS (SELECT 1 FROM public.community_blocks b WHERE (b.blocker_user_id = $2 AND b.blocked_user_id = p.author_user_id) OR (b.blocker_user_id = p.author_user_id AND b.blocked_user_id = $2))) ORDER BY c.created_at ASC LIMIT 50",
@@ -372,7 +372,7 @@ router.post("/posts/:postId/comments", requireAuth, sameOrigin, writeLimiter, as
     if (!result.rows.length) return res.status(404).json({ error: "Publication introuvable." });
     const notified = await query("INSERT INTO public.community_notifications (recipient_user_id, actor_user_id, event_type, post_id) SELECT author_user_id, $1, 'comment', id FROM public.community_posts WHERE id = $2 AND author_user_id <> $1 RETURNING recipient_user_id", [req.user.id, req.params.postId]);
     if (notified.rows[0]) await publishCommunityEvent(notified.rows[0].recipient_user_id, "activity");
-    return res.status(201).json({ success: true, comment: { ...result.rows[0], author_id: user.id, author_name: user.pseudonym, author_avatar_url: user.profile_avatar_url, is_founder: user.is_founder, is_admin: user.is_admin } });
+    return res.status(201).json({ success: true, comment: { ...result.rows[0], author_id: user.id, author_name: user.pseudonym, author_avatar_url: user.profile_avatar_url, is_founder: user.is_founder, is_admin: user.is_admin, special_badge: user.special_badge } });
   } catch (error) {
     if (/champ|contenu|caractères/i.test(error.message || "")) return res.status(400).json({ error: error.message });
     console.error("Erreur de commentaire :", error.message);
