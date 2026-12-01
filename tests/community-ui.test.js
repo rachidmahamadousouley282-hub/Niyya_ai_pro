@@ -98,7 +98,7 @@ test("Verification badge stays on the same unwrapped line as account name", () =
   assert.match(styles, /\.community-name-line \.community-verified-badge\{[^}]*flex:0 0 16px/);
 });
 
-test("The blue NIYYA recognition rosette appears for admin accounts across community identities", () => {
+test("Admin marker stays distinct and granting a member badge never changes their role", () => {
   const source = fs.readFileSync(path.join(__dirname, "../public/scripts/community.js"), "utf8");
   const routes = fs.readFileSync(path.join(__dirname, "../src/routes/community.routes.js"), "utf8");
   assert.match(source, /const adminBadge = isAdmin =>/);
@@ -136,6 +136,7 @@ test("Personal account profile displays the founder and NIYYA recognition badges
   assert.match(profile, /accountNameWithBadges/);
   assert.match(profile, /community-founder-badge/);
   assert.match(profile, /community-admin-badge/);
+  assert.match(profile, /account\?\.special_badge === "special"/);
   assert.match(profile, /account\?\.special_badge === "special"/);
   assert.match(profile, /"#2588F5"/);
   assert.match(profile, /Créateur de CHARIT\.AI/);
