@@ -2476,3 +2476,14 @@ CREATE INDEX IF NOT EXISTS community_member_badge_history_user_created_idx
   ON public.community_member_badge_history(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS community_member_badges_active_idx
   ON public.community_member_badges(expires_at) WHERE revoked_at IS NULL;
+
+
+-- Successful share events used by the rolling community trend score.
+CREATE TABLE IF NOT EXISTS public.community_post_share_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  post_id UUID NOT NULL REFERENCES public.community_posts(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES public.users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS community_post_share_events_post_created_idx
+  ON public.community_post_share_events(post_id, created_at DESC);
