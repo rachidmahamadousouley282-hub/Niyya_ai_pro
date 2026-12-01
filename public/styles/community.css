@@ -401,3 +401,6 @@
 .community-comment-row{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:8px;align-items:start}
 .community-comment-avatar{width:28px;height:28px;flex-basis:28px;border-radius:9px;font-size:11px;grid-row:span 2}
 .community-comment-avatar-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+
+
+.community-special-member-badge{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-left:4px;border-radius:50%;background:linear-gradient(145deg,#c8a6ff,#7650d5);color:#171126;font-size:12px;font-weight:900;line-height:1;vertical-align:middle;box-shadow:0 0 0 2px rgba(167,128,255,.12)}
