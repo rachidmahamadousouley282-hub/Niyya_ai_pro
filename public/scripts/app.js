@@ -230,9 +230,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const card = element("article", "character-card");
       card.dataset.category = character.category || "all";
       const art = element("div", "character-art art-" + ["one","two","three","four"][index % 4]);
-      const isOfficialCharacter = character.creator_pseudonym === "NIYYA.ai";
+      const isOfficialCharacter = character.creator_pseudonym === "CHARIT.AI";
       const label = element("span", "art-label",
-        isOfficialCharacter ? "NIYYA ORIGINAL" : t("communityArtLabel"));
+        isOfficialCharacter ? "CHARIT.AI ORIGINAL" : t("communityArtLabel"));
       art.append(label);
       if (character.avatar_url) {
         const portrait = element("img", "character-portrait");
@@ -379,7 +379,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const panel = element("section", "modal-panel history-panel niyya-messages-panel");
     panel.setAttribute("aria-label", "Mes conversations");
     const header = element("div", "history-heading");
-    header.append(element("span", "eyebrow", "NIYYA.ai"), element("h2", "", t("history")));
+    header.append(element("span", "eyebrow", "CHARIT.AI"), element("h2", "", t("history")));
     const list = element("div", "history-list");
     list.append(element("p", "chat-status", t("historyLoading")));
     panel.append(header, list); page.append(panel); document.body.append(page);
@@ -546,7 +546,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return { modal, messages, form, input, send, profile };
   }
 
-  function addMessage(container, role, content, characterName = "NIYYA") {
+  function addMessage(container, role, content, characterName = "CHARIT.AI") {
     const bubble = element("div", "chat-message " + role);
     const speaker = role === "user" ? t("you") : (characterName || "Personnage");
     bubble.append(element("span", "chat-role", speaker));
@@ -557,7 +557,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Affiche la réponse progressivement, mot par mot, une fois la réponse
   // complète reçue et contrôlée par le serveur.
-  async function addMessageTyping(container, content, characterName = "NIYYA") {
+  async function addMessageTyping(container, content, characterName = "CHARIT.AI") {
     const bubble = element("div", "chat-message assistant is-typing");
     const speaker = characterName || "Personnage";
     const paragraph = element("p", "");
@@ -652,7 +652,7 @@ document.addEventListener("DOMContentLoaded", () => {
     greeting.append(element("h3", "", t("greeting")),
       element("p", "", localized.greeting || character.greeting || t("noGreeting")));
     const creator = element("p", "profile-creator",
-      t("creator") + ": " + (character.creator_pseudonym || "NIYYA.ai"));
+      t("creator") + ": " + (character.creator_pseudonym || "CHARIT.AI"));
     const messageCount = element("p", "profile-creator",
       Number(character.message_count || 0).toLocaleString() + " messages envoyés à ce personnage");
     body.append(about, story, personality, greeting, creator, messageCount);
@@ -832,7 +832,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const newCharacters = Math.max(0, Number(data.new_characters) || 0);
       if (homeDot) {
         homeDot.hidden = unread + newPosts === 0;
-        homeDot.setAttribute("aria-label", "Nouveautés sur NIYYA");
+        homeDot.setAttribute("aria-label", "Nouveautés sur CHARIT.AI");
       }
       if (discoverDot) {
         discoverDot.hidden = newCharacters === 0;
@@ -919,7 +919,7 @@ document.addEventListener("DOMContentLoaded", () => {
     panel.setAttribute("aria-labelledby", "niyya-profile-title");
     const header = element("div", "niyya-profile-header");
     const heading = element("div");
-    heading.append(element("span", "eyebrow", "NIYYA.ai · ESPACE PERSONNEL"));
+    heading.append(element("span", "eyebrow", "CHARIT.AI · ESPACE PERSONNEL"));
     const title = element("h2", "", "Mon profil");
     title.id = "niyya-profile-title";
     heading.append(title);
@@ -933,7 +933,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const accountNameWithBadges = account => {
       const line = element("span", "community-name-line");
-      line.append(element("strong", "", account?.pseudonym || user.pseudonym || "Membre NIYYA"));
+      line.append(element("strong", "", account?.pseudonym || user.pseudonym || "Membre CHARIT.AI"));
       const makeSvg = (className, label, shapePath, shapeFill, markPath, markFill) => {
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         svg.setAttribute("viewBox", "0 0 24 24");
@@ -956,14 +956,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         return svg;
       };
-      if (account?.is_founder) line.append(makeSvg("community-founder-badge", "Créateur de NIYYA.ai",
+      if (account?.is_founder) line.append(makeSvg("community-founder-badge", "Créateur de CHARIT.AI",
         "M12 1.8 21 5v6.1c0 5.3-3.6 9.1-9 11.1-5.4-2-9-5.8-9-11.1V5Z", "#D9A441",
         "m6.8 9 3.1 2.7L12 7.2l2.1 4.5L17.2 9l-1 7H7.8Z", "#172033"));
-      if (account?.is_admin) line.append(makeSvg("community-admin-badge", "Compte reconnu par NIYYA",
+      if (account?.is_admin) line.append(makeSvg("community-admin-badge", "Compte reconnu par CHARIT.AI",
         "M12 1.8 14.7 4l3.5-.1 1.1 3.3 2.8 2.1-1.1 3.3 1.1 3.3-2.8 2.1-1.1 3.3-3.5-.1L12 23l-2.7-2.2-3.5.1-1.1-3.3-2.8-2.1L3 12.2 1.9 8.9l2.8-2.1 1.1-3.3 3.5.1Z", "#d51f36",
         "m7.5 12.2 3 3 6.2-6.4", "#fff"));
       else if (account?.is_official || account?.is_verified) line.append(makeSvg("community-verified-badge",
-        account?.is_official ? "Compte officiel NIYYA" : "Identité vérifiée",
+        account?.is_official ? "Compte officiel CHARIT.AI" : "Identité vérifiée",
         "M12 1.8 14.7 4l3.5-.1 1.1 3.3 2.8 2.1-1.1 3.3 1.1 3.3-2.8 2.1-1.1 3.3-3.5-.1L12 23l-2.7-2.2-3.5.1-1.1-3.3-2.8-2.1L3 12.2 1.9 8.9l2.8-2.1 1.1-3.3 3.5.1Z", "#d51f36",
         "m7.5 12.2 3 3 6.2-6.4", "#fff"));
       return line;
@@ -1021,7 +1021,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const identityName = accountNameWithBadges(profile || user);
       identityCopy.append(
         identityName,
-        element("p", "", user.isGuest ? "Compte invité" : (user.email || "Compte NIYYA"))
+        element("p", "", user.isGuest ? "Compte invité" : (user.email || "Compte CHARIT.AI"))
       );
       identity.append(avatar, identityCopy);
       content.append(identity);
