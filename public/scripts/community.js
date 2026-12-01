@@ -100,13 +100,13 @@
         "Supprimer":"Delete","Signaler":"Report","Signalé":"Reported","Lien copié":"Link copied",
         "Écrire un commentaire…":"Write a comment…","Envoyer":"Send","Chargement…":"Loading…","Pas encore de commentaire.":"No comments yet.",
         "Publications":"Posts","Aucune publication publique pour le moment.":"No public posts yet.",
-        "Découvrir les membres":"Discover members","Trouve des personnes sur NIYYA, consulte leurs profils et suis les comptes qui t'intéressent.":"Find people on NIYYA, view their profiles and follow accounts you're interested in.",
+        "Découvrir les membres":"Discover members","Trouve des personnes sur CHARIT.AI, consulte leurs profils et suis les comptes qui t'intéressent.":"Find people on NIYYA, view their profiles and follow accounts you're interested in.",
         "Rechercher un pseudo…":"Search usernames…","Rechercher":"Search","Aucun compte trouvé. Vérifie le pseudo ou essaie un autre terme.":"No accounts found. Check the username or try another term.",
         "Il n'y a pas encore de membres à découvrir.":"There are no members to discover yet.","Voir le profil →":"View profile →",
         "Abonnés":"Followers","Abonnements":"Following","← Retour au profil":"← Back to profile","Bloquer":"Block","Débloquer":"Unblock",
         "Profil du membre":"Member profile","Ce membre n'a pas encore ajouté de présentation.":"This member hasn't added a bio yet.",
         "Aucune image jointe":"No image attached","Actualiser":"Refresh",
-        "Équipe NIYYA":"NIYYA Team",
+        "Équipe CHARIT.AI":"NIYYA Team",
         "a validé votre personnage. Il est maintenant public.":"approved your character. It is now public.",
         "n’a pas validé votre personnage. Consultez vos créations pour connaître la suite.":"could not approve your character. Check your creations for details.",
         "a validé la photo de votre personnage.":"approved your character's photo.",
@@ -130,19 +130,19 @@
         "Supprimer":"Eliminar","Signaler":"Denunciar","Signalé":"Denunciado","Lien copié":"Enlace copiado",
         "Écrire un commentaire…":"Escribe un comentario…","Envoyer":"Enviar","Chargement…":"Cargando…","Pas encore de commentaire.":"Todavía no hay comentarios.",
         "Publications":"Publicaciones","Aucune publication publique pour le moment.":"Todavía no hay publicaciones públicas.",
-        "Découvrir les membres":"Descubrir miembros","Trouve des personnes sur NIYYA, consulte leurs profils et suis les comptes qui t'intéressent.":"Encuentra personas en NIYYA, visita sus perfiles y sigue las cuentas que te interesan.",
+        "Découvrir les membres":"Descubrir miembros","Trouve des personnes sur CHARIT.AI, consulte leurs profils et suis les comptes qui t'intéressent.":"Encuentra personas en NIYYA, visita sus perfiles y sigue las cuentas que te interesan.",
         "Rechercher un pseudo…":"Buscar nombre de usuario…","Rechercher":"Buscar","Aucun compte trouvé. Vérifie le pseudo ou essaie un autre terme.":"No se encontraron cuentas. Comprueba el nombre o prueba otro término.",
         "Il n'y a pas encore de membres à découvrir.":"Todavía no hay miembros para descubrir.","Voir le profil →":"Ver perfil →",
         "Abonnés":"Seguidores","← Retour au profil":"← Volver al perfil","Bloquer":"Bloquear","Débloquer":"Desbloquear",
         "Profil du membre":"Perfil del miembro","Ce membre n'a pas encore ajouté de présentation.":"Este miembro aún no ha añadido una presentación.","Actualiser":"Actualizar",
-        "Équipe NIYYA":"Equipo NIYYA",
+        "Équipe CHARIT.AI":"Equipo NIYYA",
         "a validé votre personnage. Il est maintenant public.":"aprobó tu personaje. Ahora es público.",
         "n’a pas validé votre personnage. Consultez vos créations pour connaître la suite.":"no pudo aprobar tu personaje. Consulta tus creaciones para más detalles.",
         "a validé la photo de votre personnage.":"aprobó la foto de tu personaje.",
         "a refusé la photo de votre personnage. Vous pouvez en choisir une autre.":"rechazó la foto de tu personaje. Puedes elegir otra."
       },
       ar: {
-        "Équipe NIYYA":"فريق NIYYA",
+        "Équipe CHARIT.AI":"فريق NIYYA",
         "a validé votre personnage. Il est maintenant public.":"تمت الموافقة على شخصيتك وأصبحت متاحة للجميع.",
         "n’a pas validé votre personnage. Consultez vos créations pour connaître la suite.":"لم تتم الموافقة على شخصيتك. راجع إبداعاتك لمعرفة التفاصيل.",
         "a validé la photo de votre personnage.":"تمت الموافقة على صورة شخصيتك.",
@@ -164,7 +164,7 @@
         "Supprimer":"حذف","Signaler":"إبلاغ","Signalé":"تم الإبلاغ","Lien copié":"تم نسخ الرابط",
         "Écrire un commentaire…":"اكتب تعليقًا…","Envoyer":"إرسال","Chargement…":"جارٍ التحميل…","Pas encore de commentaire.":"لا توجد تعليقات بعد.",
         "Publications":"المنشورات","Aucune publication publique pour le moment.":"لا توجد منشورات عامة بعد.",
-        "Découvrir les membres":"اكتشف الأعضاء","Trouve des personnes sur NIYYA, consulte leurs profils et suis les comptes qui t'intéressent.":"ابحث عن أشخاص على NIYYA، واستعرض ملفاتهم وتابع الحسابات التي تهمك.",
+        "Découvrir les membres":"اكتشف الأعضاء","Trouve des personnes sur CHARIT.AI, consulte leurs profils et suis les comptes qui t'intéressent.":"ابحث عن أشخاص على NIYYA، واستعرض ملفاتهم وتابع الحسابات التي تهمك.",
         "Rechercher un pseudo…":"ابحث عن اسم مستخدم…","Rechercher":"بحث","Aucun compte trouvé. Vérifie le pseudo ou essaie un autre terme.":"لم يتم العثور على حسابات. تحقق من الاسم أو جرّب كلمة أخرى.",
         "Il n'y a pas encore de membres à découvrir.":"لا يوجد أعضاء لاكتشافهم بعد.","Voir le profil →":"عرض الملف الشخصي ←",
         "Abonnés":"المتابعون","← Retour au profil":"← العودة إلى الملف الشخصي","Bloquer":"حظر","Débloquer":"إلغاء الحظر",
@@ -269,7 +269,7 @@
       badge.setAttribute("viewBox", "0 0 24 24");
       badge.setAttribute("class", "community-verified-badge");
       badge.setAttribute("role", "img");
-      badge.setAttribute("aria-label", isOfficial ? "Compte officiel NIYYA" : "Compte vérifié");
+      badge.setAttribute("aria-label", isOfficial ? "Compte officiel CHARIT.AI" : "Compte vérifié");
       const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
       shape.setAttribute("d", "M12 1.8 14.7 4l3.5-.1 1.1 3.3 2.8 2.1-1.1 3.3 1.1 3.3-2.8 2.1-1.1 3.3-3.5-.1L12 23l-2.7-2.2-3.5.1-1.1-3.3-2.8-2.1L3 12.2 1.9 8.9l2.8-2.1 1.1-3.3 3.5.1Z");
       shape.setAttribute("fill", "#2588F5");
@@ -289,7 +289,7 @@
       badge.setAttribute("viewBox", "0 0 24 24");
       badge.setAttribute("class", "community-founder-badge");
       badge.setAttribute("role", "img");
-      badge.setAttribute("aria-label", "Créateur de NIYYA.ai");
+      badge.setAttribute("aria-label", "Créateur de CHARIT.AI");
       const shield = document.createElementNS("http://www.w3.org/2000/svg", "path");
       shield.setAttribute("d", "M12 1.8 21 5v6.1c0 5.3-3.6 9.1-9 11.1-5.4-2-9-5.8-9-11.1V5Z");
       shield.setAttribute("fill", "#D9A441");
@@ -305,7 +305,7 @@
       badge.setAttribute("viewBox", "0 0 24 24");
       badge.setAttribute("class", "community-admin-badge");
       badge.setAttribute("role", "img");
-      badge.setAttribute("aria-label", "Compte reconnu par NIYYA");
+      badge.setAttribute("aria-label", "Compte reconnu par CHARIT.AI");
       const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
       shape.setAttribute("d", "M12 1.8 14.7 4l3.5-.1 1.1 3.3 2.8 2.1-1.1 3.3 1.1 3.3-2.8 2.1-1.1 3.3-3.5-.1L12 23l-2.7-2.2-3.5.1-1.1-3.3-2.8-2.1L3 12.2 1.9 8.9l2.8-2.1 1.1-3.3 3.5.1Z");
       shape.setAttribute("fill", "#2588F5");
@@ -321,7 +321,7 @@
     };
     const appendNameWithBadge = (parent, name, isOfficial, isVerified, isFounder, isAdmin) => {
       const line = el("span", "community-name-line");
-      line.append(el("strong", "", name || "Membre NIYYA"));
+      line.append(el("strong", "", name || "Membre CHARIT.AI"));
       const creator = founderBadge(isFounder);
       if (creator) line.append(creator);
       const badge = verifiedBadge(isOfficial, isVerified);
@@ -376,7 +376,7 @@
       communityPage = page;
       const header = el("header", "community-heading");
       const heading = el("div");
-      heading.append(el("span", "eyebrow", "NIYYA.ai · TON ESPACE"));
+      heading.append(el("span", "eyebrow", "CHARIT.AI · TON ESPACE"));
       const title = el("h2", "", "Ton fil d’actualité");
       title.id = "community-title";
       heading.append(title, el("p", "chat-subtitle", "Découvre les publications des membres, partage tes idées et retrouve les créateurs que tu suis."));
@@ -674,7 +674,7 @@
         const share=el("button","community-action","Partager");
         share.type="button";
         share.addEventListener("click",async()=>{
-          const shareData={title:"NIYYA.ai · Communauté",text:(post.body||"Découvre cette création sur NIYYA.ai"),url:location.origin+"/#community"};
+          const shareData={title:"CHARIT.AI · Communauté",text:(post.body||"Découvre cette création sur CHARIT.AI"),url:location.origin+"/#community"};
           try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard){await navigator.clipboard.writeText(shareData.text+" "+shareData.url);share.textContent="Lien copié";}}
           catch{}
         });
@@ -732,7 +732,7 @@
               const report=el("button","community-action community-comment-report","Signaler");
               report.type="button";
               report.addEventListener("click",async()=>{
-                if(!confirm("Signaler ce commentaire à l'équipe NIYYA.ai ?"))return;
+                if(!confirm("Signaler ce commentaire à l'équipe CHARIT.AI ?"))return;
                 report.disabled=true;
                 try{await api("/comments/"+comment.id+"/report",{method:"POST",body:{reason:"other"}});report.textContent="Signalé";}
                 catch(error){alert(error.message);report.disabled=false;}
@@ -875,7 +875,7 @@
           data.notifications.forEach(item=>{
             const row=el("button","community-notification"+(!item.read_at?" unread":""));
             row.type="button";
-            const isTeamDecision=["char_approved","char_rejected","image_approved","image_rejected","account_approved","account_rejected","moderation_removed","char_deletion_approved","char_deletion_rejected"].includes(item.event_type);const actorName=isTeamDecision?localizeCommunityText("Équipe NIYYA"):(item.actor_name||"Un membre");const text=item.event_type==="follow"?"a commencé à te suivre":item.event_type==="like"?"a aimé ta publication":item.event_type==="comment"?"a commenté ta publication":item.event_type==="char_approved"?"a validé votre personnage. Il est maintenant public.":item.event_type==="char_rejected"?"n’a pas validé votre personnage. Consultez vos créations pour connaître la suite.":item.event_type==="image_approved"?"a validé la photo de votre personnage.":item.event_type==="image_rejected"?"a refusé la photo de votre personnage. Vous pouvez en choisir une autre.":item.event_type==="account_approved"?"a approuvé ton profil. Ton compte est maintenant prêt à être utilisé.":item.event_type==="account_rejected"?"n’a pas approuvé ton profil. Consulte les informations de ton profil.":item.event_type==="new_member"?"vient de rejoindre NIYYA.":item.event_type==="moderation_removed"?"a retiré l’un de tes contenus après examen d’un signalement.":item.event_type==="image_approved"?"a approuvé ton image : elle est maintenant publiée.":item.event_type==="image_rejected"?"n’a pas approuvé ton image. Elle ne sera pas publiée.":item.event_type==="char_deletion_approved"?"a approuvé la suppression de votre personnage.":item.event_type==="char_deletion_rejected"?"a refusé la suppression de votre personnage. Il reste disponible dans vos créations.":"t’a envoyé une notification.";
+            const isTeamDecision=["char_approved","char_rejected","image_approved","image_rejected","account_approved","account_rejected","moderation_removed","char_deletion_approved","char_deletion_rejected"].includes(item.event_type);const actorName=isTeamDecision?localizeCommunityText("Équipe CHARIT.AI"):(item.actor_name||"Un membre");const text=item.event_type==="follow"?"a commencé à te suivre":item.event_type==="like"?"a aimé ta publication":item.event_type==="comment"?"a commenté ta publication":item.event_type==="char_approved"?"a validé votre personnage. Il est maintenant public.":item.event_type==="char_rejected"?"n’a pas validé votre personnage. Consultez vos créations pour connaître la suite.":item.event_type==="image_approved"?"a validé la photo de votre personnage.":item.event_type==="image_rejected"?"a refusé la photo de votre personnage. Vous pouvez en choisir une autre.":item.event_type==="account_approved"?"a approuvé ton profil. Ton compte est maintenant prêt à être utilisé.":item.event_type==="account_rejected"?"n’a pas approuvé ton profil. Consulte les informations de ton profil.":item.event_type==="new_member"?"vient de rejoindre CHARIT.AI.":item.event_type==="moderation_removed"?"a retiré l’un de tes contenus après examen d’un signalement.":item.event_type==="image_approved"?"a approuvé ton image : elle est maintenant publiée.":item.event_type==="image_rejected"?"n’a pas approuvé ton image. Elle ne sera pas publiée.":item.event_type==="char_deletion_approved"?"a approuvé la suppression de votre personnage.":item.event_type==="char_deletion_rejected"?"a refusé la suppression de votre personnage. Il reste disponible dans vos créations.":"t’a envoyé une notification.";
             row.append(el("span","community-notification-avatar",initials(actorName)),el("span","community-notification-copy",actorName+(!isTeamDecision&&item.actor_is_official&&item.actor_is_verified?" ✓":"")+" "+text),el("time","community-date",dateLabel(item.created_at)));
             row.addEventListener("click",()=>{if(item.character_id){window.dispatchEvent(new Event("niyya:open-my-characters"));}else if(item.actor_id)showProfile(item.actor_id);else if(item.post_id)setTab("mine");});
             content.append(row);
@@ -909,7 +909,7 @@
         content.replaceChildren();
         const intro=el("div","community-feed-intro");
         intro.append(el("h3","community-section-title","Découvrir les membres"));
-        intro.append(el("p","community-muted","Trouve des personnes sur NIYYA, consulte leurs profils et suis les comptes qui t'intéressent."));
+        intro.append(el("p","community-muted","Trouve des personnes sur CHARIT.AI, consulte leurs profils et suis les comptes qui t'intéressent."));
         const form=el("form","community-search-form");
         const input=el("input","community-search-input");input.type="search";input.placeholder="Rechercher un pseudo…";input.minLength=2;
         const button=el("button","community-primary","Rechercher");button.type="submit";form.append(input,button);
@@ -1103,10 +1103,10 @@
       startCommunitySync();
       window.dispatchEvent(new Event("niyya:community-ready"));
     }
-    // La communauté devient la page d'accueil principale de NIYYA.
+    // La communauté devient la page d'accueil principale de CHARIT.AI.
     window.addEventListener("niyya:show-community", openCommunity);
     Promise.resolve(window.NiyyaAccessReady).then(openCommunity).catch(error => {
-      console.warn("NIYYA community startup fallback:", error?.message || error);
+      console.warn("CHARIT.AI community startup fallback:", error?.message || error);
       document.documentElement.classList.remove("niyya-booting");
       openCommunity();
     });
