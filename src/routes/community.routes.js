@@ -272,6 +272,24 @@ router.post("/posts", requireAuth, sameOrigin, writeLimiter, async (req, res) =>
   }
 });
 
+
+router.post("/posts/:postId/share", optionalAuth, sameOrigin, writeLimiter, async (req, res) => {
+  if (!validId(req.params.postId)) return res.status(400).json({ error: "Publication invalide." });
+  try {
+    const result = await query(
+      "INSERT INTO public.community_post_share_events(post_id,user_id) " +
+      "SELECT p.id,$2 FROM public.community_posts p WHERE p.id=$1 AND p.status='published' AND p.visibility='public' " +
+      "AND ($2 IS NULL OR NOT EXISTS(SELECT 1 FROM public.community_blocks b WHERE (b.blocker_user_id=$2 AND b.blocked_user_id=p.author_user_id) OR (b.blocker_user_id=p.author_user_id AND b.blocked_user_id=$2))) RETURNING id",
+      [req.params.postId, req.user ? req.user.id : null]
+    );
+    if (!result.rows.length) return res.status(404).json({ error: "Publication introuvable." });
+    return res.status(201).json({ success:true });
+  } catch(error) {
+    console.error("Erreur de partage communautaire :",error.message);
+    return res.status(500).json({error:"Impossible d'enregistrer ce partage."});
+  }
+});
+
 router.delete("/posts/:postId", requireAuth, sameOrigin, writeLimiter, async (req, res) => {
   if (!validId(req.params.postId)) return res.status(400).json({ error: "Publication invalide." });
   try {
