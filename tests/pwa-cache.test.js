@@ -143,7 +143,7 @@ test("Typing a discovery search filters the category row without moving the disc
   assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.ok(html.includes("app.js?v=public-ui-i18n-v2"));
+  assert.ok(html.includes("app.js?v=public-ui-i18n-v4"));
 });
 
 
@@ -232,5 +232,5 @@ test("Public shell language catalogue covers six languages and keeps private pag
   assert.match(i18n, /translateText/);
   assert.match(i18n, /document\.documentElement\.dir = current === "ar" \? "rtl" : "ltr"/);
   assert.match(html, /i18n\.js\?v=public-i18n-v2-20261201/);
-  assert.match(html, /app\.js\?v=public-ui-i18n-v2/);
+  assert.match(html, /app\.js\?v=public-ui-i18n-v4/);
 });
