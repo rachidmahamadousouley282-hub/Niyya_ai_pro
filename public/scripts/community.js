@@ -968,7 +968,7 @@
           data.posts.forEach(post=>{
             const card=el("article","community-image-review-card");
             card.append(el("strong","","Publication de "+post.author_name),el("p","community-muted",post.body||"Publication avec image sans texte"),el("time","community-date",dateLabel(post.created_at)));
-            const image=el("img","community-review-image"); image.alt="Image soumise à validation"; image.loading="lazy"; image.src="/api/community/posts/"+encodeURIComponent(post.id)+"/media"; card.append(image);
+            const image=el("img","community-review-image"); image.alt=localizeCommunityText("Image soumise à validation"); image.loading="lazy"; image.src="/api/community/posts/"+encodeURIComponent(post.id)+"/media"; card.append(image);
             const actions=el("div","community-post-actions");
             const approve=el("button","community-primary","Approuver"); approve.type="button";
             const reject=el("button","community-secondary","Refuser"); reject.type="button";
