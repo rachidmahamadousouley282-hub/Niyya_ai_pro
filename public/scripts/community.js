@@ -100,13 +100,13 @@
         "Supprimer":"Delete","Signaler":"Report","Signalé":"Reported","Lien copié":"Link copied",
         "Écrire un commentaire…":"Write a comment…","Envoyer":"Send","Chargement…":"Loading…","Pas encore de commentaire.":"No comments yet.",
         "Publications":"Posts","Aucune publication publique pour le moment.":"No public posts yet.",
-        "Découvrir les membres":"Discover members","Trouve des personnes sur CHARIT.AI, consulte leurs profils et suis les comptes qui t'intéressent.":"Find people on NIYYA, view their profiles and follow accounts you're interested in.",
+        "Découvrir les membres":"Discover members","Trouve des personnes sur CHARIT.AI, consulte leurs profils et suis les comptes qui t'intéressent.":"Find people on CHARIT.AI, view their profiles and follow accounts you're interested in.",
         "Rechercher un pseudo…":"Search usernames…","Rechercher":"Search","Aucun compte trouvé. Vérifie le pseudo ou essaie un autre terme.":"No accounts found. Check the username or try another term.",
         "Il n'y a pas encore de membres à découvrir.":"There are no members to discover yet.","Voir le profil →":"View profile →",
         "Abonnés":"Followers","Abonnements":"Following","← Retour au profil":"← Back to profile","Bloquer":"Block","Débloquer":"Unblock",
         "Profil du membre":"Member profile","Ce membre n'a pas encore ajouté de présentation.":"This member hasn't added a bio yet.",
         "Aucune image jointe":"No image attached","Actualiser":"Refresh",
-        "Équipe CHARIT.AI":"NIYYA Team",
+        "Équipe CHARIT.AI":"CHARIT.AI Team",
         "a validé votre personnage. Il est maintenant public.":"approved your character. It is now public.",
         "n’a pas validé votre personnage. Consultez vos créations pour connaître la suite.":"could not approve your character. Check your creations for details.",
         "a validé la photo de votre personnage.":"approved your character's photo.",
@@ -130,19 +130,19 @@
         "Supprimer":"Eliminar","Signaler":"Denunciar","Signalé":"Denunciado","Lien copié":"Enlace copiado",
         "Écrire un commentaire…":"Escribe un comentario…","Envoyer":"Enviar","Chargement…":"Cargando…","Pas encore de commentaire.":"Todavía no hay comentarios.",
         "Publications":"Publicaciones","Aucune publication publique pour le moment.":"Todavía no hay publicaciones públicas.",
-        "Découvrir les membres":"Descubrir miembros","Trouve des personnes sur CHARIT.AI, consulte leurs profils et suis les comptes qui t'intéressent.":"Encuentra personas en NIYYA, visita sus perfiles y sigue las cuentas que te interesan.",
+        "Découvrir les membres":"Descubrir miembros","Trouve des personnes sur CHARIT.AI, consulte leurs profils et suis les comptes qui t'intéressent.":"Encuentra personas en CHARIT.AI, visita sus perfiles y sigue las cuentas que te interesan.",
         "Rechercher un pseudo…":"Buscar nombre de usuario…","Rechercher":"Buscar","Aucun compte trouvé. Vérifie le pseudo ou essaie un autre terme.":"No se encontraron cuentas. Comprueba el nombre o prueba otro término.",
         "Il n'y a pas encore de membres à découvrir.":"Todavía no hay miembros para descubrir.","Voir le profil →":"Ver perfil →",
         "Abonnés":"Seguidores","← Retour au profil":"← Volver al perfil","Bloquer":"Bloquear","Débloquer":"Desbloquear",
         "Profil du membre":"Perfil del miembro","Ce membre n'a pas encore ajouté de présentation.":"Este miembro aún no ha añadido una presentación.","Actualiser":"Actualizar",
-        "Équipe CHARIT.AI":"Equipo NIYYA",
+        "Équipe CHARIT.AI":"Equipo CHARIT.AI",
         "a validé votre personnage. Il est maintenant public.":"aprobó tu personaje. Ahora es público.",
         "n’a pas validé votre personnage. Consultez vos créations pour connaître la suite.":"no pudo aprobar tu personaje. Consulta tus creaciones para más detalles.",
         "a validé la photo de votre personnage.":"aprobó la foto de tu personaje.",
         "a refusé la photo de votre personnage. Vous pouvez en choisir une autre.":"rechazó la foto de tu personaje. Puedes elegir otra."
       },
       ar: {
-        "Équipe CHARIT.AI":"فريق NIYYA",
+        "Équipe CHARIT.AI":"فريق CHARIT.AI",
         "a validé votre personnage. Il est maintenant public.":"تمت الموافقة على شخصيتك وأصبحت متاحة للجميع.",
         "n’a pas validé votre personnage. Consultez vos créations pour connaître la suite.":"لم تتم الموافقة على شخصيتك. راجع إبداعاتك لمعرفة التفاصيل.",
         "a validé la photo de votre personnage.":"تمت الموافقة على صورة شخصيتك.",
@@ -164,7 +164,7 @@
         "Supprimer":"حذف","Signaler":"إبلاغ","Signalé":"تم الإبلاغ","Lien copié":"تم نسخ الرابط",
         "Écrire un commentaire…":"اكتب تعليقًا…","Envoyer":"إرسال","Chargement…":"جارٍ التحميل…","Pas encore de commentaire.":"لا توجد تعليقات بعد.",
         "Publications":"المنشورات","Aucune publication publique pour le moment.":"لا توجد منشورات عامة بعد.",
-        "Découvrir les membres":"اكتشف الأعضاء","Trouve des personnes sur CHARIT.AI, consulte leurs profils et suis les comptes qui t'intéressent.":"ابحث عن أشخاص على NIYYA، واستعرض ملفاتهم وتابع الحسابات التي تهمك.",
+        "Découvrir les membres":"اكتشف الأعضاء","Trouve des personnes sur CHARIT.AI, consulte leurs profils et suis les comptes qui t'intéressent.":"ابحث عن أشخاص على CHARIT.AI، واستعرض ملفاتهم وتابع الحسابات التي تهمك.",
         "Rechercher un pseudo…":"ابحث عن اسم مستخدم…","Rechercher":"بحث","Aucun compte trouvé. Vérifie le pseudo ou essaie un autre terme.":"لم يتم العثور على حسابات. تحقق من الاسم أو جرّب كلمة أخرى.",
         "Il n'y a pas encore de membres à découvrir.":"لا يوجد أعضاء لاكتشافهم بعد.","Voir le profil →":"عرض الملف الشخصي ←",
         "Abonnés":"المتابعون","← Retour au profil":"← العودة إلى الملف الشخصي","Bloquer":"حظر","Débloquer":"إلغاء الحظر",
@@ -830,7 +830,7 @@
             if(character.avatar_url){const image=el("img","community-character-announcement-image");image.src=character.avatar_url;image.alt=character.name||"Personnage";image.loading="lazy";card.append(image);}
             else card.append(el("span","community-character-announcement-symbol",String(character.name||"N").slice(0,1).toUpperCase()));
             const info=el("div","community-character-announcement-info");
-            info.append(el("strong","",character.name||"Personnage"),el("p","",character.tagline||character.short_bio||"Personnage créé sur NIYYA"));
+            info.append(el("strong","",character.name||"Personnage"),el("p","",character.tagline||character.short_bio||"Personnage créé sur CHARIT.AI"));
             info.append(el("small","",Number(character.message_count||0).toLocaleString()+" messages envoyés · "+Number(character.total_users||0).toLocaleString()+" comptes"));
             const discover=el("button","community-character-announcement-open","Découvrir ce personnage");
             discover.type="button";discover.addEventListener("click",()=>window.dispatchEvent(new CustomEvent("niyya:open-character",{detail:{characterId:character.id}})));
