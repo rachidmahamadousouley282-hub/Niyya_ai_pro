@@ -32,7 +32,7 @@
           const wrap=make("div","member-actions");const select=document.createElement("select");select.setAttribute("aria-label","Modifier le rôle de "+(member.pseudonym||"ce membre"));
           roleOptions.forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;o.selected=v===member.team_role;select.append(o);});
           select.addEventListener("change",async()=>{select.disabled=true;try{await api("/api/team/members/"+encodeURIComponent(member.user_id),{method:"PATCH",body:JSON.stringify({role:select.value})});showOk("Rôle mis à jour.");await loadMembers();}catch(e){showError(e.message);select.value=member.team_role;}finally{select.disabled=false;}});
-          const remove=make("button","","Retirer");remove.type="button";remove.addEventListener("click",async()=>{if(!confirm("Retirer ce membre de l'équipe NIYYA ? Son compte personnel et ses données resteront intacts."))return;remove.disabled=true;try{await api("/api/team/members/"+encodeURIComponent(member.user_id),{method:"DELETE"});showOk("Accès à l'équipe retiré. Le compte personnel est conservé.");await loadMembers();}catch(e){showError(e.message);remove.disabled=false;}});
+          const remove=make("button","","Retirer");remove.type="button";remove.addEventListener("click",async()=>{if(!confirm("Retirer ce membre de l'équipe CHARIT.AI ? Son compte personnel et ses données resteront intacts."))return;remove.disabled=true;try{await api("/api/team/members/"+encodeURIComponent(member.user_id),{method:"DELETE"});showOk("Accès à l'équipe retiré. Le compte personnel est conservé.");await loadMembers();}catch(e){showError(e.message);remove.disabled=false;}});
           wrap.append(select,remove);actions.append(wrap);
         }else actions.textContent="Accès fondateur protégé";
         row.append(who,role,joined,actions);box.append(row);
@@ -160,7 +160,7 @@
       await activateRoleWorkspace(currentMember.role);
       if(inviteToken){$("team-invite-accept").hidden=false;$("team-invite-copy").textContent="Connecté avec "+(currentMember.email||"ton compte")+". Confirme l'acceptation de ton invitation."; }
     }catch(error){
-      if(inviteToken && error.message.includes("ne fait pas partie")){$("team-invite-accept").hidden=false;$("team-invite-copy").textContent="Connecte-toi avec l'adresse e-mail qui a reçu cette invitation, puis reviens sur ce lien pour l'accepter.";showError("Cette session n'est pas encore membre de l'équipe. Si tu viens de recevoir une invitation, connecte-toi au compte NIYYA correspondant.");return;}
+      if(inviteToken && error.message.includes("ne fait pas partie")){$("team-invite-accept").hidden=false;$("team-invite-copy").textContent="Connecte-toi avec l'adresse e-mail qui a reçu cette invitation, puis reviens sur ce lien pour l'accepter.";showError("Cette session n'est pas encore membre de l'équipe. Si tu viens de recevoir une invitation, connecte-toi au compte CHARIT.AI correspondant.");return;}
       showError(error.message+" Ouvre d'abord NIYYA et connecte-toi avec ton compte autorisé, puis reviens ici.");
     }
   }
