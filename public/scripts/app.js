@@ -1,5 +1,5 @@
 /* =================================
-   CHARIT.AI.ai V2 — MAIN APPLICATION
+   CHARIT.AI V2 — MAIN APPLICATION
 ================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -1331,7 +1331,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const header = element("div", "account-heading");
     const heading = element("div");
     heading.append(element("span", "eyebrow", required ? "INSCRIPTION" : "PARAMÈTRES"));
-    const title = element("h2", "", required ? "Bienvenue sur CHARIT.AI.ai" : "Compte et sécurité");
+    const title = element("h2", "", required ? "Bienvenue sur CHARIT.AI" : "Compte et sécurité");
     title.id = "account-title";
     heading.append(title);
     const close = element("button", "modal-close", "×");
@@ -1537,7 +1537,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const header = element("div", "creator-heading");
     const titleWrap = element("div");
     titleWrap.append(
-      element("span", "eyebrow", "CHARIT.AI.ai · ATELIER"),
+      element("span", "eyebrow", "CHARIT.AI · ATELIER"),
       element("h2", "", "Mes créations"),
       element("p", "chat-subtitle", "Retrouve tes brouillons et le statut de leurs demandes de vérification.")
     );
@@ -1693,7 +1693,7 @@ function openCreateMenu() {
     panel.setAttribute("aria-label", "Atelier de création de personnage");
     const header = element("div", "creator-heading");
     const titleWrap = element("div");
-    titleWrap.append(element("span", "eyebrow", "CHARIT.AI.ai · ATELIER"),
+    titleWrap.append(element("span", "eyebrow", "CHARIT.AI · ATELIER"),
       element("h2", "", existingCharacter ? "Modifier ton personnage" : "Donne vie à ton personnage"),
       element("p", "chat-subtitle", "Crée un personnage fictif. Il restera privé jusqu'à sa validation."));
     const myCharacters = element("button", "profile-link-button", "Mes créations");
@@ -2196,5 +2196,5 @@ function openCreateMenu() {
     refreshDiscoveryQuietly();refreshQuota();refreshNotificationBadge();
   },120000);
 
-  console.log("CHARIT.AI.ai V2 — Interface initialisée.");
+  console.log("CHARIT.AI V2 — Interface initialisée.");
 });
