@@ -1,17 +1,17 @@
 "use strict";
 
-/* NIYYA.ai V2 — privacy-conscious age-aware onboarding */
+/* CHARIT.AI V2 — privacy-conscious age-aware onboarding */
 (() => {
   const copy = {
     fr: {
-      title: "Bienvenue dans NIYYA.ai",
+      title: "Bienvenue dans CHARIT.AI",
       intro: "Configure ton profil en quelques étapes. Nous ne demandons pas ta date de naissance : seule une tranche d’âge est enregistrée.",
       age: "Ta tranche d’âge déclarée",
       agePlaceholder: "Choisis ta tranche d’âge",
       age13: "13 à 15 ans",
       age16: "16 à 17 ans",
       age18: "18 ans ou plus",
-      under13: "NIYYA est accessible à partir de 13 ans. Si tu as moins de 13 ans, ne crée pas de compte.",
+      under13: "CHARIT.AI est accessible à partir de 13 ans. Si tu as moins de 13 ans, ne crée pas de compte.",
       pseudo: "Pseudo",
       pseudoHint: "3 à 20 caractères : lettres, chiffres ou _",
       country: "Pays",
@@ -25,14 +25,14 @@
       close: "Fermer"
     },
     en: {
-      title: "Welcome to NIYYA.ai",
+      title: "Welcome to CHARIT.AI",
       intro: "Set up your profile. We do not ask for your date of birth; only an age band is stored.",
       age: "Your self-declared age band",
       agePlaceholder: "Select your age range",
       age13: "13 to 15",
       age16: "16 to 17",
       age18: "18 or older",
-      under13: "NIYYA is available from age 13. If you are under 13, do not create an account.",
+      under13: "CHARIT.AI is available from age 13. If you are under 13, do not create an account.",
       pseudo: "Username",
       pseudoHint: "3–20 characters: letters, numbers or _",
       country: "Country",
@@ -46,14 +46,14 @@
       close: "Close"
     },
     es: {
-      title: "Te damos la bienvenida a NIYYA.ai",
+      title: "Te damos la bienvenida a CHARIT.AI",
       intro: "Configura tu perfil. No pedimos tu fecha de nacimiento; solo guardamos un rango de edad.",
       age: "Tu rango de edad declarado",
       agePlaceholder: "Selecciona tu rango de edad",
       age13: "De 13 a 15 años",
       age16: "De 16 a 17 años",
       age18: "18 años o más",
-      under13: "NIYYA está disponible a partir de los 13 años. Si tienes menos de 13, no crees una cuenta.",
+      under13: "CHARIT.AI está disponible a partir de los 13 años. Si tienes menos de 13, no crees una cuenta.",
       pseudo: "Nombre de usuario",
       pseudoHint: "3–20 caracteres: letras, números o _",
       country: "País",
@@ -67,14 +67,14 @@
       close: "Cerrar"
     },
     ar: {
-      title: "مرحبًا بك في NIYYA.ai",
+      title: "مرحبًا بك في CHARIT.AI",
       intro: "أنشئ ملفك الشخصي. لا نطلب تاريخ ميلادك؛ نخزن فئة عمرية فقط.",
       age: "الفئة العمرية التي تصرّح بها",
       agePlaceholder: "اختر فئتك العمرية",
       age13: "من 13 إلى 15 عامًا",
       age16: "من 16 إلى 17 عامًا",
       age18: "18 عامًا أو أكثر",
-      under13: "NIYYA متاحة ابتداءً من عمر 13 عامًا. إذا كان عمرك أقل من 13 عامًا، فلا تنشئ حسابًا.",
+      under13: "CHARIT.AI متاحة ابتداءً من عمر 13 عامًا. إذا كان عمرك أقل من 13 عامًا، فلا تنشئ حسابًا.",
       pseudo: "اسم المستخدم",
       pseudoHint: "من 3 إلى 20 حرفًا أو رقمًا أو _",
       country: "الدولة",
@@ -88,16 +88,16 @@
       close: "إغلاق"
     },
     de: {
-      title:"Willkommen bei NIYYA.ai", intro:"Richte dein Profil ein. Wir fragen nicht nach deinem Geburtsdatum; gespeichert wird nur eine Altersgruppe.",
+      title:"Willkommen bei CHARIT.AI", intro:"Richte dein Profil ein. Wir fragen nicht nach deinem Geburtsdatum; gespeichert wird nur eine Altersgruppe.",
       age:"Deine Altersgruppe", agePlaceholder:"Altersgruppe auswählen", age13:"13 bis 15 Jahre", age16:"16 bis 17 Jahre", age18:"18 Jahre oder älter",
-      under13:"NIYYA ist ab 13 Jahren verfügbar. Wenn du jünger bist, erstelle kein Konto.", pseudo:"Benutzername", pseudoHint:"3–20 Zeichen: Buchstaben, Zahlen oder _",
+      under13:"CHARIT.AI ist ab 13 Jahren verfügbar. Wenn du jünger bist, erstelle kein Konto.", pseudo:"Benutzername", pseudoHint:"3–20 Zeichen: Buchstaben, Zahlen oder _",
       country:"Land", language:"Sprache", consent:"Ich habe die Nutzungsbedingungen und die Datenschutzerklärung gelesen und akzeptiere sie.",
       terms:"Nutzungsbedingungen", privacy:"Datenschutzerklärung", submit:"Registrierung abschließen", working:"Wird gespeichert…", error:"Registrierung nicht möglich.", close:"Schließen"
     },
     pt: {
-      title:"Bem-vindo ao NIYYA.ai", intro:"Configura o teu perfil. Não pedimos a tua data de nascimento; guardamos apenas uma faixa etária.",
+      title:"Bem-vindo ao CHARIT.AI", intro:"Configura o teu perfil. Não pedimos a tua data de nascimento; guardamos apenas uma faixa etária.",
       age:"A tua faixa etária", agePlaceholder:"Seleciona a tua faixa etária", age13:"13 a 15 anos", age16:"16 a 17 anos", age18:"18 anos ou mais",
-      under13:"O NIYYA está disponível a partir dos 13 anos. Se tiveres menos de 13 anos, não cries uma conta.", pseudo:"Nome de utilizador", pseudoHint:"3–20 caracteres: letras, números ou _",
+      under13:"O CHARIT.AI está disponível a partir dos 13 anos. Se tiveres menos de 13 anos, não cries uma conta.", pseudo:"Nome de utilizador", pseudoHint:"3–20 caracteres: letras, números ou _",
       country:"País", language:"Idioma", consent:"Li e aceito os Termos de utilização e a Política de privacidade.",
       terms:"Termos de utilização", privacy:"Política de privacidade", submit:"Concluir registo", working:"A guardar…", error:"Não foi possível concluir o registo.", close:"Fechar"
     }
@@ -121,7 +121,7 @@
     panel.setAttribute("aria-labelledby", "niyya-onboarding-title");
 
     const header = node("div", "onboarding-header");
-    header.append(node("span", "eyebrow", "NIYYA.ai"));
+    header.append(node("span", "eyebrow", "CHARIT.AI"));
     const close = node("button", "modal-close", "×");
     close.type = "button";
     close.setAttribute("aria-label", t.close);
