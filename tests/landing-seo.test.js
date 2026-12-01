@@ -19,7 +19,7 @@ test("The public landing page has French SEO and social preview metadata", () =>
   assert.match(html, /property="og:title"/);
   assert.match(html, /property="og:description"/);
   assert.match(html, /name="twitter:card"/);
-  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/icons\/niyya-icon\.svg"/);
+  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/icons\/charit-ai-icon\.svg"/);
 });
 
 test("The landing page explains the product and labels the character search", () => {
