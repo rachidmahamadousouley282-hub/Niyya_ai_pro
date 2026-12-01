@@ -15,7 +15,7 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
     .map(match => match[1]);
   assert.ok(assets.length > 0);
   assert.ok(assets.includes("/scripts/analytics.js?v=site-traffic-v1-20261127"));
-  assert.ok(assets.includes("/scripts/pwa.js?v=niyya-pwa-v77-20261130"));
+  assert.ok(assets.includes("/scripts/pwa.js?v=charit-ai-pwa-v1-20261201"));
   assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v1-20261128"));
   for (const asset of assets) {
     assert.ok(serviceWorker.includes(JSON.stringify(asset)), "Missing from shell cache: " + asset);
@@ -37,7 +37,7 @@ test("The app cache version is advanced when shell assets change", () => {
 });
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
-  assert.ok(admin.includes("admin.css?v=niyya-direction-v5-20261130"));
+  assert.ok(admin.includes("admin.css?v=charit-ai-direction-v1-20261201"));
   assert.match(admin, /admin\.js\?v=niyya-direction-v6-20261130/);
 });
 
@@ -74,7 +74,7 @@ test("The new home, character discovery and trends have distinct navigation dest
   assert.ok(html.includes('href="#discover"'));
   assert.ok(html.includes('href="#trending"'));
   const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
-  assert.match(app, /addMenu\("Centre d’assistance", "Contacter l’équipe NIYYA et suivre tes demandes"/);
+  assert.match(app, /addMenu\("Centre d’assistance", "Contacter l’équipe CHARIT.AI et suivre tes demandes"/);
   assert.match(app, /window.location.href = "\/support.html"/);
   const navigation = fs.readFileSync(path.join(root, "public/scripts/navigation.js"), "utf8");
   assert.match(navigation, /\["#community","Accueil"\]/);
