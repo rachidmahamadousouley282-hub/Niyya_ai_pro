@@ -10,18 +10,18 @@ const SHELL_URLS = [
   "/styles/main.css?v=niyya-workspace-nav-v3-20261129",
   "/styles/components.css?v=niyya-workspace-nav-v3-20261129",
   "/styles/responsive.css?v=responsive-safe-area-v1-20261127",
-  "/scripts/i18n.js?v=niyya-languages-v3-20261130",
+  "/scripts/i18n.js?v=charit-ai-i18n-v1-20261201",
   "/scripts/api.js?v=character-delete-api-v1-20261129",
   "/scripts/analytics.js?v=site-traffic-v1-20261127",
-  "/scripts/onboarding.js?v=niyya-languages-v3-20261130",
-  "/scripts/navigation.js?v=niyya-workspace-nav-v1-20261128",
-  "/scripts/app.js?v=account-avatar-v5-20261130",
+  "/scripts/onboarding.js?v=charit-ai-onboarding-v1-20261201",
+  "/scripts/navigation.js?v=charit-ai-nav-v1-20261201",
+  "/scripts/app.js?v=charit-ai-app-v1-20261201",
   "/styles/community.css?v=profile-avatars-v5-20261130",
-  "/styles/home.css?v=black-minimal-v3-20261126",
+  "/styles/home.css?v=charit-ai-brand-v3-20261201",
   "/styles/experience.css?v=niyya-workspace-nav-v1-20261128",
   "/styles/comfort.css?v=niyya-editorial-v7-20261130",
-  "/scripts/community.js?v=profile-avatars-v7-20261130",
-  "/scripts/pwa.js?v=niyya-pwa-v77-20261130"
+  "/scripts/community.js?v=charit-ai-community-v1-20261201",
+  "/scripts/pwa.js?v=charit-ai-pwa-v1-20261201"
 ];
 
 self.addEventListener("install", event => {
