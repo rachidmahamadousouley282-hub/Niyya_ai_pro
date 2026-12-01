@@ -187,7 +187,7 @@ test("AI Service frames the character experience without claiming human identity
 
   assert.match(prompt, /Tu incarnes/);
   assert.match(prompt, /Ne prétends pas être une personne humaine réelle/);
-  assert.match(prompt, /Réponds dans la langue suivante : fr/);
+  assert.match(prompt, /Réponds par défaut dans la langue suivante : fr/);
 });
 
 test("AI Service prioritizes natural, concise conversation over forced roleplay", () => {
