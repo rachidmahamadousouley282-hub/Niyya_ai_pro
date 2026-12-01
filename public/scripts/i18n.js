@@ -135,6 +135,44 @@
     retryCharacters:"Tentar novamente"
   });
 
+
+  // Shared public-shell copy. Private admin/team pages intentionally do not load this catalogue.
+  const shellCopy = {
+    fr: {vip:"Offre VIP",homeGreeting:"Découvre. Imagine. Crée ton univers.",homeText:"Explore des personnages, échange avec eux et donne vie à tes propres histoires.",exploreCharacters:"Explorer les personnages",createMine:"＋ Créer mon personnage",possibilities:"Les possibilités sur CHARIT.AI",discover:"Découvre",discuss:"Discute",imagine:"Imagine",trendingEyebrow:"CE QUI EST POPULAIRE SUR CHARIT.AI",rankingUpdated:"Classement actualisé",rankings:"Classements",community:"Communauté",originals:"CHARIT.AI Originals",calculatingTrends:"Calcul des tendances…",exploreEyebrow:"À EXPLORER",searchLabel:"Rechercher un personnage",browse:"PARCOURIR",newItems:"Nouveautés",newCharacters:"Nouveaux personnages",loadingQuota:"Chargement du quota"},
+    en: {vip:"VIP offer",homeGreeting:"Discover. Imagine. Create your world.",homeText:"Explore characters, chat with them and bring your own stories to life.",exploreCharacters:"Explore characters",createMine:"＋ Create my character",possibilities:"What you can do on CHARIT.AI",discover:"Discover",discuss:"Chat",imagine:"Imagine",trendingEyebrow:"WHAT'S POPULAR ON CHARIT.AI",rankingUpdated:"Ranking updated",rankings:"Rankings",community:"Community",originals:"CHARIT.AI Originals",calculatingTrends:"Calculating trends…",exploreEyebrow:"EXPLORE",searchLabel:"Search for a character",browse:"BROWSE",newItems:"What's new",newCharacters:"New characters",loadingQuota:"Loading quota"},
+    es: {vip:"Oferta VIP",homeGreeting:"Descubre. Imagina. Crea tu universo.",homeText:"Explora personajes, habla con ellos y da vida a tus propias historias.",exploreCharacters:"Explorar personajes",createMine:"＋ Crear mi personaje",possibilities:"Lo que puedes hacer en CHARIT.AI",discover:"Descubre",discuss:"Habla",imagine:"Imagina",trendingEyebrow:"LO MÁS POPULAR EN CHARIT.AI",rankingUpdated:"Clasificación actualizada",rankings:"Clasificaciones",community:"Comunidad",originals:"CHARIT.AI Originals",calculatingTrends:"Calculando tendencias…",exploreEyebrow:"EXPLORAR",searchLabel:"Buscar un personaje",browse:"EXPLORAR CATEGORÍAS",newItems:"Novedades",newCharacters:"Nuevos personajes",loadingQuota:"Cargando cuota"},
+    ar: {vip:"عرض VIP",homeGreeting:"اكتشف. تخيّل. أنشئ عالمك.",homeText:"استكشف الشخصيات وتحدث معها وأحْيِ قصصك الخاصة.",exploreCharacters:"استكشف الشخصيات",createMine:"＋ أنشئ شخصيتي",possibilities:"ما يمكنك فعله على CHARIT.AI",discover:"اكتشف",discuss:"تحدث",imagine:"تخيّل",trendingEyebrow:"الأكثر رواجًا على CHARIT.AI",rankingUpdated:"تم تحديث الترتيب",rankings:"التصنيفات",community:"المجتمع",originals:"إنتاجات CHARIT.AI الأصلية",calculatingTrends:"جارٍ حساب الاتجاهات…",exploreEyebrow:"استكشف",searchLabel:"ابحث عن شخصية",browse:"تصفّح",newItems:"الجديد",newCharacters:"شخصيات جديدة",loadingQuota:"جارٍ تحميل الحصة"},
+    de: {vip:"VIP-Angebot",homeGreeting:"Entdecke. Stell dir vor. Erschaffe deine Welt.",homeText:"Entdecke Figuren, chatte mit ihnen und erwecke deine eigenen Geschichten zum Leben.",exploreCharacters:"Figuren entdecken",createMine:"＋ Meine Figur erstellen",possibilities:"Das kannst du auf CHARIT.AI tun",discover:"Entdecken",discuss:"Chatten",imagine:"Vorstellen",trendingEyebrow:"DAS IST BELIEBT AUF CHARIT.AI",rankingUpdated:"Rangliste aktualisiert",rankings:"Ranglisten",community:"Community",originals:"CHARIT.AI Originals",calculatingTrends:"Trends werden berechnet…",exploreEyebrow:"ENTDECKEN",searchLabel:"Figur suchen",browse:"DURCHSUCHEN",newItems:"Neuigkeiten",newCharacters:"Neue Figuren",loadingQuota:"Kontingent wird geladen"},
+    pt: {vip:"Oferta VIP",homeGreeting:"Descobre. Imagina. Cria o teu universo.",homeText:"Explora personagens, conversa com elas e dá vida às tuas próprias histórias.",exploreCharacters:"Explorar personagens",createMine:"＋ Criar a minha personagem",possibilities:"O que podes fazer na CHARIT.AI",discover:"Descobre",discuss:"Conversa",imagine:"Imagina",trendingEyebrow:"O QUE É POPULAR NA CHARIT.AI",rankingUpdated:"Classificação atualizada",rankings:"Classificações",community:"Comunidade",originals:"CHARIT.AI Originals",calculatingTrends:"A calcular tendências…",exploreEyebrow:"EXPLORAR",searchLabel:"Procurar personagem",browse:"PERCORRER",newItems:"Novidades",newCharacters:"Novas personagens",loadingQuota:"A carregar quota"}
+  };
+  const uiText = {
+    "Pas encore assez d'activité récente pour établir ce classement.": {en:"Not enough recent activity to rank yet.",es:"Aún no hay suficiente actividad reciente para crear esta clasificación.",ar:"لا يوجد نشاط حديث كافٍ لإعداد هذا الترتيب.",de:"Noch nicht genügend aktuelle Aktivität für eine Rangliste.",pt:"Ainda não há atividade recente suficiente para criar esta classificação."},
+    "Personnage à découvrir": {en:"Character to discover",es:"Personaje por descubrir",ar:"شخصية لاكتشافها",de:"Figur zum Entdecken",pt:"Personagem a descobrir"},
+    "Personnage à découvrir.": {en:"A character to discover.",es:"Un personaje por descubrir.",ar:"شخصية تستحق الاكتشاف.",de:"Eine Figur zum Entdecken.",pt:"Uma personagem a descobrir."},
+    " messages envoyés au total": {en:" messages sent in total",es:" mensajes enviados en total",ar:" رسالة مرسلة إجمالًا",de:" Nachrichten insgesamt gesendet",pt:" mensagens enviadas no total"},
+    " comptes au total": {en:" accounts in total",es:" cuentas en total",ar:" حسابات إجمالًا",de:" Konten insgesamt",pt:" contas no total"},
+    "Créé par ": {en:"Created by ",es:"Creado por ",ar:"أنشأه ",de:"Erstellt von ",pt:"Criado por "},
+    "Actualisation momentanément indisponible": {en:"Refresh temporarily unavailable",es:"Actualización temporalmente no disponible",ar:"التحديث غير متاح مؤقتًا",de:"Aktualisierung vorübergehend nicht verfügbar",pt:"Atualização temporariamente indisponível"},
+    "Complète ton profil pour commencer à discuter.": {en:"Complete your profile to start chatting.",es:"Completa tu perfil para empezar a chatear.",ar:"أكمل ملفك الشخصي لبدء المحادثة.",de:"Vervollständige dein Profil, um zu chatten.",pt:"Completa o teu perfil para começares a conversar."},
+    "Présente-toi en quelques mots…": {en:"Introduce yourself in a few words…",es:"Preséntate en pocas palabras…",ar:"عرّف بنفسك في بضع كلمات…",de:"Stell dich in wenigen Worten vor…",pt:"Apresenta-te em poucas palavras…"},
+    "Mes conversations": {en:"My conversations",es:"Mis conversaciones",ar:"محادثاتي",de:"Meine Gespräche",pt:"As minhas conversas"},
+    "Espace sponsorisé": {en:"Sponsored space",es:"Espacio patrocinado",ar:"مساحة إعلانية",de:"Gesponserter Bereich",pt:"Espaço patrocinado"},
+    "Connecte-toi pour voir ton quota.": {en:"Sign in to view your quota.",es:"Inicia sesión para ver tu cuota.",ar:"سجّل الدخول لعرض حصتك.",de:"Melde dich an, um dein Kontingent zu sehen.",pt:"Inicia sessão para veres a tua quota."},
+    "Idées pour commencer la conversation": {en:"Ideas to start the conversation",es:"Ideas para iniciar la conversación",ar:"أفكار لبدء المحادثة",de:"Ideen für den Gesprächseinstieg",pt:"Ideias para começar a conversa"},
+    "Nouveautés": {en:"What's new",es:"Novedades",ar:"الجديد",de:"Neuigkeiten",pt:"Novidades"},
+    "Nouveaux personnages": {en:"New characters",es:"Nuevos personajes",ar:"شخصيات جديدة",de:"Neue Figuren",pt:"Novas personagens"}
+  };
+  function translateText(value) {
+    if (typeof value !== "string" || current === "fr") return value;
+    const exact = uiText[value];
+    if (exact?.[current]) return exact[current];
+    for (const [suffix, translationsByLanguage] of Object.entries(uiText)) {
+      if (suffix.startsWith(" ") && value.endsWith(suffix)) return value.slice(0, -suffix.length) + (translationsByLanguage[current] || suffix);
+      if (suffix.endsWith(" ") && value.startsWith(suffix)) return (translationsByLanguage[current] || suffix) + value.slice(suffix.length);
+    }
+    return value;
+  }
+
   let current = supported.includes(localStorage.getItem(STORAGE_KEY))
     ? localStorage.getItem(STORAGE_KEY) : "fr";
 
@@ -147,7 +185,37 @@
       const node = document.querySelector(selector);
       if (node && value) node.textContent = value;
     };
+    const shell = shellCopy[current] || shellCopy.fr;
     set(".hero .eyebrow", t.heroEyebrow);
+    const vipButton = document.getElementById("vip-offer-button");
+    if (vipButton) { vipButton.lastChild.textContent = " " + shell.vip; vipButton.setAttribute("aria-label", shell.vip); }
+    const homeGreeting = document.getElementById("home-greeting");
+    if (homeGreeting) homeGreeting.textContent = shell.homeGreeting;
+    const homeText = document.querySelector(".home-welcome p");
+    if (homeText) homeText.textContent = shell.homeText;
+    const homePrimary = document.querySelector(".home-action-primary");
+    if (homePrimary) homePrimary.firstChild.textContent = shell.exploreCharacters + " ";
+    const homeCreate = document.getElementById("home-create-character");
+    if (homeCreate) homeCreate.textContent = shell.createMine;
+    const promise = document.querySelector(".home-promise");
+    if (promise) promise.setAttribute("aria-label", shell.possibilities);
+    const promiseLabels = promise?.querySelectorAll("span");
+    [shell.discover, shell.discuss, shell.imagine].forEach((label, i) => { if (promiseLabels?.[i]) promiseLabels[i].lastChild.textContent = " " + label; });
+    set("#trending .section-heading .eyebrow", shell.trendingEyebrow);
+    set("#trending-updated", shell.rankingUpdated);
+    const trendingTabs = document.querySelectorAll(".trending-tab");
+    if (trendingTabs[0]) trendingTabs[0].textContent = shell.community;
+    if (trendingTabs[1]) trendingTabs[1].textContent = shell.originals;
+    const trendingStatus = document.querySelector("#trending-rail .chat-status");
+    if (trendingStatus) trendingStatus.textContent = shell.calculatingTrends;
+    const discoverEyebrow = document.querySelector("#discover .section-heading .eyebrow");
+    if (discoverEyebrow) discoverEyebrow.textContent = shell.exploreEyebrow;
+    const browseHeading = document.querySelector("#character-categories .section-heading .eyebrow");
+    if (browseHeading) browseHeading.textContent = shell.browse;
+    const searchInput = document.getElementById("character-search");
+    if (searchInput) searchInput.setAttribute("aria-label", shell.searchLabel);
+    document.querySelectorAll("[data-nav-dot='community']").forEach(node => node.setAttribute("aria-label", shell.newItems));
+    document.querySelectorAll("[data-nav-dot='discover']").forEach(node => node.setAttribute("aria-label", shell.newCharacters));
     const heroTitle = document.querySelector(".hero h1");
     if (heroTitle) {
       heroTitle.replaceChildren(document.createTextNode(t.heroTitle));
@@ -426,7 +494,7 @@
 
   window.NiyyaI18n = Object.freeze({
     getLanguage: () => current,
-    translate: key => translations[current][key] || translations.fr[key] || key,
+    translate: key => translations[current][key] || translations.fr[key] || key,\n    translateText,
     apply
   });
 })();
