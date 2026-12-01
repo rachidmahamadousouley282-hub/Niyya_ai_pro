@@ -692,7 +692,7 @@ router.get("/trending",async(req,res)=>{
       ), community_activity AS (
         SELECT p.character_id,
           COUNT(DISTINCT p.id) FILTER(WHERE p.created_at>=NOW()-INTERVAL '7 days')::integer AS community_posts_7d,
-          COUNT(DISTINCT l.id) FILTER(WHERE l.created_at>=NOW()-INTERVAL '7 days')::integer AS community_likes_7d,
+          COUNT(DISTINCT (l.user_id,l.post_id)) FILTER(WHERE l.created_at>=NOW()-INTERVAL '7 days')::integer AS community_likes_7d,
           COUNT(DISTINCT cm.id) FILTER(WHERE cm.created_at>=NOW()-INTERVAL '7 days')::integer AS community_comments_7d
         FROM public.community_posts p
         LEFT JOIN public.community_post_likes l ON l.post_id=p.id
