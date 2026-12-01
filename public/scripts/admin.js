@@ -48,6 +48,55 @@
   announcementForm?.addEventListener("submit", publishOfficialAnnouncement);
 
 
+
+  async function searchBadgeMembers(term) {
+    const box=document.getElementById("member-badge-results"), history=document.getElementById("member-badge-history");
+    box.replaceChildren();history.replaceChildren();
+    const wait=document.createElement("p");wait.className="admin-report-empty";wait.textContent="Recherche…";box.append(wait);
+    try {
+      const response=await fetch("/api/admin/member-badges?search="+encodeURIComponent(term),{credentials:"same-origin",headers:{Accept:"application/json"},cache:"no-store"});
+      const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Recherche impossible.");
+      box.replaceChildren();
+      if(!data.members.length){const empty=document.createElement("p");empty.className="admin-report-empty";empty.textContent="Aucun membre trouvé.";box.append(empty);return;}
+      data.members.forEach(member=>{
+        const card=document.createElement("article");card.className="admin-badge-member";
+        const identity=document.createElement("div");identity.className="admin-badge-member-identity";
+        const name=document.createElement("strong");name.textContent="@"+member.pseudonym;
+        const state=document.createElement("span");state.className=member.has_badge?"admin-badge-active":"admin-badge-inactive";state.textContent=member.has_badge?"Badge actif":"Sans badge";
+        identity.append(name,state);card.append(identity);
+        const actions=document.createElement("div");actions.className="admin-badge-actions";
+        if(member.has_badge){
+          const expiry=document.createElement("small");expiry.className="admin-report-meta";expiry.textContent=member.expires_at?"Expire le "+new Date(member.expires_at).toLocaleDateString("fr-FR"):"Badge à vie";actions.append(expiry);
+          const revoke=document.createElement("button");revoke.type="button";revoke.className="admin-export";revoke.textContent="Retirer le badge";
+          revoke.addEventListener("click",async()=>{if(!confirm("Retirer le badge spécial de @"+member.pseudonym+" ?"))return;revoke.disabled=true;try{const r=await fetch("/api/admin/member-badges/"+encodeURIComponent(member.id),{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({action:"revoke"})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Retrait impossible.");await searchBadgeMembers(term);}catch(e){alert(e.message);revoke.disabled=false;}});
+          actions.append(revoke);
+        }else{
+          const duration=document.createElement("select");duration.className="admin-badge-duration";duration.setAttribute("aria-label","Durée du badge");
+          [["30d","30 jours"],["365d","365 jours"],["lifetime","À vie"],["custom","Date personnalisée"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;duration.append(option);});
+          const date=document.createElement("input");date.type="date";date.className="admin-badge-date";date.hidden=true;date.setAttribute("aria-label","Date d'expiration du badge");
+          duration.addEventListener("change",()=>{date.hidden=duration.value!=="custom";date.required=duration.value==="custom";});
+          const grant=document.createElement("button");grant.type="button";grant.className="admin-export";grant.textContent="Attribuer le badge";
+          grant.addEventListener("click",async()=>{if(duration.value==="custom"&&!date.value){date.focus();return;}grant.disabled=true;try{const r=await fetch("/api/admin/member-badges/"+encodeURIComponent(member.id),{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({action:"grant",duration:duration.value,expiresOn:date.value||null})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Attribution impossible.");await searchBadgeMembers(term);}catch(e){alert(e.message);grant.disabled=false;}});
+          actions.append(duration,date,grant);
+        }
+        const historyButton=document.createElement("button");historyButton.type="button";historyButton.className="admin-export";historyButton.textContent="Voir l’historique";
+        historyButton.addEventListener("click",()=>loadBadgeHistory(member.id,member.pseudonym));
+        actions.append(historyButton);card.append(actions);box.append(card);
+      });
+    }catch(error){box.replaceChildren();const p=document.createElement("p");p.className="admin-report-empty";p.textContent=error.message;box.append(p);}
+  }
+  async function loadBadgeHistory(userId,pseudonym) {
+    const box=document.getElementById("member-badge-history");box.replaceChildren();
+    const title=document.createElement("h3");title.textContent="Historique · @"+pseudonym;box.append(title);
+    try{
+      const r=await fetch("/api/admin/member-badges/"+encodeURIComponent(userId)+"/history",{credentials:"same-origin",headers:{Accept:"application/json"},cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Historique indisponible.");
+      if(!d.history.length){const p=document.createElement("p");p.className="admin-report-empty";p.textContent="Aucune attribution ni aucun retrait enregistré.";box.append(p);return;}
+      const list=document.createElement("div");list.className="admin-badge-history-list";
+      d.history.forEach(item=>{const row=document.createElement("p");row.textContent=(item.action==="granted"?"Badge attribué":"Badge retiré")+" · "+new Date(item.created_at).toLocaleString("fr-FR")+(item.duration_label?" · "+item.duration_label:"")+(item.expires_at?" · fin "+new Date(item.expires_at).toLocaleDateString("fr-FR"):"")+(item.actor_name?" · par "+item.actor_name:"");list.append(row);});box.append(list);
+    }catch(e){const p=document.createElement("p");p.className="admin-report-empty";p.textContent=e.message;box.append(p);}
+  }
+  document.getElementById("member-badge-search-form")?.addEventListener("submit",event=>{event.preventDefault();const term=document.getElementById("member-badge-search").value.trim();if(term.length>=2)searchBadgeMembers(term);});
+
   async function loadSupportTickets() {
     const box=document.getElementById("admin-support-list"); if(!box)return;
     box.replaceChildren(); const loading=document.createElement("p");loading.className="admin-report-empty";loading.textContent="Chargement…";box.append(loading);
