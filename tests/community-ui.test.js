@@ -230,7 +230,7 @@ test("Comfort stylesheet is loaded and precached with the app shell", () => {
   const worker = fs.readFileSync(path.join(__dirname, "../public/service-worker.js"), "utf8");
   assert.match(html, /comfort\.css\?v=niyya-editorial-v7-20261130/);
   assert.match(worker, /comfort\.css\?v=niyya-editorial-v7-20261130/);
-  assert.match(worker, /charit-ai-shell-v5/);
+  assert.match(worker, /charit-ai-shell-v6/);
 });
 
 

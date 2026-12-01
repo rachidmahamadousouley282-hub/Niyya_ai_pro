@@ -35,8 +35,8 @@ test("The create publication option uses a pencil icon", () => {
 });
 
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v5"/);
-  assert.ok(html.includes("/scripts/app.js?v=create-publication-pencil-v1"));
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v6"/);
+  assert.ok(html.includes("/scripts/app.js?v=navigation-active-state-v1"));
   assert.ok(html.includes("/scripts/community.js?v=feed-rotation-special-badges-v2"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
 });
@@ -211,4 +211,11 @@ test("Character and trends navigation use separate standalone views", () => {
   assert.match(community, /showStandaloneView\("trending"\)/);
   assert.match(community, /new Set\(\["discover", "character-categories", "creator-studio"\]\)/);
   assert.match(community, /Array\.from\(main\.children\)\.forEach\(section => \{ section\.hidden = false; \}\)/);
+});
+
+
+test("Every bottom navigation destination receives the selected state, including trends and characters", () => {
+  const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
+  const handler = app.slice(app.indexOf('bottomNavigation?.addEventListener("click"'), app.indexOf('document.addEventListener("niyya:language-changed"'));
+  assert.ok(handler.indexOf('setActiveNav(href)') < handler.indexOf('if (!["create", "messages", "profile"].includes(target))'));
 });

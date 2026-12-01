@@ -2034,6 +2034,8 @@ function openCreateMenu() {
     if (!item || !bottomNavigation.contains(item)) return;
     const href = item.getAttribute("href") || "";
     const target = href.slice(1);
+    // Mark every destination as selected, including views delegated to community.js.
+    setActiveNav(href);
     if (!["create", "messages", "profile"].includes(target)) {
       document.querySelector(".niyya-account-page")?.remove();
       document.querySelector(".niyya-create-menu-backdrop")?.remove();
@@ -2043,7 +2045,6 @@ function openCreateMenu() {
     activeHistoryCleanup?.();
     document.querySelector(".niyya-account-page")?.remove();
     document.querySelector(".niyya-create-menu-backdrop")?.remove();
-    setActiveNav(href);
     if (target === "create") {
       window.location.hash = "create";
       openCreateMenu();
