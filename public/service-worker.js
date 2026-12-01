@@ -35,7 +35,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith("niyya-shell-") && key !== CACHE_NAME)
+    await Promise.all(keys.filter(key => (key.startsWith("niyya-shell-") || key.startsWith("charit-ai-shell-")) && key !== CACHE_NAME)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
