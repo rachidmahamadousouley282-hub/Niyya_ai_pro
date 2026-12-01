@@ -404,3 +404,24 @@ body { background-image:none !important; }
   .vip-home-promo { align-items: flex-start; flex-direction: column; padding: 18px; gap: 14px; }
   .vip-home-button { width: 100%; justify-content: center; }
 }
+
+
+/* CHARIT.AI official header mark — preserve the supplied black-and-red logo */
+.topbar .charit-brand {
+  display: block;
+  flex: 0 1 154px;
+  width: 154px;
+  height: 42px;
+  min-width: 112px;
+  overflow: hidden;
+  border-radius: 0;
+  background: #000;
+}
+.topbar .charit-brand img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
