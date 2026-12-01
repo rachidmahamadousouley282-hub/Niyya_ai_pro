@@ -144,7 +144,7 @@ router.get("/", async (req, res) => {
                 (SELECT COUNT(*)::bigint FROM public.user_favorite_characters f WHERE f.character_id = c.id) AS like_count,
                 (SELECT COUNT(*)::bigint FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id AND m.role='user' WHERE cv.character_id=c.id) AS message_count,
                 c.backstory, c.profile_i18n, c.personality_traits, c.greeting,
-                c.category, c.tags, 'CHARIT.AI.ai'::varchar AS creator_pseudonym,
+                c.category, c.tags, 'CHARIT.AI'::varchar AS creator_pseudonym,
                 c.published_at, c.created_at
          FROM public.characters c
          WHERE c.is_system = TRUE AND c.status = 'active'
@@ -670,7 +670,7 @@ router.get("/trending",async(req,res)=>{
         SELECT c.id,c.slug,c.name,c.tagline,
           CASE WHEN c.is_system OR c.avatar_status='approved' THEN c.avatar_url ELSE NULL END AS avatar_url,
           c.short_bio,c.category,c.tags,c.is_system,c.published_at,
-          CASE WHEN c.is_system THEN 'CHARIT.AI.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym
+          CASE WHEN c.is_system THEN 'CHARIT.AI'::varchar ELSE u.pseudonym END AS creator_pseudonym
         FROM public.characters c LEFT JOIN public.users u ON u.id=c.owner_user_id
         WHERE c.status='active' AND c.deletion_status <> 'pending' AND (c.is_system=TRUE OR (c.visibility='public' AND c.publication_status='approved'))
       ), message_activity AS (
@@ -780,7 +780,7 @@ router.get("/:characterId", optionalAuth, async (req, res) => {
               (SELECT COUNT(*)::bigint FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id AND m.role='user' WHERE cv.character_id=c.id) AS message_count,
               c.backstory, c.profile_i18n, c.personality_traits,
               c.greeting, c.category, c.tags,
-              CASE WHEN c.is_system THEN 'CHARIT.AI.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym,
+              CASE WHEN c.is_system THEN 'CHARIT.AI'::varchar ELSE u.pseudonym END AS creator_pseudonym,
               c.published_at, c.created_at
        FROM public.characters c LEFT JOIN public.users u ON u.id = c.owner_user_id
        WHERE c.id = $1 AND c.status = 'active' AND c.deletion_status <> 'pending'
