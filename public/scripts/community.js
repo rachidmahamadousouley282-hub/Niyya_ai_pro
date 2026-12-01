@@ -263,6 +263,17 @@
       catch { return ""; }
     };
     const initials = name => (name || "N").trim().slice(0,1).toUpperCase();
+    const createMemberAvatar = (name, photoUrl, className = "community-avatar") => {
+      const avatar = el("span", className, initials(name));
+      if (photoUrl) {
+        const image = el("img", className + "-image");
+        image.src = photoUrl;
+        image.alt = "";
+        image.loading = "lazy";
+        avatar.replaceChildren(image);
+      }
+      return avatar;
+    };
     const verifiedBadge = (isOfficial, isVerified) => {
       if (!isOfficial && !isVerified) return null;
       const badge = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -472,7 +483,12 @@
         const trigger = el("button","community-composer-trigger");
         trigger.type = "button";
         trigger.setAttribute("aria-expanded","false");
-        const avatar = el("span","community-composer-avatar", (window.NiyyaSession?.user?.pseudonym || "N").slice(0,1).toUpperCase());
+        const avatar = createMemberAvatar(window.NiyyaSession?.user?.pseudonym || "N", null, "community-composer-avatar");
+        if (myId) api("/profiles/me").then(data => {
+          if (data.profile?.profile_avatar_url && trigger.isConnected) {
+            avatar.replaceWith(createMemberAvatar(data.profile.pseudonym, data.profile.profile_avatar_url, "community-composer-avatar"));
+          }
+        }).catch(() => {});
         const prompt = el("span","community-composer-prompt","Quoi de neuf dans ton univers ?");
         const triggerAction = el("span","community-composer-action","Publier");
         trigger.append(avatar,prompt,triggerAction);
@@ -598,12 +614,7 @@
         const top=el("div","community-post-top");
         const identity=el("button","community-post-identity");
         identity.type="button";
-        const avatar=el("span","community-avatar",initials(post.author_name));
-        if(post.author_avatar_url){
-          const portrait=el("img","community-avatar-image");
-          portrait.src=post.author_avatar_url;portrait.alt="";portrait.loading="lazy";
-          avatar.replaceChildren(portrait);
-        }
+        const avatar=createMemberAvatar(post.author_name,post.author_avatar_url);
         const nameWrap=el("span","community-author-copy");
         appendNameWithBadge(nameWrap, post.author_name, post.is_official, post.is_verified, post.is_founder, post.author_is_admin);
         nameWrap.append(el("small","",dateLabel(post.created_at)));
@@ -854,7 +865,7 @@
           data.members.forEach(member=>{
             const row=el("button","community-search-result");
             row.type="button";
-            row.append(el("span","community-avatar",initials(member.pseudonym)));const name=el("span","community-search-name");appendNameWithBadge(name,member.pseudonym,member.is_official,member.is_verified,member.is_founder,member.is_admin);row.append(name,el("span","community-muted","Voir le profil →"));
+            row.append(createMemberAvatar(member.pseudonym,member.profile_avatar_url));const name=el("span","community-search-name");appendNameWithBadge(name,member.pseudonym,member.is_official,member.is_verified,member.is_founder,member.is_admin);row.append(name,el("span","community-muted","Voir le profil →"));
             row.addEventListener("click",()=>showProfile(member.id));
             list.append(row);
           });
@@ -876,7 +887,7 @@
             const row=el("button","community-notification"+(!item.read_at?" unread":""));
             row.type="button";
             const isTeamDecision=["char_approved","char_rejected","image_approved","image_rejected","account_approved","account_rejected","moderation_removed","char_deletion_approved","char_deletion_rejected"].includes(item.event_type);const actorName=isTeamDecision?localizeCommunityText("Équipe CHARIT.AI"):(item.actor_name||"Un membre");const text=item.event_type==="follow"?"a commencé à te suivre":item.event_type==="like"?"a aimé ta publication":item.event_type==="comment"?"a commenté ta publication":item.event_type==="char_approved"?"a validé votre personnage. Il est maintenant public.":item.event_type==="char_rejected"?"n’a pas validé votre personnage. Consultez vos créations pour connaître la suite.":item.event_type==="image_approved"?"a validé la photo de votre personnage.":item.event_type==="image_rejected"?"a refusé la photo de votre personnage. Vous pouvez en choisir une autre.":item.event_type==="account_approved"?"a approuvé ton profil. Ton compte est maintenant prêt à être utilisé.":item.event_type==="account_rejected"?"n’a pas approuvé ton profil. Consulte les informations de ton profil.":item.event_type==="new_member"?"vient de rejoindre CHARIT.AI.":item.event_type==="moderation_removed"?"a retiré l’un de tes contenus après examen d’un signalement.":item.event_type==="image_approved"?"a approuvé ton image : elle est maintenant publiée.":item.event_type==="image_rejected"?"n’a pas approuvé ton image. Elle ne sera pas publiée.":item.event_type==="char_deletion_approved"?"a approuvé la suppression de votre personnage.":item.event_type==="char_deletion_rejected"?"a refusé la suppression de votre personnage. Il reste disponible dans vos créations.":"t’a envoyé une notification.";
-            row.append(el("span","community-notification-avatar",initials(actorName)),el("span","community-notification-copy",actorName+(!isTeamDecision&&item.actor_is_official&&item.actor_is_verified?" ✓":"")+" "+text),el("time","community-date",dateLabel(item.created_at)));
+            row.append(createMemberAvatar(actorName,item.actor_profile_avatar_url,"community-notification-avatar"),el("span","community-notification-copy",actorName+(!isTeamDecision&&item.actor_is_official&&item.actor_is_verified?" ✓":"")+" "+text),el("time","community-date",dateLabel(item.created_at)));
             row.addEventListener("click",()=>{if(item.character_id){window.dispatchEvent(new Event("niyya:open-my-characters"));}else if(item.actor_id)showProfile(item.actor_id);else if(item.post_id)setTab("mine");});
             content.append(row);
           });
@@ -936,7 +947,7 @@
               const row=el("article","community-member-card");
               const identity=el("button","community-member-identity");
               identity.type="button";
-              identity.append(el("span","community-avatar",initials(member.pseudonym)));
+              identity.append(createMemberAvatar(member.pseudonym,member.profile_avatar_url));
               const details=el("span","community-member-details");
               appendNameWithBadge(details, member.pseudonym, member.is_official, member.is_verified, member.is_founder, member.is_admin);
               if(member.bio)details.append(el("small","",member.bio));
