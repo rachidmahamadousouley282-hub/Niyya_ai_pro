@@ -224,9 +224,28 @@
       "Actualiser":"Atualizar"
     };
     const localizeCommunityText = value => {
+    const communitySharedTranslations = {
+      en: {
+        "Partage quelque chose":"Share something","Créer un compte ou se connecter":"Create an account or sign in","Retirer":"Remove","Charger la suite":"Load more","Privé":"Private","Découvrir ce personnage":"Discover this character","← Retour":"← Back","Personnages publics":"Public characters","Aucun personnage public pour le moment.":"No public characters yet.","Chargement de la liste…":"Loading the list…","Chargement des notifications…":"Loading notifications…","Ton activité":"Your activity","Images en attente de validation":"Images awaiting approval","Ces images ne sont pas visibles dans le fil public tant qu’elles ne sont pas validées.":"These images will not appear in the public feed until approved.","Chargement des images…":"Loading images…","Aucune image en attente. La file de modération est à jour.":"No images awaiting approval. The review queue is up to date.","Aucune image en attente.":"No images awaiting approval.","Approuver":"Approve","Refuser":"Reject","Voir le profil":"View profile","Charger plus de membres":"Load more members","CHARIT.AI · TON ESPACE":"CHARIT.AI · YOUR SPACE"
+      },
+      es: {
+        "Partage quelque chose":"Comparte algo","Créer un compte ou se connecter":"Crear una cuenta o iniciar sesión","Retirer":"Quitar","Charger la suite":"Cargar más","Privé":"Privado","Découvrir ce personnage":"Descubrir este personaje","← Retour":"← Volver","Personnages publics":"Personajes públicos","Aucun personnage public pour le moment.":"Todavía no hay personajes públicos.","Chargement de la liste…":"Cargando la lista…","Chargement des notifications…":"Cargando notificaciones…","Ton activité":"Tu actividad","Images en attente de validation":"Imágenes pendientes de aprobación","Ces images ne sont pas visibles dans le fil public tant qu’elles ne sont pas validées.":"Estas imágenes no aparecerán en el feed público hasta que se aprueben.","Chargement des images…":"Cargando imágenes…","Aucune image en attente. La file de modération est à jour.":"No hay imágenes pendientes. La cola de revisión está al día.","Aucune image en attente.":"No hay imágenes pendientes.","Approuver":"Aprobar","Refuser":"Rechazar","Voir le profil":"Ver perfil","Charger plus de membres":"Cargar más miembros","CHARIT.AI · TON ESPACE":"CHARIT.AI · TU ESPACIO"
+      },
+      ar: {
+        "Partage quelque chose":"شارك شيئًا","Créer un compte ou se connecter":"إنشاء حساب أو تسجيل الدخول","Retirer":"إزالة","Charger la suite":"تحميل المزيد","Privé":"خاص","Découvrir ce personnage":"اكتشف هذه الشخصية","← Retour":"← رجوع","Personnages publics":"الشخصيات العامة","Aucun personnage public pour le moment.":"لا توجد شخصيات عامة بعد.","Chargement de la liste…":"جارٍ تحميل القائمة…","Chargement des notifications…":"جارٍ تحميل الإشعارات…","Ton activité":"نشاطك","Images en attente de validation":"صور بانتظار الموافقة","Ces images ne sont pas visibles dans le fil public tant qu’elles ne sont pas validées.":"لن تظهر هذه الصور في المنشورات العامة حتى تتم الموافقة عليها.","Chargement des images…":"جارٍ تحميل الصور…","Aucune image en attente. La file de modération est à jour.":"لا توجد صور بانتظار المراجعة. قائمة المراجعة محدثة.","Aucune image en attente.":"لا توجد صور بانتظار الموافقة.","Approuver":"موافقة","Refuser":"رفض","Voir le profil":"عرض الملف الشخصي","Charger plus de membres":"تحميل المزيد من الأعضاء","CHARIT.AI · TON ESPACE":"CHARIT.AI · مساحتك"
+      },
+      de: {
+        "Partage quelque chose":"Teile etwas","Créer un compte ou se connecter":"Konto erstellen oder anmelden","Retirer":"Entfernen","Charger la suite":"Mehr laden","Privé":"Privat","Découvrir ce personnage":"Diese Figur entdecken","← Retour":"← Zurück","Personnages publics":"Öffentliche Figuren","Aucun personnage public pour le moment.":"Noch keine öffentlichen Figuren.","Chargement de la liste…":"Liste wird geladen…","Chargement des notifications…":"Benachrichtigungen werden geladen…","Ton activité":"Deine Aktivitäten","Images en attente de validation":"Bilder warten auf Freigabe","Ces images ne sont pas visibles dans le fil public tant qu’elles ne sont pas validées.":"Diese Bilder erscheinen erst nach der Freigabe im öffentlichen Feed.","Chargement des images…":"Bilder werden geladen…","Aucune image en attente. La file de modération est à jour.":"Keine Bilder warten auf Freigabe. Die Prüfliste ist aktuell.","Aucune image en attente.":"Keine Bilder warten auf Freigabe.","Approuver":"Freigeben","Refuser":"Ablehnen","Voir le profil":"Profil ansehen","Charger plus de membres":"Weitere Mitglieder laden","CHARIT.AI · TON ESPACE":"CHARIT.AI · DEIN BEREICH"
+      },
+      pt: {
+        "Partage quelque chose":"Partilha algo","Créer un compte ou se connecter":"Criar conta ou iniciar sessão","Retirer":"Remover","Charger la suite":"Carregar mais","Privé":"Privado","Découvrir ce personnage":"Descobrir esta personagem","← Retour":"← Voltar","Personnages publics":"Personagens públicos","Aucun personnage public pour le moment.":"Ainda não há personagens públicos.","Chargement de la liste…":"A carregar a lista…","Chargement des notifications…":"A carregar notificações…","Ton activité":"A tua atividade","Images en attente de validation":"Imagens à espera de aprovação","Ces images ne sont pas visibles dans le fil public tant qu’elles ne sont pas validées.":"Estas imagens só aparecem no feed público depois de aprovadas.","Chargement des images…":"A carregar imagens…","Aucune image en attente. La file de modération est à jour.":"Não há imagens pendentes. A fila de revisão está atualizada.","Aucune image en attente.":"Não há imagens pendentes.","Approuver":"Aprovar","Refuser":"Rejeitar","Voir le profil":"Ver perfil","Charger plus de membres":"Carregar mais membros","CHARIT.AI · TON ESPACE":"CHARIT.AI · O TEU ESPAÇO"
+      }
+    };
+      const localizeCommunityText = value => {
       if (typeof value !== "string" || value.startsWith("community-user:")) return value;
       const language = window.NiyyaI18n?.getLanguage?.() || "fr";
       const dictionary = communityTranslations[language];
+      if (communitySharedTranslations[language]?.[value]) return communitySharedTranslations[language][value];
       if (!dictionary) return value;
       if (dictionary[value]) return dictionary[value];
       if (language === "en") {
@@ -242,6 +261,20 @@
         if (value.endsWith(" publications")) return value.replace(" publications", " publicaciones");
         if (value.endsWith(" abonnements")) return value.replace(" abonnements", " siguiendo");
         if (value.startsWith("J'aime ")) return "Me gusta " + value.slice(7);
+      }
+      if (language === "de") {
+        if (value.startsWith("Commenter · ")) return "Kommentieren · " + value.slice("Commenter · ".length);
+        if (value.endsWith(" abonnés")) return value.replace(" abonnés", " Follower");
+        if (value.endsWith(" publications")) return value.replace(" publications", " Beiträge");
+        if (value.endsWith(" abonnements")) return value.replace(" abonnements", " folgt");
+        if (value.startsWith("J'aime ")) return "Gefällt mir " + value.slice(7);
+      }
+      if (language === "pt") {
+        if (value.startsWith("Commenter · ")) return "Comentar · " + value.slice("Commenter · ".length);
+        if (value.endsWith(" abonnés")) return value.replace(" abonnés", " seguidores");
+        if (value.endsWith(" publications")) return value.replace(" publications", " publicações");
+        if (value.endsWith(" abonnements")) return value.replace(" abonnements", " a seguir");
+        if (value.startsWith("J'aime ")) return "Gosto " + value.slice(7);
       }
       if (language === "ar") {
         if (value.startsWith("Commenter · ")) return "تعليق · " + value.slice("Commenter · ".length);
@@ -259,7 +292,7 @@
       return node;
     };
     const dateLabel = value => {
-      try { const locale = ({en:"en-US",es:"es-ES",ar:"ar",fr:"fr-FR"})[window.NiyyaI18n?.getLanguage?.() || "fr"] || "fr-FR"; return new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }); }
+      try { const locale = ({en:"en-US",es:"es-ES",ar:"ar",de:"de-DE",pt:"pt-PT",fr:"fr-FR"})[window.NiyyaI18n?.getLanguage?.() || "fr"] || "fr-FR"; return new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }); }
       catch { return ""; }
     };
     const initials = name => (name || "N").trim().slice(0,1).toUpperCase();
