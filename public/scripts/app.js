@@ -174,7 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const updatedLabel = document.getElementById("trending-updated");
       const updatedAt = data.updated_at ? new Date(data.updated_at) : new Date();
       if (updatedLabel && !Number.isNaN(updatedAt.getTime())) {
-        updatedLabel.textContent = "Actualisé à " + updatedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        const stamp = "Actualisé à " + updatedAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });\n        updatedLabel.textContent = window.NiyyaI18n?.translateText?.(stamp) || stamp;
       }
       renderTrending();
     } catch (error) {
