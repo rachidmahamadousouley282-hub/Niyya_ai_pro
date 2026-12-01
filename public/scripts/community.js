@@ -738,7 +738,7 @@
           const data=await api("/posts/"+post.id+"/comments");container.replaceChildren();
           (data.comments||[]).forEach(comment=>{
             const row=el("div","community-comment-row");
-            const author=el("span","community-comment-author");appendNameWithBadge(author,comment.author_name,false,false,comment.is_founder,comment.is_admin);row.append(author,el("p","",comment.body));
+            row.append(createMemberAvatar(comment.author_name,comment.author_avatar_url,"community-comment-avatar"));const author=el("span","community-comment-author");appendNameWithBadge(author,comment.author_name,false,false,comment.is_founder,comment.is_admin);row.append(author,el("p","",comment.body));
             if (myId && comment.author_id !== myId) {
               const report=el("button","community-action community-comment-report","Signaler");
               report.type="button";
@@ -758,7 +758,7 @@
           const send=el("button","community-secondary","Envoyer");send.type="submit";form.append(input,send);
           form.addEventListener("submit",async event=>{
             event.preventDefault();send.disabled=true;
-            try{const result=await api("/posts/"+post.id+"/comments",{method:"POST",body:{body:input.value}});const row=el("div","community-comment-row");const author=el("span","community-comment-author");appendNameWithBadge(author,result.comment.author_name,false,false,result.comment.is_founder,result.comment.is_admin);row.append(author,el("p","",result.comment.body));container.insertBefore(row,form);input.value="";}
+            try{const result=await api("/posts/"+post.id+"/comments",{method:"POST",body:{body:input.value}});const row=el("div","community-comment-row");row.append(createMemberAvatar(result.comment.author_name,result.comment.author_avatar_url,"community-comment-avatar"));const author=el("span","community-comment-author");appendNameWithBadge(author,result.comment.author_name,false,false,result.comment.is_founder,result.comment.is_admin);row.append(author,el("p","",result.comment.body));container.insertBefore(row,form);input.value="";}
             catch(error){alert(error.message);}finally{send.disabled=false;}
           });
           container.append(form);container.dataset.loaded="true";
