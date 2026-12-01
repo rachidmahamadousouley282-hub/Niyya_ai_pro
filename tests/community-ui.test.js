@@ -59,9 +59,9 @@ test("Community event service uses PostgreSQL notifications and user-scoped stre
 test("Official and verified badges stay beside names across feed, profiles and member discovery", () => {
   const source = fs.readFileSync(path.join(__dirname, "../public/scripts/community.js"), "utf8");
   assert.match(source, /const verifiedBadge = \(isOfficial, isVerified\)/);
-  assert.ok(source.includes("appendNameWithBadge(nameWrap, post.author_name, post.is_official, post.is_verified, post.is_founder, post.author_is_admin)"));
-  assert.ok(source.includes("appendNameWithBadge(profileName, p.pseudonym, p.is_official, p.is_verified, p.is_founder, p.is_admin)"));
-  assert.ok(source.includes("appendNameWithBadge(details, member.pseudonym, member.is_official, member.is_verified, member.is_founder, member.is_admin)"));
+  assert.ok(source.includes("appendNameWithBadge(nameWrap, post.author_name, post.is_official, post.is_verified, post.is_founder, post.author_is_admin, post.author_special_badge)"));
+  assert.ok(source.includes("appendNameWithBadge(profileName, p.pseudonym, p.is_official, p.is_verified, p.is_founder, p.is_admin, p.special_badge)"));
+  assert.ok(source.includes("appendNameWithBadge(details, member.pseudonym, member.is_official, member.is_verified, member.is_founder, member.is_admin, member.special_badge)"));
   assert.match(source, /Compte reconnu par CHARIT.AI/);
   assert.match(source, /M12 1\.8 14\.7 4/);
 
@@ -103,7 +103,7 @@ test("The blue NIYYA recognition rosette appears for admin accounts across commu
   assert.match(source, /aria-label", "Compte reconnu par CHARIT.AI"/);
   assert.match(routes, /\(u\.role = 'admin'\) AS is_admin/);
   assert.match(routes, /is_admin: user\.is_admin/);
-  assert.match(source, /appendNameWithBadge\(author,comment\.author_name,false,false,comment\.is_founder,comment\.is_admin\)/);
+  assert.match(source, /appendNameWithBadge\(author,comment\.author_name,false,false,comment\.is_founder,comment\.is_admin,comment\.special_badge\)/);
 });
 
 test("Community feed becomes the landing view after account initialization", () => {
@@ -230,7 +230,7 @@ test("Comfort stylesheet is loaded and precached with the app shell", () => {
   const worker = fs.readFileSync(path.join(__dirname, "../public/service-worker.js"), "utf8");
   assert.match(html, /comfort\.css\?v=niyya-editorial-v7-20261130/);
   assert.match(worker, /comfort\.css\?v=niyya-editorial-v7-20261130/);
-  assert.match(worker, /charit-ai-shell-v3/);
+  assert.match(worker, /charit-ai-shell-v4/);
 });
 
 
@@ -320,5 +320,5 @@ test("Home and character catalog sections stay hidden until their navigation vie
   assert.match(html, /id="creator-studio" hidden/);
   assert.match(community, /visibleIds = view === "characters"[\s\S]*new Set\(\["discover", "character-categories", "creator-studio"\]\)/);
   assert.match(community, /else \{\s*selectNav\(item\);\s*openCommunity\(\);\s*\}/);
-  assert.match(worker, /charit-ai-shell-v3/);
+  assert.match(worker, /charit-ai-shell-v4/);
 });

@@ -30,14 +30,14 @@ test("Discovery data refreshes quietly after live changes and when returning to 
   assert.match(app, /visibilitychange/);
 });
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v3"/);
-  assert.ok(html.includes("/scripts/app.js?v=charit-ai-app-v1-20261201"));
-  assert.ok(html.includes("/scripts/community.js?v=charit-ai-community-v1-20261201"));
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v4"/);
+  assert.ok(html.includes("/scripts/app.js?v=trending-community-signals-v3"));
+  assert.ok(html.includes("/scripts/community.js?v=feed-rotation-special-badges-v2"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
 });
 
 test("Admin assets use versioned URLs so cached dashboards receive updates", () => {
-  assert.ok(admin.includes("admin.css?v=charit-ai-direction-v1-20261201"));
+  assert.ok(admin.includes("admin.css?v=member-badge-management-v1"));
   assert.match(admin, /admin\.js\?v=charit-ai-admin-v1-20261201/);
 });
 
@@ -56,7 +56,8 @@ test("VIP offer entry points and settings action are wired", () => {
   assert.match(i18n, /niyya-response-length/);
   assert.match(i18n, /niyya-theme-select/);
   assert.match(app, /"Compte et sécurité"/);
-  assert.match(app, /≈ \$2\.50 \/ mois · ≈ \$25 \/ an/);
+  assert.match(app, /Bientôt disponible/);
+  assert.doesNotMatch(app, /≈ \$2\.50 \/ mois|≈ \$25 \/ an/);
   assert.doesNotMatch(app, /FCFA \/ mois/);
 });
 
@@ -134,7 +135,7 @@ test("Typing a discovery search filters the category row without moving the disc
   assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.ok(html.includes("app.js?v=charit-ai-app-v1-20261201"));
+  assert.ok(html.includes("app.js?v=trending-community-signals-v3"));
 });
 
 

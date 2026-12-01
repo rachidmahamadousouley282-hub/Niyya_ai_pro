@@ -893,8 +893,8 @@ document.addEventListener("DOMContentLoaded", () => {
     plan.append(
       element("h3", "", "Les avantages"),
       benefits,
-      element("strong", "niyya-vip-price", "≈ $2.50 / mois · ≈ $25 / an"),
-      element("p", "niyya-vip-note", "Tarifs indicatifs en dollars, à confirmer. L’abonnement et les paiements ne sont pas encore ouverts.")
+      element("strong", "niyya-vip-price", "Bientôt disponible"),
+      element("p", "niyya-vip-note", "L’offre VIP arrive prochainement. Les tarifs et les modalités seront annoncés au lancement. Aucun paiement n’est possible pour le moment.")
     );
 
     body.append(plan);

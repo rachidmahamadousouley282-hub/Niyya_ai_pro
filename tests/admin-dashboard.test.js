@@ -34,7 +34,7 @@ test("Admin dashboard provides community report review actions", () => {
 
 test("Official announcement form cannot navigate away and binds its handler before dashboard setup", () => {
   assert.ok(html.includes('id="official-announcement-form" class="admin-announcement-form" onsubmit="return false"'));
-  assert.ok(html.includes("charit-ai-direction-v1-20261201"));
+  assert.ok(html.includes("member-badge-management-v1"));
   assert.ok(script.includes('announcementForm?.addEventListener("submit", publishOfficialAnnouncement)'));
   assert.ok(script.indexOf("announcementForm?.addEventListener") < script.indexOf("async function load(days"));
 });
