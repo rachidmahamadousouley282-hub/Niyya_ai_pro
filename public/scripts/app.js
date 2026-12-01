@@ -179,7 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
       renderTrending();
     } catch (error) {
       const updatedLabel = document.getElementById("trending-updated");
-      if (updatedLabel) updatedLabel.textContent = "Actualisation momentanément indisponible";
+      if (updatedLabel) updatedLabel.textContent = window.NiyyaI18n?.translateText?.("Actualisation momentanément indisponible") || "Actualisation momentanément indisponible";
       console.warn("Actualisation des tendances indisponible :", error.message);
       rail.replaceChildren(element("p", "trending-empty", "Les tendances sont momentanément indisponibles."));
     }
