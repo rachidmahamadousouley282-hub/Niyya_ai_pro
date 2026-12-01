@@ -693,7 +693,7 @@
         share.type="button";
         share.addEventListener("click",async()=>{
           const shareData={title:"CHARIT.AI · Communauté",text:(post.body||"Découvre cette création sur CHARIT.AI"),url:location.origin+"/#community"};
-          try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard){await navigator.clipboard.writeText(shareData.text+" "+shareData.url);share.textContent="Lien copié";}}
+          try{let shared=false;if(navigator.share){await navigator.share(shareData);shared=true;}else if(navigator.clipboard){await navigator.clipboard.writeText(shareData.text+" "+shareData.url);share.textContent="Lien copié";shared=true;}if(shared)await api("/posts/"+encodeURIComponent(post.id)+"/share",{method:"POST",body:{}});}
           catch{}
         });
         const views=el("span","community-muted",""+String(post.view_count||0)+" vues");
