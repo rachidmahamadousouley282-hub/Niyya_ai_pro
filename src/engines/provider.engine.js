@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * NIYYA.ai V2
+ * CHARIT.AI V2
  * Provider Engine
  *
  * Le mode mock reste le mode par défaut.
@@ -71,7 +71,7 @@ function getProviderConfig() {
 
   // Les autres fournisseurs restent désactivés : aucun fallback payant.
   throw new Error(
-    "Mode gratuit NIYYA actif : les fournisseurs payants sont désactivés."
+    "Mode gratuit CHARIT.AI actif : les fournisseurs payants sont désactivés."
   );
 }
 
