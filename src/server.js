@@ -26,7 +26,7 @@ async function startServer() {
     console.log(`Fournisseur IA : ${providerStatus ? providerStatus.name : "inconnu"} · configuré : ${Boolean(providerStatus && providerStatus.configured)}.`);
 
     server = app.listen(PORT, () => {
-      console.log(`NIYYA AI V2 fonctionne sur le port ${PORT}.`);
+      console.log(`CHARIT.AI AI V2 fonctionne sur le port ${PORT}.`);
     });
 
     server.on("error", (error) => {
@@ -36,7 +36,7 @@ async function startServer() {
 
   } catch (error) {
     console.error(
-      "Impossible de démarrer NIYYA AI V2 :",
+      "Impossible de démarrer CHARIT.AI AI V2 :",
       error.message
     );
 
@@ -50,7 +50,7 @@ async function shutdown(exitCode = 0) {
 
   isShuttingDown = true;
 
-  console.log("Arrêt de NIYYA AI V2 en cours...");
+  console.log("Arrêt de CHARIT.AI AI V2 en cours...");
 
   try {
     if (server) {
