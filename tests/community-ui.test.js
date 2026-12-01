@@ -62,12 +62,24 @@ test("Official and verified badges stay beside names across feed, profiles and m
   assert.ok(source.includes("appendNameWithBadge(nameWrap, post.author_name, post.is_official, post.is_verified, post.is_founder, post.author_is_admin)"));
   assert.ok(source.includes("appendNameWithBadge(profileName, p.pseudonym, p.is_official, p.is_verified, p.is_founder, p.is_admin)"));
   assert.ok(source.includes("appendNameWithBadge(details, member.pseudonym, member.is_official, member.is_verified, member.is_founder, member.is_admin)"));
-  assert.match(source, /Compte reconnu par NIYYA/);
+  assert.match(source, /Compte reconnu par CHARIT.AI/);
   assert.match(source, /M12 1\.8 14\.7 4/);
 
 
 
 
+});
+
+test("Member profile photos appear before opening profiles across discovery, feed, activity and comments", () => {
+  const source = fs.readFileSync(path.join(__dirname, "../public/scripts/community.js"), "utf8");
+  const routes = fs.readFileSync(path.join(__dirname, "../src/routes/community.routes.js"), "utf8");
+  assert.match(source, /const createMemberAvatar = \(name, photoUrl, className = "community-avatar"\)/);
+  assert.ok(source.includes("createMemberAvatar(member.pseudonym,member.profile_avatar_url)"));
+  assert.ok(source.includes("createMemberAvatar(post.author_name,post.author_avatar_url)"));
+  assert.ok(source.includes("item.actor_profile_avatar_url"));
+  assert.ok(source.includes("comment.author_avatar_url"));
+  assert.match(routes, /u\.profile_avatar_url/);
+  assert.match(routes, /actor_profile_avatar_url/);
 });
 
 test("Following feed distinguishes no followed accounts from followed accounts without posts", () => {
@@ -88,7 +100,7 @@ test("The blue NIYYA recognition rosette appears for admin accounts across commu
   const source = fs.readFileSync(path.join(__dirname, "../public/scripts/community.js"), "utf8");
   const routes = fs.readFileSync(path.join(__dirname, "../src/routes/community.routes.js"), "utf8");
   assert.match(source, /const adminBadge = isAdmin =>/);
-  assert.match(source, /aria-label", "Compte reconnu par NIYYA"/);
+  assert.match(source, /aria-label", "Compte reconnu par CHARIT.AI"/);
   assert.match(routes, /\(u\.role = 'admin'\) AS is_admin/);
   assert.match(routes, /is_admin: user\.is_admin/);
   assert.match(source, /appendNameWithBadge\(author,comment\.author_name,false,false,comment\.is_founder,comment\.is_admin\)/);
@@ -113,8 +125,8 @@ test("Personal account profile displays the founder and NIYYA recognition badges
   assert.match(profile, /accountNameWithBadges/);
   assert.match(profile, /community-founder-badge/);
   assert.match(profile, /community-admin-badge/);
-  assert.match(profile, /Créateur de NIYYA\.ai/);
-  assert.match(profile, /Compte reconnu par NIYYA/);
+  assert.match(profile, /Créateur de CHARIT\.AI/);
+  assert.match(profile, /Compte reconnu par CHARIT.AI/);
   assert.match(profile, /identityName\.replaceWith\(accountNameWithBadges\(profile\)\)/);
 });
 
@@ -218,7 +230,7 @@ test("Comfort stylesheet is loaded and precached with the app shell", () => {
   const worker = fs.readFileSync(path.join(__dirname, "../public/service-worker.js"), "utf8");
   assert.match(html, /comfort\.css\?v=niyya-editorial-v7-20261130/);
   assert.match(worker, /comfort\.css\?v=niyya-editorial-v7-20261130/);
-  assert.match(worker, /niyya-shell-v118/);
+  assert.match(worker, /charit-ai-shell-v3/);
 });
 
 
@@ -308,5 +320,5 @@ test("Home and character catalog sections stay hidden until their navigation vie
   assert.match(html, /id="creator-studio" hidden/);
   assert.match(community, /visibleIds = view === "characters"[\s\S]*new Set\(\["discover", "character-categories", "creator-studio"\]\)/);
   assert.match(community, /else \{\s*selectNav\(item\);\s*openCommunity\(\);\s*\}/);
-  assert.match(worker, /niyya-shell-v118/);
+  assert.match(worker, /charit-ai-shell-v3/);
 });
