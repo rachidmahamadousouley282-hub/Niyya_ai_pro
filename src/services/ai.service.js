@@ -392,7 +392,7 @@ async function generateWithCloudflare({
       const firstChoice = data?.choices?.[0] || {};
       const firstMessage = firstChoice.message || {};
       // Journalise seulement la structure, jamais le texte ni les secrets.
-      console.warn("[NIYYA AI] Format de réponse Cloudflare non reconnu.", {
+      console.warn("[CHARIT.AI] Format de réponse Cloudflare non reconnu.", {
         status: response.status,
         contentType,
         topLevelKeys: data && typeof data === "object" ? Object.keys(data) : [],
