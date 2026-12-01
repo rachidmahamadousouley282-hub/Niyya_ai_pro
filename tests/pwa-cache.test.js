@@ -19,7 +19,7 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
   const assets = [...html.matchAll(/(?:href|src)="(\/(?:styles|scripts)\/[^"]+)"/g)]
     .map(match => match[1]);
   assert.ok(assets.length > 0);
-  assert.ok(assets.includes("/scripts/i18n.js?v=public-i18n-v2-20261201"));
+  assert.ok(assets.includes("/scripts/i18n.js?v=public-i18n-v3-20261201"));
   assert.ok(assets.includes("/scripts/analytics.js?v=site-traffic-v1-20261127"));
   assert.ok(assets.includes("/scripts/pwa.js?v=charit-ai-pwa-v1-20261201"));
   assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v1-20261128"));
@@ -40,9 +40,9 @@ test("The create publication option uses a pencil icon", () => {
 });
 
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v10"/);
-  assert.ok(html.includes("/scripts/app.js?v=public-ui-i18n-v4"));
-  assert.ok(html.includes("/scripts/community.js?v=feed-rotation-special-badges-v2"));
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v12"/);
+  assert.ok(html.includes("/scripts/app.js?v=public-ui-i18n-v5-badges"));
+  assert.ok(html.includes("/scripts/community.js?v=community-i18n-v4"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
 });
 
@@ -145,7 +145,7 @@ test("Typing a discovery search filters the category row without moving the disc
   assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.ok(html.includes("app.js?v=public-ui-i18n-v4"));
+  assert.ok(html.includes("app.js?v=public-ui-i18n-v5-badges"));
 });
 
 
@@ -233,8 +233,8 @@ test("Public shell language catalogue covers six languages and keeps private pag
   }
   assert.match(i18n, /translateText/);
   assert.match(i18n, /document\.documentElement\.dir = current === "ar" \? "rtl" : "ltr"/);
-  assert.match(html, /i18n\.js\?v=public-i18n-v2-20261201/);
-  assert.match(html, /app\.js\?v=public-ui-i18n-v4/);
+  assert.match(html, /i18n\.js\?v=public-i18n-v3-20261201/);
+  assert.match(html, /app\.js\?v=public-ui-i18n-v5-badges/);
 });
 
 test("The public support page follows the saved language while private workspaces stay French-only", () => {

@@ -223,10 +223,32 @@
       "Profil du membre":"Perfil do membro","Ce membre n'a pas encore ajouté de présentation.":"Este membro ainda não adicionou uma apresentação.",
       "Actualiser":"Atualizar"
     };
-    const localizeCommunityText = value => {
+    const communitySharedTranslations = {
+      en: {
+        "Partage quelque chose":"Share something","Créer un compte ou se connecter":"Create an account or sign in","Retirer":"Remove","Charger la suite":"Load more","Privé":"Private","Découvrir ce personnage":"Discover this character","← Retour":"← Back","Personnages publics":"Public characters","Aucun personnage public pour le moment.":"No public characters yet.","Chargement de la liste…":"Loading the list…","Chargement des notifications…":"Loading notifications…","Ton activité":"Your activity","Images en attente de validation":"Images awaiting approval","Ces images ne sont pas visibles dans le fil public tant qu’elles ne sont pas validées.":"These images will not appear in the public feed until approved.","Chargement des images…":"Loading images…","Aucune image en attente. La file de modération est à jour.":"No images awaiting approval. The review queue is up to date.","Aucune image en attente.":"No images awaiting approval.","Approuver":"Approve","Refuser":"Reject","Voir le profil":"View profile","Charger plus de membres":"Load more members","CHARIT.AI · TON ESPACE":"CHARIT.AI · YOUR SPACE","Pour publier, suivre des membres et créer ton profil public, termine d'abord ton inscription ou connecte-toi.":"To post, follow members and create your public profile, finish signing up or sign in.","Publication avec image sans texte":"Image post without text","Image soumise à validation":"Image submitted for review","Publication de ":"Post by "
+      },
+      es: {
+        "Partage quelque chose":"Comparte algo","Créer un compte ou se connecter":"Crear una cuenta o iniciar sesión","Retirer":"Quitar","Charger la suite":"Cargar más","Privé":"Privado","Découvrir ce personnage":"Descubrir este personaje","← Retour":"← Volver","Personnages publics":"Personajes públicos","Aucun personnage public pour le moment.":"Todavía no hay personajes públicos.","Chargement de la liste…":"Cargando la lista…","Chargement des notifications…":"Cargando notificaciones…","Ton activité":"Tu actividad","Images en attente de validation":"Imágenes pendientes de aprobación","Ces images ne sont pas visibles dans le fil public tant qu’elles ne sont pas validées.":"Estas imágenes no aparecerán en el feed público hasta que se aprueben.","Chargement des images…":"Cargando imágenes…","Aucune image en attente. La file de modération est à jour.":"No hay imágenes pendientes. La cola de revisión está al día.","Aucune image en attente.":"No hay imágenes pendientes.","Approuver":"Aprobar","Refuser":"Rechazar","Voir le profil":"Ver perfil","Charger plus de membres":"Cargar más miembros","CHARIT.AI · TON ESPACE":"CHARIT.AI · TU ESPACIO","Pour publier, suivre des membres et créer ton profil public, termine d'abord ton inscription ou connecte-toi.":"Para publicar, seguir a miembros y crear tu perfil público, termina el registro o inicia sesión.","Publication avec image sans texte":"Publicación de imagen sin texto","Image soumise à validation":"Imagen enviada para revisión","Publication de ":"Publicación de "
+      },
+      ar: {
+        "Partage quelque chose":"شارك شيئًا","Créer un compte ou se connecter":"إنشاء حساب أو تسجيل الدخول","Retirer":"إزالة","Charger la suite":"تحميل المزيد","Privé":"خاص","Découvrir ce personnage":"اكتشف هذه الشخصية","← Retour":"← رجوع","Personnages publics":"الشخصيات العامة","Aucun personnage public pour le moment.":"لا توجد شخصيات عامة بعد.","Chargement de la liste…":"جارٍ تحميل القائمة…","Chargement des notifications…":"جارٍ تحميل الإشعارات…","Ton activité":"نشاطك","Images en attente de validation":"صور بانتظار الموافقة","Ces images ne sont pas visibles dans le fil public tant qu’elles ne sont pas validées.":"لن تظهر هذه الصور في المنشورات العامة حتى تتم الموافقة عليها.","Chargement des images…":"جارٍ تحميل الصور…","Aucune image en attente. La file de modération est à jour.":"لا توجد صور بانتظار المراجعة. قائمة المراجعة محدثة.","Aucune image en attente.":"لا توجد صور بانتظار الموافقة.","Approuver":"موافقة","Refuser":"رفض","Voir le profil":"عرض الملف الشخصي","Charger plus de membres":"تحميل المزيد من الأعضاء","CHARIT.AI · TON ESPACE":"CHARIT.AI · مساحتك","Pour publier, suivre des membres et créer ton profil public, termine d'abord ton inscription ou connecte-toi.":"للنشر ومتابعة الأعضاء وإنشاء ملفك العام، أكمل التسجيل أو سجّل الدخول.","Publication avec image sans texte":"منشور بصورة دون نص","Image soumise à validation":"صورة مرسلة للمراجعة","Publication de ":"منشور بواسطة "
+      },
+      de: {
+        "Partage quelque chose":"Teile etwas","Créer un compte ou se connecter":"Konto erstellen oder anmelden","Retirer":"Entfernen","Charger la suite":"Mehr laden","Privé":"Privat","Découvrir ce personnage":"Diese Figur entdecken","← Retour":"← Zurück","Personnages publics":"Öffentliche Figuren","Aucun personnage public pour le moment.":"Noch keine öffentlichen Figuren.","Chargement de la liste…":"Liste wird geladen…","Chargement des notifications…":"Benachrichtigungen werden geladen…","Ton activité":"Deine Aktivitäten","Images en attente de validation":"Bilder warten auf Freigabe","Ces images ne sont pas visibles dans le fil public tant qu’elles ne sont pas validées.":"Diese Bilder erscheinen erst nach der Freigabe im öffentlichen Feed.","Chargement des images…":"Bilder werden geladen…","Aucune image en attente. La file de modération est à jour.":"Keine Bilder warten auf Freigabe. Die Prüfliste ist aktuell.","Aucune image en attente.":"Keine Bilder warten auf Freigabe.","Approuver":"Freigeben","Refuser":"Ablehnen","Voir le profil":"Profil ansehen","Charger plus de membres":"Weitere Mitglieder laden","CHARIT.AI · TON ESPACE":"CHARIT.AI · DEIN BEREICH","Pour publier, suivre des membres et créer ton profil public, termine d'abord ton inscription ou connecte-toi.":"Um Beiträge zu veröffentlichen, Mitgliedern zu folgen und dein öffentliches Profil zu erstellen, schließe die Registrierung ab oder melde dich an.","Publication avec image sans texte":"Bildbeitrag ohne Text","Image soumise à validation":"Zur Prüfung eingereichtes Bild","Publication de ":"Beitrag von "
+      },
+      pt: {
+        "Partage quelque chose":"Partilha algo","Créer un compte ou se connecter":"Criar conta ou iniciar sessão","Retirer":"Remover","Charger la suite":"Carregar mais","Privé":"Privado","Découvrir ce personnage":"Descobrir esta personagem","← Retour":"← Voltar","Personnages publics":"Personagens públicos","Aucun personnage public pour le moment.":"Ainda não há personagens públicos.","Chargement de la liste…":"A carregar a lista…","Chargement des notifications…":"A carregar notificações…","Ton activité":"A tua atividade","Images en attente de validation":"Imagens à espera de aprovação","Ces images ne sont pas visibles dans le fil public tant qu’elles ne sont pas validées.":"Estas imagens só aparecem no feed público depois de aprovadas.","Chargement des images…":"A carregar imagens…","Aucune image en attente. La file de modération est à jour.":"Não há imagens pendentes. A fila de revisão está atualizada.","Aucune image en attente.":"Não há imagens pendentes.","Approuver":"Aprovar","Refuser":"Rejeitar","Voir le profil":"Ver perfil","Charger plus de membres":"Carregar mais membros","CHARIT.AI · TON ESPACE":"CHARIT.AI · O TEU ESPAÇO","Pour publier, suivre des membres et créer ton profil public, termine d'abord ton inscription ou connecte-toi.":"Para publicar, seguir membros e criar o teu perfil público, conclui o registo ou inicia sessão.","Publication avec image sans texte":"Publicação com imagem sem texto","Image soumise à validation":"Imagem enviada para aprovação","Publication de ":"Publicação de "
+      }
+    };
+      const localizeCommunityText = value => {
       if (typeof value !== "string" || value.startsWith("community-user:")) return value;
       const language = window.NiyyaI18n?.getLanguage?.() || "fr";
       const dictionary = communityTranslations[language];
+      const shared = communitySharedTranslations[language] || {};
+      if (shared[value]) return shared[value];
+      for (const [prefix, translatedPrefix] of Object.entries(shared)) {
+        if (prefix.endsWith(" ") && value.startsWith(prefix)) return translatedPrefix + value.slice(prefix.length);
+      }
       if (!dictionary) return value;
       if (dictionary[value]) return dictionary[value];
       if (language === "en") {
@@ -242,6 +264,20 @@
         if (value.endsWith(" publications")) return value.replace(" publications", " publicaciones");
         if (value.endsWith(" abonnements")) return value.replace(" abonnements", " siguiendo");
         if (value.startsWith("J'aime ")) return "Me gusta " + value.slice(7);
+      }
+      if (language === "de") {
+        if (value.startsWith("Commenter · ")) return "Kommentieren · " + value.slice("Commenter · ".length);
+        if (value.endsWith(" abonnés")) return value.replace(" abonnés", " Follower");
+        if (value.endsWith(" publications")) return value.replace(" publications", " Beiträge");
+        if (value.endsWith(" abonnements")) return value.replace(" abonnements", " folgt");
+        if (value.startsWith("J'aime ")) return "Gefällt mir " + value.slice(7);
+      }
+      if (language === "pt") {
+        if (value.startsWith("Commenter · ")) return "Comentar · " + value.slice("Commenter · ".length);
+        if (value.endsWith(" abonnés")) return value.replace(" abonnés", " seguidores");
+        if (value.endsWith(" publications")) return value.replace(" publications", " publicações");
+        if (value.endsWith(" abonnements")) return value.replace(" abonnements", " a seguir");
+        if (value.startsWith("J'aime ")) return "Gosto " + value.slice(7);
       }
       if (language === "ar") {
         if (value.startsWith("Commenter · ")) return "تعليق · " + value.slice("Commenter · ".length);
@@ -259,7 +295,7 @@
       return node;
     };
     const dateLabel = value => {
-      try { const locale = ({en:"en-US",es:"es-ES",ar:"ar",fr:"fr-FR"})[window.NiyyaI18n?.getLanguage?.() || "fr"] || "fr-FR"; return new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }); }
+      try { const locale = ({en:"en-US",es:"es-ES",ar:"ar",de:"de-DE",pt:"pt-PT",fr:"fr-FR"})[window.NiyyaI18n?.getLanguage?.() || "fr"] || "fr-FR"; return new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }); }
       catch { return ""; }
     };
     const initials = name => (name || "N").trim().slice(0,1).toUpperCase();
@@ -932,7 +968,7 @@
           data.posts.forEach(post=>{
             const card=el("article","community-image-review-card");
             card.append(el("strong","","Publication de "+post.author_name),el("p","community-muted",post.body||"Publication avec image sans texte"),el("time","community-date",dateLabel(post.created_at)));
-            const image=el("img","community-review-image"); image.alt="Image soumise à validation"; image.loading="lazy"; image.src="/api/community/posts/"+encodeURIComponent(post.id)+"/media"; card.append(image);
+            const image=el("img","community-review-image"); image.alt=localizeCommunityText("Image soumise à validation"); image.loading="lazy"; image.src="/api/community/posts/"+encodeURIComponent(post.id)+"/media"; card.append(image);
             const actions=el("div","community-post-actions");
             const approve=el("button","community-primary","Approuver"); approve.type="button";
             const reject=el("button","community-secondary","Refuser"); reject.type="button";

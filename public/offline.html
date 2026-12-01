@@ -11,5 +11,21 @@
     .mark{font-size:48px;font-weight:800;color:#a78bfa}h1{font-size:26px;margin:12px 0}p{color:#c4b9d6;line-height:1.6}button{margin-top:16px;padding:13px 20px;border:0;border-radius:999px;background:#a78bfa;color:#160e22;font-weight:700;font-size:15px}
   </style>
 </head>
-<body><main><div class="mark">N</div><h1>Tu es hors connexion</h1><p>Reconnecte-toi à Internet pour retrouver les personnages et tes conversations CHARIT.AI.</p><button type="button" onclick="location.reload()">Réessayer</button></main></body>
+<body><main><div class="mark">N</div><h1 id="offline-title">Tu es hors connexion</h1><p id="offline-message">Reconnecte-toi à Internet pour retrouver les personnages et tes conversations CHARIT.AI.</p><button id="offline-retry" type="button" onclick="location.reload()">Réessayer</button></main>
+<script>
+(() => {
+  const lang = ["fr","en","es","ar","de","pt"].includes(localStorage.getItem("niyya-interface-language")) ? localStorage.getItem("niyya-interface-language") : "fr";
+  const copy = {
+    fr:["Hors connexion — CHARIT.AI","Tu es hors connexion","Reconnecte-toi à Internet pour retrouver les personnages et tes conversations CHARIT.AI.","Réessayer"],
+    en:["Offline — CHARIT.AI","You’re offline","Reconnect to the internet to access CHARIT.AI characters and conversations.","Try again"],
+    es:["Sin conexión — CHARIT.AI","No tienes conexión","Conéctate a Internet para acceder a los personajes y conversaciones de CHARIT.AI.","Reintentar"],
+    ar:["غير متصل — CHARIT.AI","أنت غير متصل بالإنترنت","اتصل بالإنترنت للوصول إلى شخصيات ومحادثات CHARIT.AI.","إعادة المحاولة"],
+    de:["Offline — CHARIT.AI","Du bist offline","Verbinde dich mit dem Internet, um auf CHARIT.AI-Figuren und Gespräche zuzugreifen.","Erneut versuchen"],
+    pt:["Offline — CHARIT.AI","Estás sem ligação","Liga-te à Internet para acederes às personagens e conversas CHARIT.AI.","Tentar novamente"]
+  };
+  const words=copy[lang]; document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.title=words[0]; document.getElementById("offline-title").textContent=words[1];
+  document.getElementById("offline-message").textContent=words[2]; document.getElementById("offline-retry").textContent=words[3];
+})();
+</script></body>
 </html>
