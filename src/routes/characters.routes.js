@@ -689,6 +689,18 @@ router.get("/trending",async(req,res)=>{
       ), favorite_activity AS (
         SELECT character_id,COUNT(*)::integer AS favorites_7d FROM public.user_favorite_characters
         WHERE created_at>=NOW()-INTERVAL '7 days' GROUP BY character_id
+      ), community_activity AS (
+        SELECT p.character_id,
+          COUNT(DISTINCT p.id) FILTER(WHERE p.created_at>=NOW()-INTERVAL '7 days')::integer AS community_posts_7d,
+          COUNT(DISTINCT (l.user_id,l.post_id)) FILTER(WHERE l.created_at>=NOW()-INTERVAL '7 days')::integer AS community_likes_7d,
+          COUNT(DISTINCT cm.id) FILTER(WHERE cm.created_at>=NOW()-INTERVAL '7 days')::integer AS community_comments_7d,
+          COUNT(DISTINCT se.id) FILTER(WHERE se.created_at>=NOW()-INTERVAL '7 days')::integer AS community_shares_7d
+        FROM public.community_posts p
+        LEFT JOIN public.community_post_likes l ON l.post_id=p.id
+        LEFT JOIN public.community_comments cm ON cm.post_id=p.id AND cm.status='published'
+        LEFT JOIN public.community_post_share_events se ON se.post_id=p.id
+        WHERE p.character_id IS NOT NULL AND p.status='published'
+        GROUP BY p.character_id
       ), scored AS (
         SELECT e.*,COALESCE(m.messages_7d,0) AS messages_7d,COALESCE(m.conversations_7d,0) AS conversations_7d,
           COALESCE(m.users_7d,0) AS users_7d,COALESCE(m.total_users,0) AS total_users,
@@ -696,17 +708,25 @@ router.get("/trending",async(req,res)=>{
           COALESCE(m.message_count,0)::bigint AS message_count,
           COALESCE(v.views_7d,0) AS views_7d,COALESCE(v.unique_viewers_7d,0) AS unique_viewers_7d,
           COALESCE(f.favorites_7d,0) AS favorites_7d,
+          COALESCE(ca.community_posts_7d,0) AS community_posts_7d,
+          COALESCE(ca.community_likes_7d,0) AS community_likes_7d,
+          COALESCE(ca.community_comments_7d,0) AS community_comments_7d,
+          COALESCE(ca.community_shares_7d,0) AS community_shares_7d,
           (LEAST(COALESCE(m.messages_7d,0),100)*0.25
            +LEAST(COALESCE(m.conversations_7d,0),20)*4
            +LEAST(COALESCE(m.users_7d,0),50)*5
            +LEAST(COALESCE(v.views_7d,0),200)*0.15
            +LEAST(COALESCE(v.unique_viewers_7d,0),100)*2
            +LEAST(COALESCE(f.favorites_7d,0),50)*5
+           +LEAST(COALESCE(ca.community_posts_7d,0),20)*2
+           +LEAST(COALESCE(ca.community_likes_7d,0),100)*0.8
+           +LEAST(COALESCE(ca.community_comments_7d,0),50)*1.2
+           +LEAST(COALESCE(ca.community_shares_7d,0),50)*1.5
            +LEAST(GREATEST(COALESCE(m.messages_7d,0)-COALESCE(m.messages_previous_7d,0),0),100)*0.5)::numeric AS trend_score,
           CASE WHEN COALESCE(m.messages_previous_7d,0)=0 THEN NULL
             ELSE ROUND(((COALESCE(m.messages_7d,0)-m.messages_previous_7d)::numeric/m.messages_previous_7d::numeric)*100,1) END AS growth_pct
         FROM eligible e LEFT JOIN message_activity m ON m.character_id=e.id
-          LEFT JOIN view_activity v ON v.character_id=e.id LEFT JOIN favorite_activity f ON f.character_id=e.id
+          LEFT JOIN view_activity v ON v.character_id=e.id LEFT JOIN favorite_activity f ON f.character_id=e.id LEFT JOIN community_activity ca ON ca.character_id=e.id
       )
       SELECT * FROM (
         SELECT scored.*,ROW_NUMBER() OVER(PARTITION BY is_system ORDER BY trend_score DESC,users_7d DESC,favorites_7d DESC,published_at DESC NULLS LAST,name ASC) AS rank
@@ -718,6 +738,7 @@ router.get("/trending",async(req,res)=>{
       message_count:Number(row.message_count||0),messages_7d:Number(row.messages_7d||0),conversations_7d:Number(row.conversations_7d||0),
       users_7d:Number(row.users_7d||0),total_users:Number(row.total_users||0),views_7d:Number(row.views_7d||0),
       unique_viewers_7d:Number(row.unique_viewers_7d||0),favorites_7d:Number(row.favorites_7d||0),
+      community_posts_7d:Number(row.community_posts_7d||0),community_likes_7d:Number(row.community_likes_7d||0),community_comments_7d:Number(row.community_comments_7d||0),community_shares_7d:Number(row.community_shares_7d||0),
       trend_score:Number(row.trend_score||0),growth_pct:row.growth_pct===null?null:Number(row.growth_pct),
       rank: Number(row.rank)
     });
