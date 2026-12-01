@@ -78,7 +78,7 @@ test("Community feed and member discovery include official verification flags", 
   const source = fs.readFileSync(path.join(__dirname, "../src/routes/community.routes.js"), "utf8");
   assert.match(source, /u\.is_official, u\.is_verified/);
   assert.match(source, /followedCount/);
-  assert.match(source, /SELECT u\.id,u\.pseudonym,u\.bio,u\.is_official,u\.is_verified/);
+  assert.match(source, /SELECT u\.id,u\.pseudonym,u\.bio,u\.profile_avatar_url,u\.is_official,u\.is_verified/);
 });
 
 
