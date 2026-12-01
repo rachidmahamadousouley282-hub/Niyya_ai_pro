@@ -12,6 +12,8 @@ const serviceWorker = fs.readFileSync(path.join(root, "public/service-worker.js"
 const admin = fs.readFileSync(path.join(root, "public/admin.html"), "utf8");
 
 test("The service worker precaches the exact CSS and JS URLs used by the app", () => {
+  assert.ok(html.includes('rel="canonical" href="https://charit-ai.onrender.com/"'));
+  assert.ok(html.includes('property="og:url" content="https://charit-ai.onrender.com/"'));
   const assets = [...html.matchAll(/(?:href|src)="(\/(?:styles|scripts)\/[^"]+)"/g)]
     .map(match => match[1]);
   assert.ok(assets.length > 0);
@@ -35,7 +37,7 @@ test("The create publication option uses a pencil icon", () => {
 });
 
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v6"/);
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v7"/);
   assert.ok(html.includes("/scripts/app.js?v=navigation-active-state-v1"));
   assert.ok(html.includes("/scripts/community.js?v=feed-rotation-special-badges-v2"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
@@ -140,7 +142,7 @@ test("Typing a discovery search filters the category row without moving the disc
   assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.ok(html.includes("app.js?v=create-publication-pencil-v1"));
+  assert.ok(html.includes("app.js?v=navigation-active-state-v1"));
 });
 
 
