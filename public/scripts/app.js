@@ -1,5 +1,5 @@
 /* =================================
-   NIYYA.ai V2 — MAIN APPLICATION
+   CHARIT.AI.ai V2 — MAIN APPLICATION
 ================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const card = element("article", "character-card");
       card.dataset.category = character.category || "all";
       const art = element("div", "character-art art-" + ["one","two","three","four"][index % 4]);
-      const isOfficialCharacter = character.creator_pseudonym === "CHARIT.AI";
+      const isOfficialCharacter = character.creator_pseudonym === "NIYYA.ai";
       const label = element("span", "art-label",
         isOfficialCharacter ? "CHARIT.AI ORIGINAL" : t("communityArtLabel"));
       art.append(label);
@@ -1264,7 +1264,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const removeCharacter = element("button", "profile-link-button creator-delete-button", "Supprimer");
             removeCharacter.type = "button";
             removeCharacter.addEventListener("click", async () => {
-              if (!window.confirm("Envoyer une demande de suppression ? Le personnage sera masqué pendant que l’équipe NIYYA examine ta demande.")) return;
+              if (!window.confirm("Envoyer une demande de suppression ? Le personnage sera masqué pendant que l’équipe CHARIT.AI examine ta demande.")) return;
               removeCharacter.disabled = true;
               try {
                 await window.NiyyaAPI.deleteCharacter(character.id);
@@ -1272,7 +1272,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 characterStatus.textContent = "Suppression en attente de vérification";
                 removeCharacter.textContent = "En vérification";
                 removeCharacter.disabled = true;
-                showToast("Ta demande a été envoyée à l’équipe NIYYA pour vérification.");
+                showToast("Ta demande a été envoyée à l’équipe CHARIT.AI pour vérification.");
                 await refreshDiscoveryQuietly();
                 await loadTrending();
               } catch (error) {
@@ -1304,11 +1304,11 @@ document.addEventListener("DOMContentLoaded", () => {
       addMenu("Offre VIP", "Découvrir les avantages premium", "✦", openVipOffers);
       addMenu("Messages", "Retrouver toutes tes discussions", "messages", openConversationHistory);
       addMenu("Mes personnages", "Gérer les personnages que tu as créés", "✦", openMyCharacters);
-      addMenu("Communauté", "Publications et membres NIYYA", "◎", () => {
+      addMenu("Communauté", "Publications et membres CHARIT.AI", "◎", () => {
         document.querySelector('.bottom-nav [href="#community"]')?.click();
       });
       addMenu("Compte et sécurité", "Connexion, mot de passe et déconnexion", "⌑", openAccountSettings);
-      addMenu("Centre d’assistance", "Contacter l’équipe NIYYA et suivre tes demandes", "?", () => { window.location.href = "/support.html"; });
+      addMenu("Centre d’assistance", "Contacter l’équipe CHARIT.AI et suivre tes demandes", "?", () => { window.location.href = "/support.html"; });
       if (user.isGuest) {
         const register = element("button", "chat-send niyya-profile-register", "Créer un compte ou se connecter");
         register.type = "button";
@@ -1331,7 +1331,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const header = element("div", "account-heading");
     const heading = element("div");
     heading.append(element("span", "eyebrow", required ? "INSCRIPTION" : "PARAMÈTRES"));
-    const title = element("h2", "", required ? "Bienvenue sur NIYYA.ai" : "Compte et sécurité");
+    const title = element("h2", "", required ? "Bienvenue sur CHARIT.AI.ai" : "Compte et sécurité");
     title.id = "account-title";
     heading.append(title);
     const close = element("button", "modal-close", "×");
@@ -1476,7 +1476,7 @@ document.addEventListener("DOMContentLoaded", () => {
       confirm.placeholder = "Répète ton mot de passe";
       confirmLabel.append(confirm);
       const note = element("p", "account-note",
-        "Ton compte invité actuel sera converti : tes conversations et favoris seront conservés. Aucune confirmation par code n’est nécessaire pour entrer dans NIYYA. Utilise une adresse e-mail à laquelle tu as accès.");
+        "Ton compte invité actuel sera converti : tes conversations et favoris seront conservés. Aucune confirmation par code n’est nécessaire pour entrer dans CHARIT.AI. Utilise une adresse e-mail à laquelle tu as accès.");
       const status = element("p", "chat-status", "");
       status.setAttribute("role", "status");
       const submit = element("button", "chat-send account-submit", "Créer mon compte");
@@ -1537,7 +1537,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const header = element("div", "creator-heading");
     const titleWrap = element("div");
     titleWrap.append(
-      element("span", "eyebrow", "NIYYA.ai · ATELIER"),
+      element("span", "eyebrow", "CHARIT.AI.ai · ATELIER"),
       element("h2", "", "Mes créations"),
       element("p", "chat-subtitle", "Retrouve tes brouillons et le statut de leurs demandes de vérification.")
     );
@@ -1610,7 +1610,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const remove = element("button", "profile-link-button creator-delete-button", "Supprimer");
         remove.type = "button";
         remove.addEventListener("click", async () => {
-          if (!window.confirm("Envoyer une demande de suppression ? Le personnage sera masqué pendant que l’équipe NIYYA examine ta demande.")) return;
+          if (!window.confirm("Envoyer une demande de suppression ? Le personnage sera masqué pendant que l’équipe CHARIT.AI examine ta demande.")) return;
           remove.disabled = true;
           try {
             await window.NiyyaAPI.deleteCharacter(character.id);
@@ -1618,7 +1618,7 @@ document.addEventListener("DOMContentLoaded", () => {
             status.textContent = "Suppression en attente de vérification";
             remove.textContent = "En vérification";
             remove.disabled = true;
-            showToast("Ta demande a été envoyée à l’équipe NIYYA pour vérification.");
+            showToast("Ta demande a été envoyée à l’équipe CHARIT.AI pour vérification.");
             await refreshDiscoveryQuietly();
             await loadTrending();
           } catch (error) {
@@ -1646,7 +1646,7 @@ function openCreateMenu() {
     sheet.setAttribute("aria-labelledby", "niyya-create-menu-title");
     const handle = element("span", "niyya-create-menu-handle");
     const heading = element("div", "niyya-create-menu-heading");
-    heading.append(element("h2", "", "Créer sur NIYYA"), element("p", "", "Que souhaites-tu partager ou imaginer ?"));
+    heading.append(element("h2", "", "Créer sur CHARIT.AI"), element("p", "", "Que souhaites-tu partager ou imaginer ?"));
     heading.querySelector("h2").id = "niyya-create-menu-title";
     const makeChoice = (icon, title, detail, action) => {
       const button = element("button", "niyya-create-choice");
@@ -1693,7 +1693,7 @@ function openCreateMenu() {
     panel.setAttribute("aria-label", "Atelier de création de personnage");
     const header = element("div", "creator-heading");
     const titleWrap = element("div");
-    titleWrap.append(element("span", "eyebrow", "NIYYA.ai · ATELIER"),
+    titleWrap.append(element("span", "eyebrow", "CHARIT.AI.ai · ATELIER"),
       element("h2", "", existingCharacter ? "Modifier ton personnage" : "Donne vie à ton personnage"),
       element("p", "chat-subtitle", "Crée un personnage fictif. Il restera privé jusqu'à sa validation."));
     const myCharacters = element("button", "profile-link-button", "Mes créations");
@@ -1949,7 +1949,7 @@ function openCreateMenu() {
         };
 
         if (existingCharacter && savedCharacter.publication_status === "pending") {
-          showCompletion("MODIFICATIONS EN VÉRIFICATION", "Tes modifications ont été envoyées à l’équipe NIYYA. Le personnage est temporairement retiré de la découverte publique et reviendra après validation.");
+          showCompletion("MODIFICATIONS EN VÉRIFICATION", "Tes modifications ont été envoyées à l’équipe CHARIT.AI. Le personnage est temporairement retiré de la découverte publique et reviendra après validation.");
           window.dispatchEvent(new CustomEvent("niyya:data-changed", { detail: { resource: "characters" } }));
           return;
         }
@@ -1960,7 +1960,7 @@ function openCreateMenu() {
 
         const publicReview = element("button", "chat-send creator-submit", "Demander la vérification publique");
         publicReview.type = "button";
-        const choiceNote = element("p", "creator-note", result.canSubmit ? "L’équipe NIYYA examinera ton personnage. Il restera privé jusqu’à sa décision." : "La demande de vérification n’est pas disponible pour ce compte. Termine ton inscription pour envoyer ton personnage à l’équipe NIYYA.");
+        const choiceNote = element("p", "creator-note", result.canSubmit ? "L’équipe CHARIT.AI examinera ton personnage. Il restera privé jusqu’à sa décision." : "La demande de vérification n’est pas disponible pour ce compte. Termine ton inscription pour envoyer ton personnage à l’équipe CHARIT.AI.");
         if (!result.canSubmit) {
           publicReview.disabled = true;
           publicReview.setAttribute("aria-disabled", "true");
@@ -1973,7 +1973,7 @@ function openCreateMenu() {
             try {
               await window.NiyyaAPI.submitCharacter(savedCharacter.id);
               window.dispatchEvent(new CustomEvent("niyya:data-changed", { detail: { resource: "characters" } }));
-              showCompletion("DEMANDE ENVOYÉE", "Ta demande a bien été envoyée à l’équipe NIYYA. Ton personnage restera privé jusqu’à la décision de modération.");
+              showCompletion("DEMANDE ENVOYÉE", "Ta demande a bien été envoyée à l’équipe CHARIT.AI. Ton personnage restera privé jusqu’à la décision de modération.");
             } catch (error) {
               publicReview.disabled = error.code === "character_submission_daily_limit";
               publicReview.textContent = "Réessayer la vérification publique";
@@ -2079,7 +2079,7 @@ function openCreateMenu() {
     }
   });
 
-  // Les nouveaux visiteurs doivent créer un compte avant d'utiliser NIYYA.
+  // Les nouveaux visiteurs doivent créer un compte avant d'utiliser CHARIT.AI.
   // Les comptes existants gardent leur connexion et ne repassent pas par l'inscription.
   async function initializeAccess() {
     await ensureGuest();
@@ -2095,7 +2095,7 @@ function openCreateMenu() {
     await refreshQuota();
   }
   const accessReady = initializeAccess().catch(error => {
-    console.error("Initialisation du compte NIYYA impossible :", error.message);
+    console.error("Initialisation du compte CHARIT.AI impossible :", error.message);
     refreshQuota();
   });
   window.NiyyaAccessReady = accessReady;
@@ -2196,5 +2196,5 @@ function openCreateMenu() {
     refreshDiscoveryQuietly();refreshQuota();refreshNotificationBadge();
   },120000);
 
-  console.log("NIYYA.ai V2 — Interface initialisée.");
+  console.log("CHARIT.AI.ai V2 — Interface initialisée.");
 });
