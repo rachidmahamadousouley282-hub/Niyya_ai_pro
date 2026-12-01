@@ -429,7 +429,7 @@
         const updated = translations[current];
         title.textContent = updated.settings;
         languageLabel.textContent = updated.language;
-        lengthLabel.textContent = current === "en" ? "Reply length" : current === "es" ? "Longitud de las respuestas" : current === "ar" ? "طول الردود" : "Longueur des réponses";
+        lengthLabel.textContent = current === "en" ? "Reply length" : current === "es" ? "Longitud de las respuestas" : current === "ar" ? "طول الردود" : current === "de" ? "Antwortlänge" : current === "pt" ? "Tamanho das respostas" : "Longueur des réponses";
         themeLabel.textContent = current === "en" ? "Appearance" : current === "es" ? "Apariencia" : current === "ar" ? "المظهر" : current === "de" ? "Darstellung" : current === "pt" ? "Aparência" : "Apparence";
         pauseText.textContent = current === "en" ? "Show thinking indicator" : current === "es" ? "Mostrar indicador de reflexión" : current === "ar" ? "إظهار مؤشر التفكير" : current === "de" ? "Denkhinweis anzeigen" : current === "pt" ? "Mostrar indicador de pensamento" : "Afficher l’indicateur de réflexion";
         termsLink.textContent = current === "en" ? "Terms of use" : current === "es" ? "Términos de uso" : current === "ar" ? "شروط الاستخدام" : current === "de" ? "Nutzungsbedingungen" : current === "pt" ? "Termos de uso" : "Conditions d’utilisation";
@@ -442,6 +442,8 @@
             ? [["short","Cortas"],["normal","Equilibradas"],["long","Detalladas"]]
             : current === "ar"
               ? [["short","قصيرة"],["normal","متوازنة"],["long","مفصلة"]]
+              : current === "de" ? [["short","Kurz"],["normal","Ausgewogen"],["long","Detailliert"]]
+              : current === "pt" ? [["short","Curtas"],["normal","Equilibradas"],["long","Detalhadas"]]
               : [["short","Courtes"],["normal","Équilibrées"],["long","Détaillées"]];
         const selectedLength = lengthSelect.value || "normal";
         lengthSelect.replaceChildren();
