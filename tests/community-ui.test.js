@@ -320,5 +320,5 @@ test("Home and character catalog sections stay hidden until their navigation vie
   assert.match(html, /id="creator-studio" hidden/);
   assert.match(community, /visibleIds = view === "characters"[\s\S]*new Set\(\["discover", "character-categories", "creator-studio"\]\)/);
   assert.match(community, /else \{\s*selectNav\(item\);\s*openCommunity\(\);\s*\}/);
-  assert.match(worker, /charit-ai-shell-v3/);
+  assert.match(worker, /charit-ai-shell-v4/);
 });
