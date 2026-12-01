@@ -144,7 +144,7 @@ router.get("/", async (req, res) => {
                 (SELECT COUNT(*)::bigint FROM public.user_favorite_characters f WHERE f.character_id = c.id) AS like_count,
                 (SELECT COUNT(*)::bigint FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id AND m.role='user' WHERE cv.character_id=c.id) AS message_count,
                 c.backstory, c.profile_i18n, c.personality_traits, c.greeting,
-                c.category, c.tags, 'NIYYA.ai'::varchar AS creator_pseudonym,
+                c.category, c.tags, 'CHARIT.AI.ai'::varchar AS creator_pseudonym,
                 c.published_at, c.created_at
          FROM public.characters c
          WHERE c.is_system = TRUE AND c.status = 'active'
@@ -211,7 +211,7 @@ router.post("/", requireAuth, requireSameOrigin, async (req, res) => {
   try {
     if (!await requireCreatorDraftAccess(req.user.id)) {
       return res.status(403).json({
-        error: "Pour créer un personnage, termine d’abord ton profil : choisis un pseudonyme, indique ta tranche d’âge et accepte les conditions de NIYYA.",
+        error: "Pour créer un personnage, termine d’abord ton profil : choisis un pseudonyme, indique ta tranche d’âge et accepte les conditions de CHARIT.AI.",
         code: "creator_onboarding_required"
       });
     }
@@ -454,7 +454,7 @@ router.get("/moderation/deletions", requireAuth, requireTeamPermission("characte
   }
 });
 
-// PATCH /api/characters/:characterId/deletion-moderation — décision de l’équipe NIYYA.
+// PATCH /api/characters/:characterId/deletion-moderation — décision de l’équipe CHARIT.AI.
 router.patch("/:characterId/deletion-moderation", requireAuth, requireTeamPermission("characters.review"), requireSameOrigin, async (req, res) => {
   const { characterId } = req.params;
   const decision = req.body && req.body.decision;
@@ -670,7 +670,7 @@ router.get("/trending",async(req,res)=>{
         SELECT c.id,c.slug,c.name,c.tagline,
           CASE WHEN c.is_system OR c.avatar_status='approved' THEN c.avatar_url ELSE NULL END AS avatar_url,
           c.short_bio,c.category,c.tags,c.is_system,c.published_at,
-          CASE WHEN c.is_system THEN 'NIYYA.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym
+          CASE WHEN c.is_system THEN 'CHARIT.AI.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym
         FROM public.characters c LEFT JOIN public.users u ON u.id=c.owner_user_id
         WHERE c.status='active' AND c.deletion_status <> 'pending' AND (c.is_system=TRUE OR (c.visibility='public' AND c.publication_status='approved'))
       ), message_activity AS (
@@ -760,7 +760,7 @@ router.delete("/:characterId", requireAuth, requireSameOrigin, async (req, res) 
       return res.status(404).json({ error: "Personnage introuvable ou déjà supprimé." });
     }
     await publishCommunityEvent(null, "character_moderation");
-    return res.status(202).json({ success: true, characterId, status: "pending", message: "Ta demande a été envoyée à l’équipe NIYYA pour vérification." });
+    return res.status(202).json({ success: true, characterId, status: "pending", message: "Ta demande a été envoyée à l’équipe CHARIT.AI pour vérification." });
   } catch (error) {
     console.error("Erreur de demande de suppression du personnage :", error.message);
     return res.status(500).json({ error: "Impossible d’envoyer cette demande pour le moment." });
@@ -780,7 +780,7 @@ router.get("/:characterId", optionalAuth, async (req, res) => {
               (SELECT COUNT(*)::bigint FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id AND m.role='user' WHERE cv.character_id=c.id) AS message_count,
               c.backstory, c.profile_i18n, c.personality_traits,
               c.greeting, c.category, c.tags,
-              CASE WHEN c.is_system THEN 'NIYYA.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym,
+              CASE WHEN c.is_system THEN 'CHARIT.AI.ai'::varchar ELSE u.pseudonym END AS creator_pseudonym,
               c.published_at, c.created_at
        FROM public.characters c LEFT JOIN public.users u ON u.id = c.owner_user_id
        WHERE c.id = $1 AND c.status = 'active' AND c.deletion_status <> 'pending'
