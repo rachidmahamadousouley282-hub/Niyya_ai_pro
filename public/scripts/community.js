@@ -316,7 +316,7 @@
       badge.setAttribute("viewBox", "0 0 24 24");
       badge.setAttribute("class", "community-admin-badge");
       badge.setAttribute("role", "img");
-      badge.setAttribute("aria-label", "Compte reconnu par CHARIT.AI");
+      badge.setAttribute("aria-label", "Administrateur CHARIT.AI");
       const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
       shape.setAttribute("d", "M12 2 20 5v6c0 5-3.3 8.8-8 11-4.7-2.2-8-6-8-11V5Z");
       shape.setAttribute("fill", "#596579");
