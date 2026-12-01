@@ -57,7 +57,7 @@ test("VIP offer entry points and settings action are wired", () => {
   assert.match(i18n, /niyya-theme-select/);
   assert.match(app, /"Compte et sécurité"/);
   assert.match(app, /Bientôt disponible/);
-  assert.doesNotMatch(app, /≈ \\$2\\.50 \/ mois|≈ \\$25 \/ an/);
+  assert.doesNotMatch(app, /≈ \$2\.50 \/ mois|≈ \$25 \/ an/);
   assert.doesNotMatch(app, /FCFA \/ mois/);
 });
 
