@@ -40,7 +40,7 @@ test("Deletion notifications and additive schema migration are registered", () =
   assert.ok(migration.includes("char_deletion_rejected"));
   assert.ok(app.includes("Suppression en attente de vérification"));
   assert.ok(notifications.includes("char_deletion_approved"));
-  assert.ok(notifications.includes("Équipe NIYYA"));
+  assert.ok(notifications.includes("Équipe CHARIT.AI"));
 });
 
 test("Deletion moderation query pins the decision parameter to explicit SQL types", () => {
