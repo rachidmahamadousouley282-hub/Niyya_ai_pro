@@ -19,7 +19,7 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
   const assets = [...html.matchAll(/(?:href|src)="(\/(?:styles|scripts)\/[^"]+)"/g)]
     .map(match => match[1]);
   assert.ok(assets.length > 0);
-  assert.ok(assets.includes("/scripts/i18n.js?v=public-i18n-v2-20261201"));
+  assert.ok(assets.includes("/scripts/i18n.js?v=public-i18n-v3-20261201"));
   assert.ok(assets.includes("/scripts/analytics.js?v=site-traffic-v1-20261127"));
   assert.ok(assets.includes("/scripts/pwa.js?v=charit-ai-pwa-v1-20261201"));
   assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v1-20261128"));
