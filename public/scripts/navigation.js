@@ -1,4 +1,4 @@
-/* NIYYA.ai V2 — consistent, simple navigation icons */
+/* CHARIT.AI V2 — consistent, simple navigation icons */
 (() => {
   "use strict";
   document.addEventListener("DOMContentLoaded", () => {
