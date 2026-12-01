@@ -872,7 +872,7 @@
           data.members.forEach(member=>{
             const row=el("button","community-search-result");
             row.type="button";
-            row.append(createMemberAvatar(member.pseudonym,member.profile_avatar_url));const name=el("span","community-search-name");appendNameWithBadge(name,member.pseudonym,member.is_official,member.is_verified,member.is_founder,member.is_admin);row.append(name,el("span","community-muted","Voir le profil →"));
+            row.append(createMemberAvatar(member.pseudonym,member.profile_avatar_url));const name=el("span","community-search-name");appendNameWithBadge(name,member.pseudonym,member.is_official,member.is_verified,member.is_founder,member.is_admin,member.special_badge);row.append(name,el("span","community-muted","Voir le profil →"));
             row.addEventListener("click",()=>showProfile(member.id));
             list.append(row);
           });
@@ -956,7 +956,7 @@
               identity.type="button";
               identity.append(createMemberAvatar(member.pseudonym,member.profile_avatar_url));
               const details=el("span","community-member-details");
-              appendNameWithBadge(details, member.pseudonym, member.is_official, member.is_verified, member.is_founder, member.is_admin);
+              appendNameWithBadge(details, member.pseudonym, member.is_official, member.is_verified, member.is_founder, member.is_admin, member.special_badge);
               if(member.bio)details.append(el("small","",member.bio));
               details.append(el("small","community-member-count",(member.follower_count||0)+" abonnés"));
               identity.append(details);
