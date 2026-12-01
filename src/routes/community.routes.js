@@ -47,7 +47,7 @@ function cleanText(value, max, field, min) {
   return cleaned;
 }
 async function requireOnboarded(userId) {
-  const result = await query("SELECT id, pseudonym, age_band, onboarded_at, is_founder, (role = 'admin') AS is_admin FROM public.users WHERE id = $1 LIMIT 1", [userId]);
+  const result = await query("SELECT id, pseudonym, profile_avatar_url, age_band, onboarded_at, is_founder, (role = 'admin') AS is_admin FROM public.users WHERE id = $1 LIMIT 1", [userId]);
   const user = result.rows[0];
   return user && user.onboarded_at && user.pseudonym ? user : null;
 }
@@ -343,7 +343,7 @@ router.get("/posts/:postId/comments", optionalAuth, async (req, res) => {
   if (!validId(req.params.postId)) return res.status(400).json({ error: "Publication invalide." });
   try {
     const result = await query(
-      "SELECT c.id, c.body, c.created_at, u.id AS author_id, u.pseudonym AS author_name, u.is_founder, (u.role = 'admin') AS is_admin " +
+      "SELECT c.id, c.body, c.created_at, u.id AS author_id, u.pseudonym AS author_name, u.profile_avatar_url AS author_avatar_url, u.is_founder, (u.role = 'admin') AS is_admin " +
       "FROM public.community_comments c JOIN public.users u ON u.id = c.author_user_id " +
       "JOIN public.community_posts p ON p.id = c.post_id AND p.status = 'published' " +
       "WHERE c.post_id = $1 AND c.status = 'published' AND (p.visibility = 'public' OR p.author_user_id = $2) AND ($2 IS NULL OR NOT EXISTS (SELECT 1 FROM public.community_blocks b WHERE (b.blocker_user_id = $2 AND b.blocked_user_id = p.author_user_id) OR (b.blocker_user_id = p.author_user_id AND b.blocked_user_id = $2))) ORDER BY c.created_at ASC LIMIT 50",
@@ -372,7 +372,7 @@ router.post("/posts/:postId/comments", requireAuth, sameOrigin, writeLimiter, as
     if (!result.rows.length) return res.status(404).json({ error: "Publication introuvable." });
     const notified = await query("INSERT INTO public.community_notifications (recipient_user_id, actor_user_id, event_type, post_id) SELECT author_user_id, $1, 'comment', id FROM public.community_posts WHERE id = $2 AND author_user_id <> $1 RETURNING recipient_user_id", [req.user.id, req.params.postId]);
     if (notified.rows[0]) await publishCommunityEvent(notified.rows[0].recipient_user_id, "activity");
-    return res.status(201).json({ success: true, comment: { ...result.rows[0], author_id: user.id, author_name: user.pseudonym, is_founder: user.is_founder, is_admin: user.is_admin } });
+    return res.status(201).json({ success: true, comment: { ...result.rows[0], author_id: user.id, author_name: user.pseudonym, author_avatar_url: user.profile_avatar_url, is_founder: user.is_founder, is_admin: user.is_admin } });
   } catch (error) {
     if (/champ|contenu|caractères/i.test(error.message || "")) return res.status(400).json({ error: error.message });
     console.error("Erreur de commentaire :", error.message);
