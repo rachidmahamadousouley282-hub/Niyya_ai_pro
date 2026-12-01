@@ -508,7 +508,8 @@
 
   window.NiyyaI18n = Object.freeze({
     getLanguage: () => current,
-    translate: key => translations[current][key] || translations.fr[key] || key,\n    translateText,
+    translate: key => translations[current][key] || translations.fr[key] || key,
+    translateText,
     apply
   });
 })();
