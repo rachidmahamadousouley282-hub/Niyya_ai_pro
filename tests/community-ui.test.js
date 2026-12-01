@@ -62,7 +62,9 @@ test("Official and verified badges stay beside names across feed, profiles and m
   assert.ok(source.includes("appendNameWithBadge(nameWrap, post.author_name, post.is_official, post.is_verified, post.is_founder, post.author_is_admin, post.author_special_badge)"));
   assert.ok(source.includes("appendNameWithBadge(profileName, p.pseudonym, p.is_official, p.is_verified, p.is_founder, p.is_admin, p.special_badge)"));
   assert.ok(source.includes("appendNameWithBadge(details, member.pseudonym, member.is_official, member.is_verified, member.is_founder, member.is_admin, member.special_badge)"));
-  assert.match(source, /Administrateur CHARIT.AI/);\n  assert.match(source, /Badge CHARIT.AI attribué par la direction/);\n  assert.match(source, /setAttribute\("fill", "#2588F5"\)/);
+  assert.match(source, /Administrateur CHARIT.AI/);
+  assert.match(source, /Badge CHARIT.AI attribué par la direction/);
+  assert.match(source, /shape.setAttribute\("fill", "#2588F5"\)/);
   assert.match(source, /M12 1\.8 14\.7 4/);
 
 
@@ -100,10 +102,19 @@ test("The blue NIYYA recognition rosette appears for admin accounts across commu
   const source = fs.readFileSync(path.join(__dirname, "../public/scripts/community.js"), "utf8");
   const routes = fs.readFileSync(path.join(__dirname, "../src/routes/community.routes.js"), "utf8");
   assert.match(source, /const adminBadge = isAdmin =>/);
-  assert.match(source, /aria-label", "Administrateur CHARIT.AI"/);\n  assert.match(source, /shape\.setAttribute\("fill", "#596579"\)/);\n  assert.match(source, /const specialMemberBadge = badgeKey =>/);\n  assert.match(source, /community-special-member-badge/);
+  assert.match(source, /aria-label", "Administrateur CHARIT.AI"/);
+  assert.match(source, /shape\.setAttribute\("fill", "#596579"\)/);
+  assert.match(source, /const specialMemberBadge = badgeKey =>/);
+  assert.match(source, /community-special-member-badge/);
   assert.match(routes, /\(u\.role = 'admin'\) AS is_admin/);
   assert.match(routes, /is_admin: user\.is_admin/);
   assert.match(source, /appendNameWithBadge\(author,comment\.author_name,false,false,comment\.is_founder,comment\.is_admin,comment\.special_badge\)/);
+  const adminRoutes = fs.readFileSync(path.join(__dirname, "../src/routes/admin.routes.js"), "utf8");
+  const grantRoute = adminRoutes.slice(adminRoutes.indexOf('router.post("/member-badges/:id"'));
+  assert.match(grantRoute, /if \(req\.user\.role !== "admin"\)/);
+  assert.match(grantRoute, /role='user'/);
+  assert.match(grantRoute, /community_member_badges/);
+  assert.doesNotMatch(grantRoute, /UPDATE public\.users SET role|SET is_verified/);
 });
 
 test("Community feed becomes the landing view after account initialization", () => {
@@ -124,7 +135,9 @@ test("Personal account profile displays the founder and NIYYA recognition badges
   const profile = app.slice(start, end);
   assert.match(profile, /accountNameWithBadges/);
   assert.match(profile, /community-founder-badge/);
-  assert.match(profile, /community-admin-badge/);\n  assert.match(profile, /account\?\.special_badge === "special"/);\n  assert.match(profile, /"#2588F5"/);
+  assert.match(profile, /community-admin-badge/);
+  assert.match(profile, /account\?\.special_badge === "special"/);
+  assert.match(profile, /"#2588F5"/);
   assert.match(profile, /Créateur de CHARIT\.AI/);
   assert.match(profile, /Compte reconnu par CHARIT.AI/);
   assert.match(profile, /identityName\.replaceWith\(accountNameWithBadges\(profile\)\)/);
