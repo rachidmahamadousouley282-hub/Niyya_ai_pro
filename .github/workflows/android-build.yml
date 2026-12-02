@@ -48,9 +48,6 @@ jobs:
             .composite([{ input: splashLogo, gravity: "centre" }]).png().toFile("resources/splash.png");
           NODE
 
-      - name: Generate Android launcher and splash resources
-        run: npx capacitor-assets generate --android
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -62,6 +59,9 @@ jobs:
 
       - name: Generate native Android project
         run: npx cap add android
+
+      - name: Generate Android launcher and splash resources
+        run: npx capacitor-assets generate --android
 
       - name: Sync Capacitor
         run: npx cap sync android
