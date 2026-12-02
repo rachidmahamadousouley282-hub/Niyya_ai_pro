@@ -29,10 +29,27 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
       - name: Install dependencies
         run: npm install
+
+      - name: Create branded Android icon and splash assets
+        run: |
+          mkdir -p resources
+          node --input-type=module <<'NODE'
+          import sharp from "sharp";
+          import { readFile } from "node:fs/promises";
+          const source = await readFile("public/icons/charit-ai-icon.svg");
+          const icon = await sharp(source).resize(1024, 1024, { fit: "contain" }).png().toBuffer();
+          await sharp({ create: { width: 1024, height: 1024, channels: 4, background: "#000000" } })
+            .composite([{ input: icon, gravity: "centre" }]).png().toFile("resources/icon.png");
+          const splashLogo = await sharp(source).resize(900, 900, { fit: "contain" }).png().toBuffer();
+          await sharp({ create: { width: 2732, height: 2732, channels: 4, background: "#000000" } })
+            .composite([{ input: splashLogo, gravity: "centre" }]).png().toFile("resources/splash.png");
+          NODE
+
+      - name: Generate Android launcher and splash resources
+        run: npx capacitor-assets generate --android
 
       - name: Set up Java
         uses: actions/setup-java@v4
