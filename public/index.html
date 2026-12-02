@@ -27,19 +27,27 @@
     html.niyya-booting .app-shell main > section:not(.community-page) { visibility: hidden; }
     html.niyya-booting .app-shell main::before {
       content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
       display: block;
-      min-height: 70vh;
+      min-height: 100vh;
+      min-height: 100dvh;
       box-sizing: border-box;
+      background-color: #000;
       background-image: url("/images/charit-ai-logo.svg");
       background-repeat: no-repeat;
-      background-position: center 25vh;
+      background-position: center calc(50% - 28px);
       background-size: 176px 99px;
       animation: charitLogoPulse 1.8s ease-in-out infinite;
     }
     html.niyya-booting .app-shell main::after {
       content: "•  •  •";
-      display: block;
-      margin-top: -20vh;
+      position: fixed;
+      top: calc(50% + 66px);
+      left: 0;
+      z-index: 100000;
+      width: 100%;
       color: #f4f4f4;
       text-align: center;
       font-size: 17px;
