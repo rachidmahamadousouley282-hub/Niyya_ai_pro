@@ -109,7 +109,7 @@ public class UnityAdsPlugin extends Plugin {
 
             AtomicBoolean rewardCallbackReceived = new AtomicBoolean(false);
             ShowConfiguration showConfiguration = new ShowConfiguration.Builder().build();
-            rewardedAd.show(showConfiguration, new RewardedShowListener() {
+            rewardedAd.show(getContext(), showConfiguration, new RewardedShowListener() {
                 @Override
                 public void onStarted(RewardedAd ad) { }
 
