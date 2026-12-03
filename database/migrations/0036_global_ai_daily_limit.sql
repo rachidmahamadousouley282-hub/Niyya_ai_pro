@@ -249,7 +249,7 @@ BEGIN
     FROM public.ai_daily_response_usage
     WHERE usage_date = v_today;
 
-    IF v_global_used >= 10000 THEN
+    IF v_global_used > 9990 THEN
         RETURN QUERY SELECT FALSE, 0,
             GREATEST(30 + COALESCE(v_u.daily_bonus_messages, 0) - COALESCE(v_u.daily_messages_used, 0), 0),
             'global_daily_limit'::TEXT;
@@ -313,6 +313,8 @@ BEGIN
 END;
 $function$;
 
+
+GRANT SELECT ON public.ai_daily_response_usage TO niyya_app;
 
 REVOKE ALL ON FUNCTION public.consume_message_v2(UUID, UUID) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.refund_message_v2(UUID, UUID) FROM PUBLIC;
