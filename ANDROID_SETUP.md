@@ -73,7 +73,7 @@ https://charit-ai.onrender.com/api/ads/unity/s2s
 
 Do not switch test mode off until the callback is enabled, the signature has been verified in a real test, and the ad placement is approved for the app's audience.
 
-The app defaults to contextual/non-personalized delivery when no personalized-consent signal is supplied, and flags under-18 profiles as non-behavioral. This is a conservative technical default, not a substitute for reviewing the applicable privacy rules, Unity audience settings, app-store disclosures, and consent requirements before release.
+The app flags under-18 profiles as non-behavioral. A complete consent-management flow for regions and privacy frameworks requiring opt-in or opt-out is not yet implemented. Keep test mode enabled until the applicable privacy rules, Unity audience settings, app-store disclosures, and consent requirements have been reviewed and implemented.
 
 ## Account approval email
 
