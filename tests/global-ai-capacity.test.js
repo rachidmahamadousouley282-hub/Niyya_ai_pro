@@ -43,7 +43,7 @@ test("The app displays a waiting state and requires the profile to be completed"
 
 test("Pending accounts cannot receive rewarded-ad bonuses", () => {
   assert.match(migration, /SELECT onboarded_at, vip_until, verification_status/);
-  assert.match(migration, /IF v_u\.verification_status = 'pending' THEN[\s\S]*?'account_pending'/);
+  assert.match(migration, /IF v_u\.verification_status IN \('pending', 'rejected'\) THEN[\s\S]*?'account_pending'/);
 });
 
 test("Pending accounts cannot browse characters, favorites, or saved conversations", () => {
