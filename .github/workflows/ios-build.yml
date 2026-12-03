@@ -32,8 +32,14 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Generate shared icon and splash source assets
+        run: npm run android:assets
+
       - name: Generate native iOS project
         run: npx cap add ios
+
+      - name: Generate iOS app icon and splash resources
+        run: npx capacitor-assets generate --ios
 
       - name: Sync bundled frontend and plugins
         run: npx cap sync ios
