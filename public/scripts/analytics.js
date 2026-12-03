@@ -1,6 +1,10 @@
 "use strict";
 (() => {
   const STORAGE_KEY = "niyya_analytics_visitor_v1";
+  const isNativeApp = window.Capacitor?.isNativePlatform?.() === true ||
+    (location.protocol === "https:" && location.hostname === "localhost");
+  const API_BASE = isNativeApp ? "https://charit-ai.onrender.com/api" : "/api";
+
   function visitorId() {
     try {
       let value = localStorage.getItem(STORAGE_KEY);
@@ -16,6 +20,7 @@
       return value;
     } catch { return null; }
   }
+
   let lastPath = "";
   function trackPageView() {
     const path = (window.location.pathname || "/") + (window.location.hash || "");
@@ -23,8 +28,8 @@
     lastPath = path;
     const id = visitorId();
     if (!id) return;
-    fetch("/api/analytics/pageview", {
-      method: "POST", credentials: "same-origin",
+    fetch(`${API_BASE}/analytics/pageview`, {
+      method: "POST", credentials: "include",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ visitorId: id, path }), keepalive: true
     }).catch(() => {});

@@ -20,3 +20,19 @@ Thumbs.db
 
 # Couverture des tests
 coverage/
+
+# Android / Capacitor generated files
+/android/
+/resources/
+.gradle/
+**/.gradle/
+local.properties
+*.jks
+*.keystore
+*.aab
+*.apk
+
+# IDE and build output
+.idea/
+.vscode/
+build/

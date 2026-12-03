@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "charit-ai-shell-v12";
+const CACHE_NAME = "charit-ai-shell-v13";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -11,8 +11,8 @@ const SHELL_URLS = [
   "/styles/components.css?v=niyya-workspace-nav-v3-20261129",
   "/styles/responsive.css?v=responsive-safe-area-v1-20261127",
   "/scripts/i18n.js?v=public-i18n-v3-20261201",
-  "/scripts/api.js?v=character-delete-api-v1-20261129",
-  "/scripts/analytics.js?v=site-traffic-v1-20261127",
+  "/scripts/api.js?v=android-bundled-api-v1-20261203",
+  "/scripts/analytics.js?v=android-api-origin-v1-20261203",
   "/scripts/onboarding.js?v=charit-ai-onboarding-v1-20261201",
   "/scripts/navigation.js?v=charit-ai-nav-v1-20261201",
   "/scripts/app.js?v=public-ui-i18n-v5-badges",
@@ -21,7 +21,7 @@ const SHELL_URLS = [
   "/styles/experience.css?v=niyya-workspace-nav-v1-20261128",
   "/styles/comfort.css?v=niyya-editorial-v7-20261130",
   "/scripts/community.js?v=community-i18n-v4",
-  "/scripts/pwa.js?v=charit-ai-pwa-v1-20261201"
+  "/scripts/pwa.js?v=android-disable-pwa-v1-20261203"
 ];
 
 self.addEventListener("install", event => {

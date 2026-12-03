@@ -2,6 +2,7 @@
 "use strict";
 
 const express = require("express");
+const cors = require("cors");
 const path = require("path");
 const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
@@ -22,6 +23,39 @@ const teamRoutes = require("./routes/team.routes");
 const app = express();
 
 app.disable("x-powered-by");
+
+// Capacitor Android runs the bundled UI at https://localhost. Allow only that
+// exact app origin for credentialed API requests; never use a wildcard origin.
+const nativeAppOrigins = new Set(
+  String(process.env.CAPACITOR_APP_ORIGINS || "https://localhost")
+    .split(",")
+    .map(origin => origin.trim())
+    .filter(Boolean)
+);
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || nativeAppOrigins.has(origin)) return callback(null, true);
+    return callback(null, false);
+  },
+  credentials: true,
+  methods: ["GET", "HEAD", "POST", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Accept", "Content-Type"],
+  maxAge: 86400,
+  optionsSuccessStatus: 204
+}));
+
+// The app origin is explicitly allowlisted above. Normalize it only after
+// CORS has checked it so the existing same-origin/CSRF guards remain active
+// for every other origin and continue protecting website traffic.
+app.use((req, res, next) => {
+  const origin = req.get("origin");
+  if (origin && nativeAppOrigins.has(origin)) {
+    req.headers.origin = `${req.protocol}://${req.get("host")}`;
+    req.headers["sec-fetch-site"] = "same-origin";
+  }
+  return next();
+});
 
 // Render termine TLS et transmet l'adresse cliente via X-Forwarded-For.
 // Un seul proxy de confiance évite l'erreur express-rate-limit sans faire confiance à toute la chaîne.

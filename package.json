@@ -1,14 +1,22 @@
 {
   "name": "niyya-ai-pro",
   "version": "2.0.0",
-  "description": "NIYYA AI V2 - Character chat platform",
+  "description": "NIYYA AI V2 - Character chat platform and CHARIT.AI Android/iOS app",
   "main": "src/server.js",
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android",
+    "android:run": "cap run android",
+    "android:assets": "node scripts/generate-android-assets.mjs",
+    "ios:add": "cap add ios",
+    "ios:sync": "cap sync ios",
+    "ios:open": "cap open ios"
   },
   "dependencies": {
     "express": "^4.18.2",
@@ -16,6 +24,16 @@
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
     "helmet": "^8.1.0",
-    "express-rate-limit": "^8.1.0"
+    "express-rate-limit": "^8.1.0",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/splash-screen": "^7.0.2",
+    "@capacitor/ios": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/assets": "^3.0.5",
+    "sharp": "^0.33.5",
+    "typescript": "^5.8.3"
   }
 }
