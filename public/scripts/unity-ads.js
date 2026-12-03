@@ -5,13 +5,17 @@
   const REWARDED_AD_UNIT_ID = "e76a17e4-0673-4d65-babb-bf58aacba5cc";
   const TEST_MODE = true;
 
+  let cachedPlugin = null;
   function nativePlugin() {
+    if (cachedPlugin) return cachedPlugin;
     const capacitor = window.Capacitor;
     if (!capacitor || !capacitor.isNativePlatform?.() || capacitor.getPlatform?.() !== "android") return null;
     if (typeof capacitor.registerPlugin === "function") {
-      return capacitor.registerPlugin("UnityAds");
+      cachedPlugin = capacitor.registerPlugin("UnityAds");
+      return cachedPlugin;
     }
-    return capacitor.Plugins?.UnityAds || null;
+    cachedPlugin = capacitor.Plugins?.UnityAds || null;
+    return cachedPlugin;
   }
 
   window.CharitUnityAds = Object.freeze({
