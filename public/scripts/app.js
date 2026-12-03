@@ -2083,7 +2083,7 @@ function openCreateMenu() {
     }
   });
 
-  function showRegistrationPending(emailAddress) {
+  function showRegistrationPending(emailAddress, status = "pending") {
     document.querySelector(".account-pending-modal")?.remove();
     const modal = element("div", "niyya-modal account-modal account-pending-modal");
     const panel = element("section", "modal-panel account-panel");
@@ -2092,11 +2092,13 @@ function openCreateMenu() {
     panel.setAttribute("aria-labelledby", "account-pending-title");
     const heading = element("div", "account-heading");
     heading.append(element("span", "eyebrow", "CHARIT.AI · INSCRIPTION"));
-    const title = element("h2", "", "Ta demande est en attente");
+    const rejected = status === "rejected";
+    const title = element("h2", "", rejected ? "Demande non acceptée" : "Ta demande est en attente");
     title.id = "account-pending-title";
     heading.append(title);
-    const copy = element("p", "account-intro",
-      "La capacité quotidienne de l’intelligence artificielle est atteinte. Ton compte ne peut pas encore discuter avec les personnages. L’équipe CHARIT.AI examinera ton profil et t’enverra un e-mail lorsque ton accès sera activé.");
+    const copy = element("p", "account-intro", rejected
+      ? "L’équipe CHARIT.AI n’a pas accepté cette demande d’accès. Tu ne peux pas utiliser les personnages ni les conversations avec ce compte."
+      : "La capacité quotidienne de l’intelligence artificielle est atteinte. Ton compte ne peut pas encore discuter avec les personnages. L’équipe CHARIT.AI examinera ton profil et t’enverra un e-mail lorsque ton accès sera activé.");
     const email = element("p", "account-email", emailAddress || "Adresse e-mail enregistrée");
     const close = element("button", "account-secondary", "Retourner à l’accueil");
     close.type = "button";
@@ -2169,8 +2171,8 @@ function openCreateMenu() {
       window.NiyyaOnboarding.open({ required: true, onComplete: () => window.location.reload() });
       return;
     }
-    if (session.user?.verificationStatus === "pending") {
-      showRegistrationPending(session.user.email);
+    if (["pending", "rejected"].includes(session.user?.verificationStatus)) {
+      showRegistrationPending(session.user.email, session.user.verificationStatus);
       await refreshQuota();
       return;
     }
@@ -2205,7 +2207,7 @@ function openCreateMenu() {
     try {
       await accessReady;
       const accessSession = await window.NiyyaAPI.getSession().catch(() => null);
-      if (accessSession?.user?.verificationStatus === "pending") {
+      if (["pending", "rejected"].includes(accessSession?.user?.verificationStatus)) {
         grid.setAttribute("aria-busy", "false");
         grid.replaceChildren(element(
           "p",
