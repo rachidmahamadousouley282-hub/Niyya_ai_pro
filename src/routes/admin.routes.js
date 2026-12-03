@@ -3,6 +3,7 @@
 const express = require("express");
 const { query } = require("../config/database");
 const providerEngine = require("../engines/provider.engine");
+const { sendAccountApprovalEmail } = require("../services/email.service");
 const { requireAuth } = require("../middleware/auth.middleware");
 
 const router = express.Router();
@@ -379,7 +380,7 @@ router.patch("/registrations/:id", requireAuth, async (req, res) => {
          UPDATE public.users
          SET verification_status = $2, updated_at = NOW()
          WHERE id = $1 AND is_guest = FALSE AND role = 'user' AND onboarded_at IS NOT NULL
-         RETURNING id, pseudonym, verification_status, is_verified
+         RETURNING id, email, pseudonym, verification_status, is_verified
        ), notified AS (
          INSERT INTO public.community_notifications (recipient_user_id, actor_user_id, event_type)
          SELECT id, $3, $4 FROM updated
@@ -391,7 +392,24 @@ router.patch("/registrations/:id", requireAuth, async (req, res) => {
     if (!result.rows.length) {
       return res.status(404).json({ error: "Ce profil est introuvable ou ne peut pas être examiné." });
     }
-    return res.status(200).json({ success: true, registration: result.rows[0] });
+    let emailResult = { sent: false, reason: "not_applicable" };
+    if (decision === "approved" && result.rows[0].email) {
+      try {
+        emailResult = await sendAccountApprovalEmail({
+          email: result.rows[0].email,
+          pseudonym: result.rows[0].pseudonym
+        });
+      } catch (emailError) {
+        console.error("E-mail d'approbation non envoyé :", emailError.message);
+        emailResult = { sent: false, reason: "send_failed" };
+      }
+    }
+    return res.status(200).json({
+      success: true,
+      registration: result.rows[0],
+      emailSent: emailResult.sent,
+      emailReason: emailResult.reason
+    });
   } catch (error) {
     console.error("Erreur de décision d’inscription :", error.message);
     return res.status(500).json({ error: "Impossible d’enregistrer cette décision." });
