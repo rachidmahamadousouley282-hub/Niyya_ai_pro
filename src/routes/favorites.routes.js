@@ -7,6 +7,16 @@ const { requireAuth } = require("../middleware/auth.middleware");
 const router = express.Router();
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+function requireNotPending(req, res, next) {
+  if (req.user?.verificationStatus === "pending") {
+    return res.status(403).json({
+      error: "Ton inscription est en attente de validation par l’équipe CHARIT.AI.",
+      code: "account_pending"
+    });
+  }
+  return next();
+}
+
 function requireSameOrigin(req, res, next) {
   const origin = req.get("origin");
   const host = req.get("host");
@@ -29,7 +39,7 @@ function requireSameOrigin(req, res, next) {
   return next();
 }
 
-router.get("/", requireAuth, async (req, res) => {
+router.get("/", requireAuth, requireNotPending, async (req, res) => {
   try {
     const result = await query(
       `SELECT c.id, c.slug, c.name, c.tagline,
@@ -54,7 +64,7 @@ router.get("/", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/:characterId", requireAuth, requireSameOrigin, async (req, res) => {
+router.post("/:characterId", requireAuth, requireNotPending, requireSameOrigin, async (req, res) => {
   const { characterId } = req.params;
   if (!UUID_REGEX.test(characterId)) {
     return res.status(400).json({ error: "Identifiant de personnage invalide." });
@@ -86,7 +96,7 @@ router.post("/:characterId", requireAuth, requireSameOrigin, async (req, res) =>
   }
 });
 
-router.delete("/:characterId", requireAuth, requireSameOrigin, async (req, res) => {
+router.delete("/:characterId", requireAuth, requireNotPending, requireSameOrigin, async (req, res) => {
   const { characterId } = req.params;
   if (!UUID_REGEX.test(characterId)) {
     return res.status(400).json({ error: "Identifiant de personnage invalide." });
