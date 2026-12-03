@@ -256,11 +256,14 @@ router.get("/:conversationId/messages", requireAuth, requireApprovedAccount, asy
 router.post("/:conversationId/messages", requireAuth, requireApprovedAccount, requireSameOrigin, async (req, res) => {
   const { conversationId } = req.params;
   const message = req.body && req.body.message;
+  const { resolveConversationLanguage } = require("../services/conversation-language.service");
   const requestedLanguage = req.body && req.body.language;
   const supportedLanguages = ["fr", "en", "es", "ar", "de", "pt"];
-  const responseLanguage = supportedLanguages.includes(requestedLanguage)
+  const interfaceLanguage = supportedLanguages.includes(requestedLanguage)
     ? requestedLanguage
     : "fr";
+  // Honor a language switch immediately, even when the interface itself uses another language.
+  let responseLanguage = resolveConversationLanguage(message, [], interfaceLanguage);
 
   if (!validUUID(conversationId)) {
     return res.status(400).json({ error: "Identifiant de conversation invalide." });
@@ -305,6 +308,8 @@ router.post("/:conversationId/messages", requireAuth, requireApprovedAccount, re
       [conversationId]
     );
     const history = historyResult.rows.reverse();
+    // Keep the latest explicit language choice for the rest of this conversation.
+    responseLanguage = resolveConversationLanguage(message, history, interfaceLanguage);
 
     requestId = crypto.randomUUID();
     const quota = await quotaService.consumeMessage(req.user.id, requestId);
