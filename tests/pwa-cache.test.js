@@ -20,8 +20,8 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
     .map(match => match[1]);
   assert.ok(assets.length > 0);
   assert.ok(assets.includes("/scripts/i18n.js?v=public-i18n-v3-20261201"));
-  assert.ok(assets.includes("/scripts/analytics.js?v=site-traffic-v1-20261127"));
-  assert.ok(assets.includes("/scripts/pwa.js?v=charit-ai-pwa-v1-20261201"));
+  assert.ok(assets.includes("/scripts/analytics.js?v=android-api-origin-v1-20261203"));
+  assert.ok(assets.includes("/scripts/pwa.js?v=android-disable-pwa-v1-20261203"));
   assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v1-20261128"));
   for (const asset of assets) {
     assert.ok(serviceWorker.includes(JSON.stringify(asset)), "Missing from shell cache: " + asset);
@@ -40,7 +40,7 @@ test("The create publication option uses a pencil icon", () => {
 });
 
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v12"/);
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v13"/);
   assert.ok(html.includes("/scripts/app.js?v=public-ui-i18n-v5-badges"));
   assert.ok(html.includes("/scripts/community.js?v=community-i18n-v4"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
