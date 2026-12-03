@@ -12,5 +12,6 @@ android {
 
 dependencies {
     implementation project(':capacitor-android')
+    implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'com.unity3d.ads:unity-ads:4.22.0'
 }
