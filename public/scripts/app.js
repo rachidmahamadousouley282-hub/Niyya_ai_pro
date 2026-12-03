@@ -2204,8 +2204,8 @@ function openCreateMenu() {
 
     try {
       await accessReady;
-      const session = await window.NiyyaAPI.getSession().catch(() => null);
-      if (session?.user?.verificationStatus === "pending") {
+      const accessSession = await window.NiyyaAPI.getSession().catch(() => null);
+      if (accessSession?.user?.verificationStatus === "pending") {
         grid.setAttribute("aria-busy", "false");
         grid.replaceChildren(element(
           "p",
