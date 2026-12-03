@@ -1,0 +1,64 @@
+name: CHARIT.AI iOS simulator build
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - niyya-v2
+    paths:
+      - "package.json"
+      - "capacitor.config.ts"
+      - "public/**"
+      - ".github/workflows/ios-build.yml"
+      - ".gitignore"
+      - "IOS_SETUP.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios-simulator:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate native iOS project
+        run: npx cap add ios
+
+      - name: Sync bundled frontend and plugins
+        run: npx cap sync ios
+
+      - name: Build iOS Simulator app (unsigned)
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package simulator app
+        run: |
+          cd build/ios/Build/Products/Debug-iphonesimulator
+          /usr/bin/zip -r "$GITHUB_WORKSPACE/CHARIT-AI-iOS-Simulator.zip" App.app
+
+      - name: Upload iOS Simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: charit-ai-ios-simulator
+          path: CHARIT-AI-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 14
