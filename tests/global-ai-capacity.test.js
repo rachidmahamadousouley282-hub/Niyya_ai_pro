@@ -45,3 +45,14 @@ test("Pending accounts cannot receive rewarded-ad bonuses", () => {
   assert.match(migration, /SELECT onboarded_at, vip_until, verification_status/);
   assert.match(migration, /IF v_u\.verification_status = 'pending' THEN[\s\S]*?'account_pending'/);
 });
+
+test("Pending accounts cannot browse characters, favorites, or saved conversations", () => {
+  const characters = fs.readFileSync(path.join(root, "src/routes/characters.routes.js"), "utf8");
+  const favorites = fs.readFileSync(path.join(root, "src/routes/favorites.routes.js"), "utf8");
+  assert.match(characters, /router\.get\("\/", optionalAuth, requireNotPending/);
+  assert.match(characters, /router\.get\("\/trending",optionalAuth,requireNotPending/);
+  assert.match(favorites, /router\.get\("\/", requireAuth, requireNotPending/);
+  assert.match(chat, /router\.get\("\/conversations", requireAuth, requireApprovedAccount/);
+  assert.match(chat, /router\.get\("\/:conversationId\/messages", requireAuth, requireApprovedAccount/);
+  assert.match(app, /Ton accès aux personnages sera disponible après validation/);
+});
