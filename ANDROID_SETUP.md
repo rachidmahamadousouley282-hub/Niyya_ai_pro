@@ -11,7 +11,11 @@
 - Native splash source: generated from the official icon on a black background
 - Web loading screen: uses `public/images/charit-ai-logo.svg`
 
-The current Capacitor configuration opens the hosted application over HTTPS. An internet connection is required for sign-in, chat, uploads, and other server-backed features. The Android app is not an offline copy of the website.
+The Android app packages the frontend from `public/` inside the APK. Capacitor does not open the hosted website as its main screen. The app still needs an internet connection for sign-in, characters, chat, community content, uploads, and other server-backed features.
+
+The bundled Android origin is `https://localhost`. API calls are sent to `https://charit-ai.onrender.com/api`; the website continues to use its same-origin `/api` routes. The server allows credentialed CORS requests only from the explicit native origin configured by `CAPACITOR_APP_ORIGINS` (default: `https://localhost`). Production session cookies use `SameSite=None; Secure` so the Android WebView can send them to the API. Do not add wildcard CORS origins.
+
+The bundled frontend is still the existing web UI running inside Capacitor's Android WebView, not a separately rewritten native Jetpack Compose interface.
 
 ## Build locally
 
@@ -44,7 +48,7 @@ The GitHub Actions workflow builds a debug APK for the open Android pull request
 
 - Test the launcher icon and splash screen on real Android devices and different screen densities.
 - Validate Android hardware-back navigation and external-link handling.
-- Test sign-in, session persistence, chat, uploads, and notifications on real devices.
+- Test sign-in, session persistence (including third-party cookie behavior), chat, community media, uploads, live community events, and notifications on real devices.
 - Verify offline and weak-network behavior. The hosted app requires connectivity for server-backed features.
 - Complete age-appropriate experience, privacy, consent, moderation, and store-policy reviews.
 - Prepare a signed Android App Bundle (AAB) with a protected release key before Play distribution.
