@@ -8,10 +8,13 @@ const router = express.Router();
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function requireNotPending(req, res, next) {
-  if (req.user?.verificationStatus === "pending") {
+  if (["pending", "rejected"].includes(req.user?.verificationStatus)) {
+    const rejected = req.user.verificationStatus === "rejected";
     return res.status(403).json({
-      error: "Ton inscription est en attente de validation par l’équipe CHARIT.AI.",
-      code: "account_pending"
+      error: rejected
+        ? "Ta demande d’accès à CHARIT.AI n’a pas été acceptée."
+        : "Ton inscription est en attente de validation par l’équipe CHARIT.AI.",
+      code: rejected ? "account_rejected" : "account_pending"
     });
   }
   return next();
