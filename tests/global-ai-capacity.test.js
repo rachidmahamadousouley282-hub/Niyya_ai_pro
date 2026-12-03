@@ -36,6 +36,7 @@ test("Pending accounts cannot start or send AI conversations", () => {
 
 test("The app displays a waiting state and requires the profile to be completed", () => {
   assert.match(app, /showRegistrationPending/);
-  assert.match(app, /Continuer vers mon profil/);
+  assert.match(app, /registerAccount\(\{ email: email\.value, password: password\.value \}\)/);
+  assert.match(app, /window\.location\.reload\(\)/);
   assert.match(app, /verificationStatus === "pending"/);
 });
