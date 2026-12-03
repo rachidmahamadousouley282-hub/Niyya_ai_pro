@@ -57,7 +57,7 @@ function isMissingQuotaMigration(error) {
   );
 }
 
-router.get("/conversations", requireAuth, async (req, res) => {
+router.get("/conversations", requireAuth, requireApprovedAccount, async (req, res) => {
   try {
     const result = await query(
       `WITH ranked AS (
@@ -220,7 +220,7 @@ router.post("/conversations", requireAuth, requireApprovedAccount, requireSameOr
   }
 });
 
-router.get("/:conversationId/messages", requireAuth, async (req, res) => {
+router.get("/:conversationId/messages", requireAuth, requireApprovedAccount, async (req, res) => {
   const { conversationId } = req.params;
   if (!validUUID(conversationId)) {
     return res.status(400).json({ error: "Identifiant de conversation invalide." });
