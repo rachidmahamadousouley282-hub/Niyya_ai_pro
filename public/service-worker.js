@@ -13,6 +13,7 @@ const SHELL_URLS = [
   "/scripts/i18n.js?v=public-i18n-v3-20261201",
   "/scripts/api.js?v=android-bundled-api-v1-20261203",
   "/scripts/unity-ads.js?v=unity-rewarded-android-test-v1",
+  "/scripts/unity-ads.js?v=unity-rewarded-android-test-v1",
   "/scripts/analytics.js?v=android-api-origin-v1-20261203",
   "/scripts/onboarding.js?v=charit-ai-onboarding-v1-20261201",
   "/scripts/navigation.js?v=charit-ai-nav-v1-20261201",
