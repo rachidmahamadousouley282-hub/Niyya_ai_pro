@@ -4,6 +4,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 
+// The route imports the database-backed quota service. Tests replace its
+// reward method, so provide a harmless local URL without opening a connection.
+process.env.DATABASE_URL ||= "postgresql://test:test@127.0.0.1:5432/test";
+
 const quotaService = require("../src/services/quota.service");
 const router = require("../src/routes/ads.routes");
 const layer = router.stack.find(item =>
