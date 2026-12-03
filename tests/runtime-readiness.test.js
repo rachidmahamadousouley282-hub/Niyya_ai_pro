@@ -29,7 +29,7 @@ test("Bundled Android app uses an explicit credentialed API origin",()=>{
  const capacitor=fs.readFileSync(path.join(__dirname,"../capacitor.config.ts"),"utf8");
  assert.match(app,/CAPACITOR_APP_ORIGINS/);
  assert.match(app,/credentials: true/);
- assert.match(api,/https:\/\/charit-ai\.onrender\.com\/api/);
+ assert.match(api,/const API_ORIGIN = "https:\/\/charit-ai\.onrender\.com"/);
  assert.match(api,/credentials: "include"/);
  assert.doesNotMatch(capacitor,/url:\s*"https:\/\/charit-ai\.onrender\.com"/);
 });
