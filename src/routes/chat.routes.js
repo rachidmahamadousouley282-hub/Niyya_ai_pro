@@ -40,6 +40,16 @@ function requireSameOrigin(req, res, next) {
   return next();
 }
 
+function requireApprovedAccount(req, res, next) {
+  if (req.user?.verificationStatus === "pending") {
+    return res.status(403).json({
+      error: "Ton inscription est en attente de validation par l’équipe CHARIT.AI.",
+      code: "account_pending"
+    });
+  }
+  return next();
+}
+
 function isMissingQuotaMigration(error) {
   return error && (
     error.code === "42883" ||
@@ -76,7 +86,7 @@ router.get("/conversations", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/conversations", requireAuth, requireSameOrigin, async (req, res) => {
+router.post("/conversations", requireAuth, requireApprovedAccount, requireSameOrigin, async (req, res) => {
   const characterId = req.body && req.body.characterId;
   if (!validUUID(characterId)) {
     return res.status(400).json({ error: "Identifiant de personnage invalide." });
@@ -240,7 +250,7 @@ router.get("/:conversationId/messages", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/:conversationId/messages", requireAuth, requireSameOrigin, async (req, res) => {
+router.post("/:conversationId/messages", requireAuth, requireApprovedAccount, requireSameOrigin, async (req, res) => {
   const { conversationId } = req.params;
   const message = req.body && req.body.message;
   const requestedLanguage = req.body && req.body.language;
@@ -299,7 +309,11 @@ router.post("/:conversationId/messages", requireAuth, requireSameOrigin, async (
       return res.status(429).json({
         error: quota.reason === "not_onboarded"
           ? "Termine ton inscription avant de discuter."
-          : "Ton quota de messages est épuisé.",
+          : quota.reason === "global_daily_limit"
+            ? "La capacité quotidienne de CHARIT.AI est atteinte. Réessaie demain."
+            : quota.reason === "account_pending"
+              ? "Ton inscription est en attente de validation par l’équipe CHARIT.AI."
+              : "Ton quota de messages est épuisé.",
         code: quota.reason,
         remaining: quota.remaining
       });
