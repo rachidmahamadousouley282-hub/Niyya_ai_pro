@@ -1514,19 +1514,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
           if (mode === "register") {
             const registration = await window.NiyyaAPI.registerAccount({ email: email.value, password: password.value });
-            if (registration.pendingApproval) {
-              status.textContent = registration.message || "Ta demande est enregistrée. Termine ton profil pour que l’équipe puisse l’examiner.";
-              submit.textContent = "Continuer vers mon profil";
-              submit.type = "button";
-              submit.disabled = false;
-              registerTab.disabled = true;
-              loginTab.disabled = true;
-              email.disabled = true;
-              password.disabled = true;
-              confirm.disabled = true;
-              submit.addEventListener("click", () => window.location.reload(), { once: true });
-              return;
-            }
+
           } else {
             await window.NiyyaAPI.login({ email: email.value, password: password.value });
           }
