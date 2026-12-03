@@ -21,7 +21,10 @@ router.get("/session", requireAuth, async (req, res) => {
       id: req.user.id,
       isGuest: req.user.isGuest === true,
       role: req.user.role,
-      email: req.user.email || null
+      email: req.user.email || null,
+      verificationStatus: req.user.verificationStatus || "none",
+      ageBand: req.user.ageBand || null,
+      pseudonym: req.user.pseudonym || null
     }
   });
 });
@@ -63,21 +66,37 @@ router.post("/register", requireAuth, requireSameOrigin, async (req, res) => {
   }
 
   try {
+    const capacityResult = await query(
+      "SELECT COALESCE((SELECT responses_used FROM public.ai_daily_response_usage WHERE usage_date = (clock_timestamp() AT TIME ZONE 'UTC')::date), 0) >= 10000 AS reached"
+    );
+    const waitingForCapacity = capacityResult.rows[0]?.reached === true;
     const passwordHash = await hashPassword(password);
     const result = await query(
       `UPDATE public.users
-       SET email = $2, password_hash = $3, is_guest = FALSE, updated_at = NOW()
+       SET email = $2,
+           password_hash = $3,
+           is_guest = FALSE,
+           verification_status = CASE WHEN $4::boolean THEN 'pending' ELSE verification_status END,
+           updated_at = NOW()
        WHERE id = $1 AND is_guest = TRUE AND email IS NULL
-       RETURNING id, email, is_guest`,
-      [req.user.id, email, passwordHash]
+       RETURNING id, email, is_guest, verification_status`,
+      [req.user.id, email, passwordHash, waitingForCapacity]
     );
     if (!result.rows.length) {
       return res.status(409).json({ error: "Ce compte invité ne peut plus être converti. Déconnecte-toi puis crée un nouveau compte." });
     }
     return res.status(201).json({
       success: true,
-      user: { id: result.rows[0].id, email: result.rows[0].email, isGuest: false },
-      message: "Compte créé. Tes conversations et tes favoris sont conservés."
+      user: {
+        id: result.rows[0].id,
+        email: result.rows[0].email,
+        isGuest: false,
+        verificationStatus: result.rows[0].verification_status || "none"
+      },
+      pendingApproval: waitingForCapacity,
+      message: waitingForCapacity
+        ? "La capacité quotidienne de CHARIT.AI est atteinte. Ta demande d'inscription est enregistrée. Termine ton profil ; l'équipe pourra ensuite examiner ta demande et t'envoyer un e-mail lorsque ton accès sera activé."
+        : "Compte créé. Tes conversations et tes favoris sont conservés."
     });
   } catch (error) {
     if (error.code === "23505") {
