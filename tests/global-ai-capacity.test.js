@@ -56,3 +56,13 @@ test("Pending accounts cannot browse characters, favorites, or saved conversatio
   assert.match(chat, /router\.get\("\/:conversationId\/messages", requireAuth, requireApprovedAccount/);
   assert.match(app, /Ton accès aux personnages sera disponible après validation/);
 });
+
+test("Rejected accounts cannot use the AI or receive rewarded-ad messages", () => {
+  assert.match(migration, /verification_status IN \('pending', 'rejected'\)/);
+  assert.match(chat, /\["pending", "rejected"\]/);
+  const characters = fs.readFileSync(path.join(root, "src/routes/characters.routes.js"), "utf8");
+  const favorites = fs.readFileSync(path.join(root, "src/routes/favorites.routes.js"), "utf8");
+  assert.match(characters, /\["pending", "rejected"\]/);
+  assert.match(favorites, /\["pending", "rejected"\]/);
+  assert.match(app, /Demande non acceptée/);
+});
