@@ -232,9 +232,11 @@ BEGIN
         RAISE EXCEPTION 'Utilisateur introuvable.';
     END IF;
 
-    IF v_u.verification_status = 'pending' THEN
+    IF v_u.verification_status IN ('pending', 'rejected') THEN
         RETURN QUERY SELECT FALSE, 0, 0,
-                            'account_pending'::TEXT;
+            CASE WHEN v_u.verification_status = 'rejected'
+                 THEN 'account_rejected'::TEXT
+                 ELSE 'account_pending'::TEXT END;
         RETURN;
     END IF;
 
