@@ -220,7 +220,7 @@ BEGIN
 
     v_today := (clock_timestamp() AT TIME ZONE 'UTC')::DATE;
 
-    SELECT onboarded_at, vip_until,
+    SELECT onboarded_at, vip_until, verification_status,
            daily_quota_date, daily_messages_used,
            daily_bonus_messages, rewarded_videos_today
     INTO v_u
@@ -230,6 +230,12 @@ BEGIN
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Utilisateur introuvable.';
+    END IF;
+
+    IF v_u.verification_status = 'pending' THEN
+        RETURN QUERY SELECT FALSE, 0, 0,
+                            'account_pending'::TEXT;
+        RETURN;
     END IF;
 
     IF v_u.onboarded_at IS NULL THEN
