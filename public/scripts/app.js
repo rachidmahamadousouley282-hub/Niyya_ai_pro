@@ -450,6 +450,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!badge) return;
     try {
       const data = await window.NiyyaAPI.getQuota();
+      const rewardedButton = document.getElementById("rewarded-ad-button");
+      if (rewardedButton?.dataset.initialized === "true") {
+        rewardedButton.hidden = data.tier === "vip" ||
+          Number(data.rewardedVideosRemaining || 0) <= 0 ||
+          Number(data.globalResponsesRemaining || 0) <= 0;
+      }
       const lang = window.NiyyaI18n?.getLanguage() || "fr";
       if (data.tier === "vip") {
         badge.textContent = lang === "en" ? "VIP · Extended access" :
@@ -2117,7 +2123,9 @@ function openCreateMenu() {
     if (!button || quota?.tier === "vip" || !window.CharitUnityAds?.isAvailable?.()) return;
     try {
       await window.CharitUnityAds.initialize(user);
-      button.hidden = false;
+      button.dataset.initialized = "true";
+      button.hidden = Number(quota?.rewardedVideosRemaining ?? 5) <= 0 ||
+        Number(quota?.globalResponsesRemaining ?? 10000) <= 0;
       if (button.dataset.bound === "true") return;
       button.dataset.bound = "true";
       button.addEventListener("click", async () => {
