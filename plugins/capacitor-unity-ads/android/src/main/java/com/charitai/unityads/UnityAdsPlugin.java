@@ -1,6 +1,5 @@
 package com.charitai.unityads;
 
-import android.app.Activity;
 import android.util.Log;
 
 import com.getcapacitor.JSObject;
@@ -8,11 +7,15 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import com.unity3d.ads.IUnityAdsInitializationListener;
-import com.unity3d.ads.IUnityAdsLoadListener;
-import com.unity3d.ads.IUnityAdsShowListener;
+import com.unity3d.ads.InitializationConfiguration;
+import com.unity3d.ads.InitializationListener;
+import com.unity3d.ads.LoadConfiguration;
+import com.unity3d.ads.RewardedAd;
+import com.unity3d.ads.RewardedShowListener;
+import com.unity3d.ads.ShowConfiguration;
+import com.unity3d.ads.ShowFinishState;
 import com.unity3d.ads.UnityAds;
-import com.unity3d.ads.UnityAdsShowOptions;
+import com.unity3d.ads.UnityAdsError;
 import com.unity3d.ads.metadata.PlayerMetaData;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -42,22 +45,26 @@ public class UnityAdsPlugin extends Plugin {
             return;
         }
 
-        UnityAds.initialize(getContext(), gameId.trim(), testMode, new IUnityAdsInitializationListener() {
-            @Override
-            public void onInitializationComplete() {
+        InitializationConfiguration configuration =
+            new InitializationConfiguration.Builder(gameId.trim())
+                .withContext(getContext())
+                .withTestMode(testMode)
+                .build();
+
+        InitializationListener listener = error -> {
+            if (error == null) {
                 if (nonBehavioral) UnityAds.setNonBehavioral(true);
                 JSObject result = new JSObject();
                 result.put("initialized", true);
                 result.put("testMode", testMode);
                 call.resolve(result);
+            } else {
+                Log.e(TAG, "Initialization failed: " + error.getMessage());
+                call.reject("Impossible d'initialiser Unity Ads : " + error.getMessage());
             }
+        };
 
-            @Override
-            public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
-                Log.e(TAG, "Initialization failed: " + error + " · " + message);
-                call.reject("Impossible d'initialiser Unity Ads : " + message);
-            }
-        });
+        UnityAds.initialize(configuration, listener);
     }
 
     @PluginMethod
@@ -90,48 +97,49 @@ public class UnityAdsPlugin extends Plugin {
             return;
         }
 
-        UnityAds.load(placement, new IUnityAdsLoadListener() {
-            @Override
-            public void onUnityAdsAdLoaded(String loadedPlacement) {
-                Activity activity = getActivity();
-                if (activity == null) {
-                    adInProgress.set(false);
-                    call.reject("Écran Android indisponible.");
-                    return;
-                }
-                activity.runOnUiThread(() ->
-                    UnityAds.show(activity, placement, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
-                        @Override
-                        public void onUnityAdsShowFailure(String failedPlacement, UnityAds.UnityAdsShowError error, String message) {
-                            adInProgress.set(false);
-                            Log.e(TAG, "Show failed: " + error + " · " + message);
-                            call.reject("La publicité n'a pas pu être affichée.");
-                        }
-
-                        @Override
-                        public void onUnityAdsShowStart(String shownPlacement) { }
-
-                        @Override
-                        public void onUnityAdsShowClick(String clickedPlacement) { }
-
-                        @Override
-                        public void onUnityAdsShowComplete(String completedPlacement, UnityAds.UnityAdsShowCompletionState state) {
-                            adInProgress.set(false);
-                            JSObject result = new JSObject();
-                            result.put("completed", state == UnityAds.UnityAdsShowCompletionState.COMPLETED);
-                            result.put("rewardPendingServerVerification", state == UnityAds.UnityAdsShowCompletionState.COMPLETED);
-                            call.resolve(result);
-                        }
-                    })
-                );
-            }
-
-            @Override
-            public void onUnityAdsFailedToLoad(String failedPlacement, UnityAds.UnityAdsLoadError error, String message) {
+        LoadConfiguration loadConfiguration = new LoadConfiguration.Builder(placement).build();
+        RewardedAd.load(loadConfiguration, (rewardedAd, loadError) -> {
+            if (rewardedAd == null) {
                 adInProgress.set(false);
-                Log.e(TAG, "Load failed: " + error + " · " + message);
+                String message = loadError == null ? "Aucune publicité disponible." : loadError.getMessage();
+                Log.e(TAG, "Rewarded ad load failed: " + message);
                 call.reject("Aucune publicité disponible pour le moment.");
+                return;
             }
+
+            AtomicBoolean rewardCallbackReceived = new AtomicBoolean(false);
+            ShowConfiguration showConfiguration = new ShowConfiguration.Builder().build();
+            rewardedAd.show(showConfiguration, new RewardedShowListener() {
+                @Override
+                public void onStarted(RewardedAd ad) { }
+
+                @Override
+                public void onClicked(RewardedAd ad) { }
+
+                @Override
+                public void onRewarded(RewardedAd ad) {
+                    // The app waits for Unity's signed server callback before granting messages.
+                    rewardCallbackReceived.set(true);
+                }
+
+                @Override
+                public void onCompleted(RewardedAd ad, ShowFinishState state) {
+                    adInProgress.set(false);
+                    boolean completed = state == ShowFinishState.COMPLETED && rewardCallbackReceived.get();
+                    JSObject result = new JSObject();
+                    result.put("completed", completed);
+                    result.put("rewardPendingServerVerification", completed);
+                    call.resolve(result);
+                }
+
+                @Override
+                public void onFailed(RewardedAd ad, UnityAdsError showError) {
+                    adInProgress.set(false);
+                    String message = showError == null ? "Unity Ads show failed." : showError.getMessage();
+                    Log.e(TAG, "Rewarded ad show failed: " + message);
+                    call.reject("La publicité n'a pas pu être affichée.");
+                }
+            });
         });
     }
 }
