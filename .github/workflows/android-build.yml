@@ -2,9 +2,6 @@ name: CHARIT.AI Android build
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - feat/charit-android-capacitor
   pull_request:
     branches:
       - niyya-v2
@@ -13,6 +10,8 @@ on:
       - "capacitor.config.ts"
       - "public/**"
       - ".github/workflows/android-build.yml"
+      - ".gitignore"
+      - "ANDROID_SETUP.md"
 
 permissions:
   contents: read
