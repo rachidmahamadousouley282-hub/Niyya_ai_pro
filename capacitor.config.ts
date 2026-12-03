@@ -5,9 +5,7 @@ const config: CapacitorConfig = {
   appName: "CHARIT.AI",
   webDir: "public",
   server: {
-    url: "https://charit-ai.onrender.com",
-    cleartext: false,
-    allowNavigation: ["charit-ai.onrender.com"]
+    androidScheme: "https"
   },
   plugins: {
     SplashScreen: {
