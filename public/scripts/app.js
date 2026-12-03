@@ -454,7 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (rewardedButton?.dataset.initialized === "true") {
         rewardedButton.hidden = data.tier === "vip" ||
           Number(data.rewardedVideosRemaining || 0) <= 0 ||
-          Number(data.globalResponsesRemaining || 0) <= 0;
+          Number(data.globalResponsesRemaining || 0) < 10;
       }
       const lang = window.NiyyaI18n?.getLanguage() || "fr";
       if (data.tier === "vip") {
@@ -2113,7 +2113,7 @@ function openCreateMenu() {
       await window.CharitUnityAds.initialize(user);
       button.dataset.initialized = "true";
       button.hidden = Number(quota?.rewardedVideosRemaining ?? 5) <= 0 ||
-        Number(quota?.globalResponsesRemaining ?? 10000) <= 0;
+        Number(quota?.globalResponsesRemaining ?? 10000) < 10;
       if (button.dataset.bound === "true") return;
       button.dataset.bound = "true";
       button.addEventListener("click", async () => {
