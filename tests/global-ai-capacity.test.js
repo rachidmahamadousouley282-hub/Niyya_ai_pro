@@ -38,7 +38,7 @@ test("The app displays a waiting state and requires the profile to be completed"
   assert.match(app, /showRegistrationPending/);
   assert.match(app, /registerAccount\(\{ email: email\.value, password: password\.value \}\)/);
   assert.match(app, /window\.location\.reload\(\)/);
-  assert.match(app, /verificationStatus === "pending"/);
+  assert.match(app, /\["pending", "rejected"\]\.includes\(session\.user\?\.verificationStatus\)/);
 });
 
 test("Pending accounts cannot receive rewarded-ad bonuses", () => {
