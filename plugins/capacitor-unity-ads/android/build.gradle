@@ -1,0 +1,16 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace "com.charitai.unityads"
+    compileSdkVersion rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+    }
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    implementation 'com.unity3d.ads:unity-ads:4.22.0'
+}
