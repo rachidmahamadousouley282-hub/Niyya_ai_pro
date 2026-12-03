@@ -318,8 +318,10 @@ GRANT SELECT ON public.ai_daily_response_usage TO niyya_app;
 
 REVOKE ALL ON FUNCTION public.consume_message_v2(UUID, UUID) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.refund_message_v2(UUID, UUID) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.grant_rewarded_video_v2(UUID, TEXT, TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.consume_message_v2(UUID, UUID) TO niyya_app;
 GRANT EXECUTE ON FUNCTION public.refund_message_v2(UUID, UUID) TO niyya_app;
+GRANT EXECUTE ON FUNCTION public.grant_rewarded_video_v2(UUID, TEXT, TEXT) TO niyya_app;
 
 INSERT INTO public.schema_migrations (version, description)
 SELECT '0036', 'Global daily AI response ceiling of 10,000'
