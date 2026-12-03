@@ -2204,6 +2204,16 @@ function openCreateMenu() {
 
     try {
       await accessReady;
+      const session = await window.NiyyaAPI.getSession().catch(() => null);
+      if (session?.user?.verificationStatus === "pending") {
+        grid.setAttribute("aria-busy", "false");
+        grid.replaceChildren(element(
+          "p",
+          "empty-state",
+          "Ton accès aux personnages sera disponible après validation de ton compte."
+        ));
+        return;
+      }
       const data = await window.NiyyaAPI.getCharacters();
       characters = Array.isArray(data.characters) ? data.characters : [];
       try {
