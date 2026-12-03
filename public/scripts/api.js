@@ -9,9 +9,75 @@
   // The website continues using its same-origin /api routes.
   const isNativeApp = window.Capacitor?.isNativePlatform?.() === true ||
     (location.protocol === "https:" && location.hostname === "localhost");
-  const API_BASE = isNativeApp
-    ? "https://charit-ai.onrender.com/api"
-    : "/api";
+  const API_ORIGIN = "https://charit-ai.onrender.com";
+  const API_BASE = isNativeApp ? `${API_ORIGIN}/api` : "/api";
+
+  // Keep older interface modules compatible: many of them call fetch("/api/…")
+  // directly instead of using NiyyaAPI. Redirect only those local API paths.
+  if (isNativeApp) {
+    const nativeFetch = window.fetch.bind(window);
+    const resolveApiUrl = value => {
+      const parsed = new URL(String(value), location.href);
+      if (parsed.origin === location.origin && parsed.pathname.startsWith("/api/")) {
+        return `${API_ORIGIN}${parsed.pathname}${parsed.search}${parsed.hash}`;
+      }
+      return parsed.href;
+    };
+
+    window.fetch = (input, init = {}) => {
+      const originalUrl = input instanceof Request ? input.url : String(input);
+      const targetUrl = resolveApiUrl(originalUrl);
+      const isApiRequest = targetUrl.startsWith(`${API_ORIGIN}/api/`);
+      const nextInit = { ...init };
+      if (isApiRequest && (!nextInit.credentials || nextInit.credentials === "same-origin")) {
+        nextInit.credentials = "include";
+      }
+      if (input instanceof Request) {
+        return nativeFetch(new Request(targetUrl, input), nextInit);
+      }
+      return nativeFetch(targetUrl, nextInit);
+    };
+
+    // Community streams use EventSource rather than fetch.
+    if (window.EventSource) {
+      const NativeEventSource = window.EventSource;
+      window.EventSource = function (url, options = {}) {
+        const targetUrl = resolveApiUrl(url);
+        const isApiRequest = targetUrl.startsWith(`${API_ORIGIN}/api/`);
+        return new NativeEventSource(targetUrl, {
+          ...options,
+          ...(isApiRequest ? { withCredentials: true } : {})
+        });
+      };
+      window.EventSource.prototype = NativeEventSource.prototype;
+    }
+
+    // Some screens display authenticated media using <img src="/api/…">.
+    const rewriteApiAssets = root => {
+      const elements = [];
+      if (root instanceof Element && root.matches("[src^='/api/']")) elements.push(root);
+      if (root.querySelectorAll) elements.push(...root.querySelectorAll("[src^='/api/']"));
+      for (const element of elements) {
+        const value = element.getAttribute("src");
+        if (!value || !value.startsWith("/api/")) continue;
+        if (element instanceof HTMLImageElement) element.crossOrigin = "use-credentials";
+        element.setAttribute("src", `${API_ORIGIN}${value}`);
+      }
+    };
+    rewriteApiAssets(document);
+    const assetObserver = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === "attributes") rewriteApiAssets(record.target);
+        for (const node of record.addedNodes || []) rewriteApiAssets(node);
+      }
+    });
+    assetObserver.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["src"]
+    });
+  }
 
   async function request(endpoint, options = {}) {
     const config = {
