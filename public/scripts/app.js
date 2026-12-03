@@ -1507,7 +1507,20 @@ document.addEventListener("DOMContentLoaded", () => {
         status.textContent = mode === "register" ? "Création du compte…" : "Connexion…";
         try {
           if (mode === "register") {
-            await window.NiyyaAPI.registerAccount({ email: email.value, password: password.value });
+            const registration = await window.NiyyaAPI.registerAccount({ email: email.value, password: password.value });
+            if (registration.pendingApproval) {
+              status.textContent = registration.message || "Ta demande est enregistrée. Termine ton profil pour que l’équipe puisse l’examiner.";
+              submit.textContent = "Continuer vers mon profil";
+              submit.type = "button";
+              submit.disabled = false;
+              registerTab.disabled = true;
+              loginTab.disabled = true;
+              email.disabled = true;
+              password.disabled = true;
+              confirm.disabled = true;
+              submit.addEventListener("click", () => window.location.reload(), { once: true });
+              return;
+            }
           } else {
             await window.NiyyaAPI.login({ email: email.value, password: password.value });
           }
@@ -2076,8 +2089,78 @@ function openCreateMenu() {
     }
   });
 
+  function showRegistrationPending(emailAddress) {
+    document.querySelector(".account-pending-modal")?.remove();
+    const modal = element("div", "niyya-modal account-modal account-pending-modal");
+    const panel = element("section", "modal-panel account-panel");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", "account-pending-title");
+    const heading = element("div", "account-heading");
+    heading.append(element("span", "eyebrow", "CHARIT.AI · INSCRIPTION"));
+    const title = element("h2", "", "Ta demande est en attente");
+    title.id = "account-pending-title";
+    heading.append(title);
+    const copy = element("p", "account-intro",
+      "La capacité quotidienne de l’intelligence artificielle est atteinte. Ton compte ne peut pas encore discuter avec les personnages. L’équipe CHARIT.AI examinera ton profil et t’enverra un e-mail lorsque ton accès sera activé.");
+    const email = element("p", "account-email", emailAddress || "Adresse e-mail enregistrée");
+    const close = element("button", "account-secondary", "Retourner à l’accueil");
+    close.type = "button";
+    close.addEventListener("click", () => modal.remove());
+    panel.append(heading, copy, email, close);
+    modal.append(panel);
+    document.body.append(modal);
+  }
+
+  async function initializeRewardedAds(user, quota) {
+    const button = document.getElementById("rewarded-ad-button");
+    if (!button || quota?.tier === "vip" || !window.CharitUnityAds?.isAvailable?.()) return;
+    try {
+      await window.CharitUnityAds.initialize(user);
+      button.hidden = false;
+      if (button.dataset.bound === "true") return;
+      button.dataset.bound = "true";
+      button.addEventListener("click", async () => {
+        if (button.disabled) return;
+        button.disabled = true;
+        const originalLabel = "Regarder une pub · +10";
+        button.textContent = "Chargement de la publicité…";
+        try {
+          const before = await window.NiyyaAPI.getQuota();
+          const outcome = await window.CharitUnityAds.showRewarded(user.id);
+          if (!outcome?.completed) {
+            showToast("La publicité n’a pas été terminée. Aucun message bonus n’a été ajouté.");
+            return;
+          }
+          button.textContent = "Vérification de la récompense…";
+          let granted = false;
+          for (let attempt = 0; attempt < 6; attempt += 1) {
+            await new Promise(resolve => window.setTimeout(resolve, 2000));
+            const latest = await window.NiyyaAPI.getQuota();
+            if (Number(latest.bonusMessages || 0) > Number(before.bonusMessages || 0)) {
+              granted = true;
+              break;
+            }
+          }
+          await refreshQuota();
+          showToast(granted
+            ? "10 messages bonus ont été ajoutés à ton compte."
+            : "Publicité terminée. La récompense attend encore la confirmation sécurisée de Unity Ads.");
+        } catch (error) {
+          showToast(error.message || "Publicité indisponible pour le moment.");
+        } finally {
+          button.disabled = false;
+          button.textContent = originalLabel;
+        }
+      });
+    } catch (error) {
+      button.hidden = true;
+      console.warn("Unity Ads indisponible :", error.message);
+    }
+  }
+
   // Les nouveaux visiteurs doivent créer un compte avant d'utiliser CHARIT.AI.
-  // Les comptes existants gardent leur connexion et ne repassent pas par l'inscription.
+  // Les comptes en attente peuvent terminer leur profil, mais pas démarrer de conversation.
   async function initializeAccess() {
     await ensureGuest();
     const session = await window.NiyyaAPI.getSession();
@@ -2088,7 +2171,14 @@ function openCreateMenu() {
     const quota = await window.NiyyaAPI.getQuota();
     if (!quota.onboarded && window.NiyyaOnboarding?.open) {
       window.NiyyaOnboarding.open({ required: true, onComplete: () => window.location.reload() });
+      return;
     }
+    if (session.user?.verificationStatus === "pending") {
+      showRegistrationPending(session.user.email);
+      await refreshQuota();
+      return;
+    }
+    await initializeRewardedAds(session.user, quota);
     await refreshQuota();
   }
   const accessReady = initializeAccess().catch(error => {
