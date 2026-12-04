@@ -16,7 +16,8 @@
     "android:assets": "node scripts/generate-android-assets.mjs",
     "ios:add": "cap add ios",
     "ios:sync": "cap sync ios",
-    "ios:open": "cap open ios"
+    "ios:open": "cap open ios",
+    "android:register-plugins": "node scripts/register-android-unity-plugin.js"
   },
   "dependencies": {
     "express": "^4.18.2",
