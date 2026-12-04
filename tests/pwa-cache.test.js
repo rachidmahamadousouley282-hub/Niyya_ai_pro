@@ -139,13 +139,13 @@ test("Explorer offers a working reset when search or category filters return no 
 });
 
 
-test("Typing a discovery search filters the category row without moving the discovery section", () => {
+test("Typing a discovery search hides only the category filter below the search field", () => {
   const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
   const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
-  assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
+  assert.match(app, /document\.getElementById\("character-categories"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.ok(html.includes("app.js?v=public-ui-i18n-v5-badges"));
+  assert.ok(html.includes("app.js?v=character-filter-placement-v1-20261204"));
 });
 
 
@@ -188,10 +188,12 @@ test("Character loading and retry messages are translated in all supported langu
   }
 });
 
-test("Search hides only the category filters and leaves discovery directly below the hero", () => {
+test("Search hides only the category filters and keeps them inside the discovery view", () => {
   const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
-  assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
-  assert.doesNotMatch(app, /homeHero\.after\(discoverSection\)/);
+  const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
+  assert.match(app, /document\.getElementById\("character-categories"\)/);
+  assert.match(app, /categorySection\.hidden = searching/);
+  assert.match(html, /id="character-search"[\s\S]*id="character-categories"[\s\S]*id="character-grid"/);
 });
 
 test("World trend rankings use recent database activity and separate official characters", () => {
