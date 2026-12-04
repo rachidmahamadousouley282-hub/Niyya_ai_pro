@@ -92,3 +92,11 @@ test("does not flag a complete short answer as truncated", () => {
   const result = inspectGeneratedOutput("That sounds good. Let's do it.", { language: "en" });
   assert.ok(!result.reasons.includes("truncated_output"));
 });
+
+
+test("detects a full reply repeated from a recent assistant turn", () => {
+  const previous = "Je t'écoute attentivement. Raconte-moi ce qui s'est passé aujourd'hui et nous verrons ensemble.";
+  const result = inspectGeneratedOutput(previous, { language: "fr", recentReplies: [previous] });
+  assert.ok(result.reasons.includes("repeated_reply"));
+  assert.equal(result.shouldRetry, true);
+});
