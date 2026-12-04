@@ -11,7 +11,9 @@ router.get("/", requireAuth, async (req, res) => {
     const result = await query(
       `SELECT onboarded_at, adult_confirmed_at, terms_accepted_at, age_band, vip_until, daily_quota_date,
               daily_messages_used, daily_bonus_messages,
-              rewarded_videos_today, rewarded_videos_day
+              rewarded_videos_today, rewarded_videos_day,
+              COALESCE((SELECT responses_used FROM public.ai_daily_response_usage
+                        WHERE usage_date = (clock_timestamp() AT TIME ZONE 'UTC')::date), 0) AS global_responses_used
        FROM public.users
        WHERE id = $1
        LIMIT 1`,
@@ -44,6 +46,9 @@ router.get("/", requireAuth, async (req, res) => {
       bonusMessages: bonus,
       rewardedVideosToday: videos,
       rewardedVideosRemaining: Math.max(5 - videos, 0),
+      globalDailyLimit: 10000,
+      globalResponsesUsed: Number(user.global_responses_used || 0),
+      globalResponsesRemaining: Math.max(10000 - Number(user.global_responses_used || 0), 0),
       vipUntil: user.vip_until || null
     });
   } catch (error) {

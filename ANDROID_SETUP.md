@@ -53,6 +53,39 @@ The GitHub Actions workflow builds a debug APK for the open Android pull request
 - Complete age-appropriate experience, privacy, consent, moderation, and store-policy reviews.
 - Prepare a signed Android App Bundle (AAB) with a protected release key before Play distribution.
 
-## Advertising status
+## Unity Ads rewarded videos (Android)
 
-Unity Ads is **not integrated**. A Unity Game ID alone does not enable ads. Before adding rewarded ads, implement and test the native SDK and server-verified reward callbacks. Never grant credits from a client-side button alone. Audience and age settings must accurately reflect the actual audience, and privacy requirements must be reviewed before release.
+The feature branch adds a native Unity Ads Android bridge using SDK **4.22.0**. The rewarded placement is configured in test mode:
+
+- Android Game ID: `800484890`
+- Rewarded Ad Unit ID: `e76a17e4-0673-4d65-babb-bf58aacba5cc`
+- Dashboard label: `BP_Rewarded_Android`
+- Test mode: enabled in the app code
+- Reward: the existing server-side quota function grants 10 messages per verified completed ad, up to 5 ads per user per UTC day.
+
+The website does not show Unity Ads; this integration is Android-native only.
+
+**Reward security:** the Android completion callback never grants messages by itself. The app sends the user's ID as Unity's server ID, and the backend grants the reward only after a signed Unity server-to-server callback has been verified. Unity S2S callbacks are not enabled by default: the publisher must request activation from Unity Ads Support and receive its callback signing secret. Configure that secret on Render as `UNITYADS_S2S_SECRET`. The callback endpoint is:
+
+```
+https://charit-ai.onrender.com/api/ads/unity/s2s
+```
+
+Do not switch test mode off until the callback is enabled, the signature has been verified in a real test, and the ad placement is approved for the app's audience.
+
+The app flags under-18 profiles as non-behavioral. A complete consent-management flow for regions and privacy frameworks requiring opt-in or opt-out is not yet implemented. Keep test mode enabled until the applicable privacy rules, Unity audience settings, app-store disclosures, and consent requirements have been reviewed and implemented.
+
+## Account approval email
+
+When the global AI ceiling is reached, new account registrations are marked `pending`. The member must finish the normal profile onboarding; the existing Dashboard > Profils à examiner queue then shows the email and lets an admin approve or reject the account. Pending accounts cannot start or send AI conversations.
+
+To send the approval email automatically, configure these Render environment variables with a verified sender:
+
+- `RESEND_API_KEY`
+- `RESEND_FROM_EMAIL`
+
+If they are missing, the dashboard still approves the account but reports that the email was not sent.
+
+## Global AI capacity
+
+Migration `0036_global_ai_daily_limit.sql` adds an atomic platform-wide limit of **10,000 AI responses per UTC day**. It counts free and VIP responses; failed generations release their reservation. Apply this migration to Neon before deploying the application changes. The limit resets automatically at 00:00 UTC.

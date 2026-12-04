@@ -40,6 +40,19 @@ function requireSameOrigin(req, res, next) {
   return next();
 }
 
+function requireApprovedAccount(req, res, next) {
+  if (["pending", "rejected"].includes(req.user?.verificationStatus)) {
+    const rejected = req.user.verificationStatus === "rejected";
+    return res.status(403).json({
+      error: rejected
+        ? "Ta demande d’accès à CHARIT.AI n’a pas été acceptée."
+        : "Ton inscription est en attente de validation par l’équipe CHARIT.AI.",
+      code: rejected ? "account_rejected" : "account_pending"
+    });
+  }
+  return next();
+}
+
 function isMissingQuotaMigration(error) {
   return error && (
     error.code === "42883" ||
@@ -47,7 +60,7 @@ function isMissingQuotaMigration(error) {
   );
 }
 
-router.get("/conversations", requireAuth, async (req, res) => {
+router.get("/conversations", requireAuth, requireApprovedAccount, async (req, res) => {
   try {
     const result = await query(
       `WITH ranked AS (
@@ -76,7 +89,7 @@ router.get("/conversations", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/conversations", requireAuth, requireSameOrigin, async (req, res) => {
+router.post("/conversations", requireAuth, requireApprovedAccount, requireSameOrigin, async (req, res) => {
   const characterId = req.body && req.body.characterId;
   if (!validUUID(characterId)) {
     return res.status(400).json({ error: "Identifiant de personnage invalide." });
@@ -210,7 +223,7 @@ router.post("/conversations", requireAuth, requireSameOrigin, async (req, res) =
   }
 });
 
-router.get("/:conversationId/messages", requireAuth, async (req, res) => {
+router.get("/:conversationId/messages", requireAuth, requireApprovedAccount, async (req, res) => {
   const { conversationId } = req.params;
   if (!validUUID(conversationId)) {
     return res.status(400).json({ error: "Identifiant de conversation invalide." });
@@ -240,14 +253,17 @@ router.get("/:conversationId/messages", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/:conversationId/messages", requireAuth, requireSameOrigin, async (req, res) => {
+router.post("/:conversationId/messages", requireAuth, requireApprovedAccount, requireSameOrigin, async (req, res) => {
   const { conversationId } = req.params;
   const message = req.body && req.body.message;
+  const { resolveConversationLanguage } = require("../services/conversation-language.service");
   const requestedLanguage = req.body && req.body.language;
   const supportedLanguages = ["fr", "en", "es", "ar", "de", "pt"];
-  const responseLanguage = supportedLanguages.includes(requestedLanguage)
+  const interfaceLanguage = supportedLanguages.includes(requestedLanguage)
     ? requestedLanguage
     : "fr";
+  // Honor a language switch immediately, even when the interface itself uses another language.
+  let responseLanguage = resolveConversationLanguage(message, [], interfaceLanguage);
 
   if (!validUUID(conversationId)) {
     return res.status(400).json({ error: "Identifiant de conversation invalide." });
@@ -292,6 +308,8 @@ router.post("/:conversationId/messages", requireAuth, requireSameOrigin, async (
       [conversationId]
     );
     const history = historyResult.rows.reverse();
+    // Keep the latest explicit language choice for the rest of this conversation.
+    responseLanguage = resolveConversationLanguage(message, history, interfaceLanguage);
 
     requestId = crypto.randomUUID();
     const quota = await quotaService.consumeMessage(req.user.id, requestId);
@@ -299,7 +317,11 @@ router.post("/:conversationId/messages", requireAuth, requireSameOrigin, async (
       return res.status(429).json({
         error: quota.reason === "not_onboarded"
           ? "Termine ton inscription avant de discuter."
-          : "Ton quota de messages est épuisé.",
+          : quota.reason === "global_daily_limit"
+            ? "La capacité quotidienne de CHARIT.AI est atteinte. Réessaie demain."
+            : quota.reason === "account_pending"
+              ? "Ton inscription est en attente de validation par l’équipe CHARIT.AI."
+              : "Ton quota de messages est épuisé.",
         code: quota.reason,
         remaining: quota.remaining
       });

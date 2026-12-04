@@ -64,6 +64,19 @@ function cleanList(value, maxItems, maxLength, field) {
   return unique;
 }
 
+function requireNotPending(req, res, next) {
+  if (["pending", "rejected"].includes(req.user?.verificationStatus)) {
+    const rejected = req.user.verificationStatus === "rejected";
+    return res.status(403).json({
+      error: rejected
+        ? "Ta demande d’accès à CHARIT.AI n’a pas été acceptée."
+        : "Ton inscription est en attente de validation par l’équipe CHARIT.AI.",
+      code: rejected ? "account_rejected" : "account_pending"
+    });
+  }
+  return next();
+}
+
 function requireSameOrigin(req, res, next) {
   const origin = req.get("origin");
   const host = req.get("host");
@@ -130,7 +143,7 @@ function ownCharacter(character) {
 }
 
 // GET /api/characters — personnages publics et système.
-router.get("/", async (req, res) => {
+router.get("/", optionalAuth, requireNotPending, async (req, res) => {
   try {
     const limit = parsePagination(req.query.limit, 20, 50);
     const offset = parsePagination(req.query.offset, 0, 10000);
@@ -174,7 +187,7 @@ router.get("/", async (req, res) => {
 });
 
 // GET /api/characters/mine — brouillons et créations de l'utilisateur.
-router.get("/mine", requireAuth, async (req, res) => {
+router.get("/mine", requireAuth, requireNotPending, async (req, res) => {
   try {
     const result = await query(
       `SELECT c.id, c.name, c.tagline, c.short_bio, c.backstory, c.personality_prompt,
@@ -196,7 +209,7 @@ router.get("/mine", requireAuth, async (req, res) => {
 });
 
 // GET /api/characters/submission-status — quota personnel sur 24 heures.
-router.get("/submission-status",requireAuth,async(req,res)=>{
+router.get("/submission-status",requireAuth,requireNotPending,async(req,res)=>{
   try{
     const result=await query(`SELECT COUNT(*)::integer AS used,MIN(submitted_at)+INTERVAL '24 hours' AS retry_at
       FROM public.character_submission_events WHERE user_id=$1 AND submitted_at>=NOW()-INTERVAL '24 hours'`,[req.user.id]);
@@ -207,7 +220,7 @@ router.get("/submission-status",requireAuth,async(req,res)=>{
 
 
 // POST /api/characters — crée un brouillon privé.
-router.post("/", requireAuth, requireSameOrigin, async (req, res) => {
+router.post("/", requireAuth, requireNotPending, requireSameOrigin, async (req, res) => {
   try {
     if (!await requireCreatorDraftAccess(req.user.id)) {
       return res.status(403).json({
@@ -257,7 +270,7 @@ router.post("/", requireAuth, requireSameOrigin, async (req, res) => {
 });
 
 // PATCH /api/characters/:characterId — modifie un brouillon privé ou refusé.
-router.patch("/:characterId", requireAuth, requireSameOrigin, async (req, res) => {
+router.patch("/:characterId", requireAuth, requireNotPending, requireSameOrigin, async (req, res) => {
   const { characterId } = req.params;
   if (!UUID_REGEX.test(characterId)) {
     return res.status(400).json({ error: "Identifiant de personnage invalide." });
@@ -365,7 +378,7 @@ router.patch("/:characterId", requireAuth, requireSameOrigin, async (req, res) =
 });
 
 // POST /api/characters/:characterId/submit — demande une validation avant publication.
-router.post("/:characterId/submit", requireAuth, requireSameOrigin, async (req, res) => {
+router.post("/:characterId/submit", requireAuth, requireNotPending, requireSameOrigin, async (req, res) => {
   const { characterId } = req.params;
   if (!UUID_REGEX.test(characterId)) return res.status(400).json({ error: "Identifiant de personnage invalide." });
   try {
@@ -627,7 +640,7 @@ router.patch("/:characterId/moderation", requireAuth, requireTeamPermission("cha
 });
 
 // POST /api/characters/:characterId/view — comptabilise une consultation unique par utilisateur et par jour.
-router.post("/:characterId/view", requireAuth, requireSameOrigin, async (req, res) => {
+router.post("/:characterId/view", requireAuth, requireNotPending, requireSameOrigin, async (req, res) => {
   const { characterId } = req.params;
   if (!UUID_REGEX.test(characterId)) {
     return res.status(400).json({ error: "Identifiant de personnage invalide." });
@@ -663,7 +676,7 @@ router.post("/:characterId/view", requireAuth, requireSameOrigin, async (req, re
 });
 
 // GET /api/characters/trending — classement multi-signal sur les 7 derniers jours.
-router.get("/trending",async(req,res)=>{
+router.get("/trending",optionalAuth,requireNotPending,async(req,res)=>{
   try{
     const result=await query(
       `WITH eligible AS (
@@ -754,7 +767,7 @@ router.get("/trending",async(req,res)=>{
 });
 
 // DELETE /api/characters/:characterId — suppression logique d'un personnage créé par l'utilisateur.
-router.delete("/:characterId", requireAuth, requireSameOrigin, async (req, res) => {
+router.delete("/:characterId", requireAuth, requireNotPending, requireSameOrigin, async (req, res) => {
   try {
     const { characterId } = req.params;
     if (!UUID_REGEX.test(characterId)) return res.status(400).json({ error: "Identifiant de personnage invalide." });
@@ -788,7 +801,7 @@ router.delete("/:characterId", requireAuth, requireSameOrigin, async (req, res) 
   }
 });
 // GET /api/characters/:characterId — fiche publique ou personnage appartenant à l'utilisateur.
-router.get("/:characterId", optionalAuth, async (req, res) => {
+router.get("/:characterId", optionalAuth, requireNotPending, async (req, res) => {
   try {
     const { characterId } = req.params;
     if (!UUID_REGEX.test(characterId)) return res.status(400).json({ error: "Identifiant de personnage invalide." });

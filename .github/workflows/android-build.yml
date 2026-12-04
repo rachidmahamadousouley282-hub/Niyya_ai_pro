@@ -12,6 +12,11 @@ on:
       - ".github/workflows/android-build.yml"
       - ".gitignore"
       - "ANDROID_SETUP.md"
+      - "plugins/**"
+      - "src/routes/ads.routes.js"
+      - "src/services/email.service.js"
+      - "database/migrations/**"
+      - "tests/**"
 
 permissions:
   contents: read
@@ -31,6 +36,9 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Run application tests
+        run: npm test
 
       - name: Create branded Android icon and splash assets
         run: npm run android:assets

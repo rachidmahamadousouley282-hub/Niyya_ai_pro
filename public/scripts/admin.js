@@ -824,7 +824,9 @@
             });
             const payload = await result.json().catch(() => ({}));
             if (!result.ok) throw new Error(payload.error || "Impossible d’enregistrer cette décision.");
-            feedback.textContent = decision === "approved" ? "Profil validé." : "Profil refusé.";
+            feedback.textContent = decision === "approved"
+              ? (payload.emailSent ? "Profil validé. E-mail de confirmation envoyé." : "Profil validé, mais l’e-mail n’a pas été envoyé. Vérifie la configuration du service e-mail.")
+              : "Profil refusé.";
             await loadRegistrationQueue();
           } catch (error) {
             feedback.textContent = error.message || "Erreur de validation.";

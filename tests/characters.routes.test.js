@@ -23,7 +23,7 @@ const profileLayer = router.stack.find(layer =>
 );
 assert.ok(profileLayer, "La route de fiche personnage doit exister");
 
-const [optionalAuth, profileHandler] = profileLayer.route.stack.map(layer => layer.handle);
+const [optionalAuth, requireNotPending, profileHandler] = profileLayer.route.stack.map(layer => layer.handle);
 const CHARACTER_ID = "123e4567-e89b-42d3-a456-426614174000";
 
 function createResponse() {
@@ -61,6 +61,7 @@ test("Un visiteur anonyme peut consulter une fiche publique", async () => {
 
   await optionalAuth(req, res, () => { nextCalled = true; });
   assert.equal(nextCalled, true);
+  await requireNotPending(req, res, () => { nextCalled = true; });
   await profileHandler(req, res);
 
   assert.equal(res.statusCode, 200);
@@ -80,6 +81,7 @@ test("Un visiteur anonyme ne peut pas consulter un brouillon privé", async () =
   const res = createResponse();
 
   await optionalAuth(req, res, () => {});
+  await requireNotPending(req, res, () => {});
   await profileHandler(req, res);
 
   assert.equal(res.statusCode, 404);
@@ -106,6 +108,7 @@ test("Le propriétaire authentifié transmet son propre identifiant à la vérif
   };
   const res = createResponse();
 
+  await requireNotPending(req, res, () => {});
   await profileHandler(req, res);
 
   assert.equal(res.statusCode, 200);
@@ -122,6 +125,7 @@ test("Un identifiant de personnage invalide est refusé avant toute requête SQL
   };
   const res = createResponse();
 
+  await requireNotPending(req, res, () => {});
   await profileHandler(req, res);
 
   assert.equal(res.statusCode, 400);
@@ -134,7 +138,7 @@ test("La route de modification des brouillons existe et est protégée", () => {
     item.route && item.route.path === "/:characterId" && item.route.methods.patch
   );
   assert.ok(layer, "La route PATCH /:characterId doit exister");
-  assert.equal(layer.route.stack.length, 3, "La modification doit passer par authentification et contrôle d'origine");
+  assert.equal(layer.route.stack.length, 4, "La modification doit passer par authentification, contrôle de statut et contrôle d'origine");
 });
 
 
@@ -197,4 +201,21 @@ test("L'approbation utilise des statuts SQL littéraux et rend le personnage pub
   assert.match(decisionQuery.sql, /moderator_user_id/);
   assert.match(decisionQuery.sql, /00000000-0000-4000-8000-000000000015/);
   assert.deepEqual(decisionQuery.params, [CHARACTER_ID, "admin-id"]);
+});
+
+test("Un compte en attente ne peut pas consulter une fiche personnage", async () => {
+  queryResult = { rows: [] };
+  lastQuery = null;
+  const req = {
+    headers: {},
+    params: { characterId: CHARACTER_ID },
+    user: { id: "pending-user", verificationStatus: "pending" }
+  };
+  const res = createResponse();
+  let nextCalled = false;
+  await requireNotPending(req, res, () => { nextCalled = true; });
+  assert.equal(nextCalled, false);
+  assert.equal(res.statusCode, 403);
+  assert.equal(res.body.code, "account_pending");
+  assert.equal(lastQuery, null);
 });

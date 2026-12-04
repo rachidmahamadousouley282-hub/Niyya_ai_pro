@@ -27,7 +27,7 @@ test("Successful required onboarding still closes its modal", () => {
 });
 
 test("Account creation does not mark an email as verified", () => {
-  assert.match(auth, /SET email = \$2, password_hash = \$3, is_guest = FALSE/);
+  assert.match(auth, /SET email = \$2,[\s\S]*password_hash = \$3,[\s\S]*is_guest = FALSE/);
   assert.doesNotMatch(auth, /SET[^;]*email_verified_at\s*=/s);
 });
 

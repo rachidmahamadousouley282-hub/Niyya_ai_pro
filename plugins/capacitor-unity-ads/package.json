@@ -1,0 +1,11 @@
+{
+  "name": "@charitai/capacitor-unity-ads",
+  "version": "1.0.0",
+  "description": "Native Android Unity Ads bridge for CHARIT.AI",
+  "main": "src/index.js",
+  "capacitor": {
+    "android": {
+      "src": "android"
+    }
+  }
+}

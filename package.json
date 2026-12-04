@@ -28,7 +28,8 @@
     "@capacitor/core": "^7.4.3",
     "@capacitor/android": "^7.4.3",
     "@capacitor/splash-screen": "^7.0.2",
-    "@capacitor/ios": "^7.4.3"
+    "@capacitor/ios": "^7.4.3",
+    "@charitai/capacitor-unity-ads": "file:plugins/capacitor-unity-ads"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
