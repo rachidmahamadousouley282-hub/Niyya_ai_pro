@@ -31,7 +31,7 @@ test("New registrations are queued when the daily AI ceiling has been reached", 
 test("Pending accounts cannot start or send AI conversations", () => {
   assert.match(chat, /function requireApprovedAccount/);
   assert.match(chat, /requireAuth, requireApprovedAccount/);
-  assert.match(migration, /verification_status = 'pending'/);
+  assert.match(migration, /verification_status IN \('pending', 'rejected'\)/);
 });
 
 test("The app displays a waiting state and requires the profile to be completed", () => {
