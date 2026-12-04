@@ -176,3 +176,15 @@ test("La création refuse un univers inconnu", async () => {
   assert.equal(res.body.code, "invalid_universe");
   assert.equal(recordedQueries.length, 1);
 });
+
+test("Le moteur charge la clé d'univers du personnage", async () => {
+  const characterEngine = require("../src/engines/character.engine");
+  queryQueue = [{ rows: [{ ...savedCharacter(), universe_key: "football" }] }];
+  recordedQueries = [];
+  const character = await characterEngine.getCharacterForConversation({
+    characterId: CHARACTER_ID,
+    userId: OWNER_ID
+  });
+  assert.equal(character.universe_key, "football");
+  assert.match(recordedQueries[0].sql, /universe_key/);
+});
