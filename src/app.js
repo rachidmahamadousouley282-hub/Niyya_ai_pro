@@ -20,6 +20,7 @@ const analyticsRoutes = require("./routes/analytics.routes");
 const teamRoutes = require("./routes/team.routes");
 const adsRoutes = require("./routes/ads.routes");
 const providerEngine = require("./engines/provider.engine");
+const { getUnityAdsHealth } = require("./engines/ads-health.engine");
 
 const app = express();
 
@@ -117,6 +118,15 @@ app.get("/api/health", (req, res) => {
 });
 
 // Exposes operational status only. Never returns provider credentials.
+app.get("/api/health/ads", (req, res) => {
+  const ads = getUnityAdsHealth(process.env.UNITYADS_S2S_SECRET);
+  return res.status(ads.secretConfigured ? 200 : 503).json({
+    status: ads.status,
+    application: "CHARIT.AI V2",
+    ads
+  });
+});
+
 app.get("/api/health/ai", (req, res) => {
   try {
     const provider = providerEngine.getProviderStatus();
