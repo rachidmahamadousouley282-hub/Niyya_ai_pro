@@ -18,12 +18,11 @@ let isShuttingDown = false;
 async function startServer() {
   try {
     const databaseStatus = await testConnection();
-    const activeProvider = String(process.env.AI_PROVIDER || providerEngine.DEFAULT_PROVIDER).trim().toLowerCase();
-    const providerStatus = providerEngine.getAvailableProviders().find(item => item.name === activeProvider);
+    const providerStatus = providerEngine.getProviderStatus();
     await startCommunityEvents();
 
     console.log(`Connexion à Neon réussie. Dernière migration : ${databaseStatus.latest_migration || "inconnue"}.`);
-    console.log(`Fournisseur IA : ${providerStatus ? providerStatus.name : "inconnu"} · configuré : ${Boolean(providerStatus && providerStatus.configured)}.`);
+    console.log(`Fournisseur IA : ${providerStatus.provider} · configuré : ${providerStatus.configured} · prêt : ${providerStatus.ready} · mode : ${providerStatus.mode}.`);
 
     server = app.listen(PORT, () => {
       console.log(`CHARIT.AI AI V2 fonctionne sur le port ${PORT}.`);
