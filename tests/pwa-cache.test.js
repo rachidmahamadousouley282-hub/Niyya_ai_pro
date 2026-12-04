@@ -216,7 +216,7 @@ test("Character and trends navigation use separate standalone views", () => {
   const community = fs.readFileSync(path.join(root, "public/scripts/community.js"), "utf8");
   assert.match(community, /showStandaloneView\("characters"\)/);
   assert.match(community, /showStandaloneView\("trending"\)/);
-  assert.match(community, /new Set\(\["discover", "character-categories", "creator-studio"\]\)/);
+  assert.match(community, /new Set\(\["discover", "creator-studio"\]\)/);
   assert.match(community, /Array\.from\(main\.children\)\.forEach\(section => \{ section\.hidden = false; \}\)/);
 });
 
