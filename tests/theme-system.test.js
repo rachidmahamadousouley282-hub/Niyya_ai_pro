@@ -35,6 +35,8 @@ test("The light palette covers the main app, chat, navigation, forms, community 
     'html[data-theme="light"] .chat-message.assistant','html[data-theme="light"] .chat-message.user',
     'html[data-theme="light"] .chat-composer','html[data-theme="light"] .community-post',
     'html[data-theme="light"] .community-composer','html[data-theme="light"] .niyya-modal .modal-panel',
+    'html[data-theme="light"] .niyya-account-page','html[data-theme="light"] .niyya-messages-page',
+    'html[data-theme="light"] .community-profile-view','html[data-theme="light"] .niyya-profile-activity-card',
     'html[data-theme="light"] input'
   ]) assert.ok(themeCss.includes(selector),"Missing light-mode coverage: "+selector);
   assert.match(themeCss,/color-scheme:light/);
