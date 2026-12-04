@@ -861,11 +861,9 @@ document.addEventListener("DOMContentLoaded", () => {
   window.setInterval(refreshNotificationBadge, 60000);
 
   const homeHero = document.querySelector(".home-hero");
-  const categorySection = document.querySelector(".category-list")?.closest(".section");
   searchInput.addEventListener("input", () => {
     const searching = Boolean(searchInput.value.trim());
     homeHero?.classList.toggle("is-searching", searching);
-    if (categorySection) categorySection.hidden = searching;
     renderCharacters();
   });
 
