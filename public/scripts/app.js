@@ -3,6 +3,22 @@
 ================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
+  const THEME_STORAGE_KEY = "charitai-theme";
+  function applyAppearance(theme, persist = true) {
+    const selected = theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = selected;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", selected === "light" ? "#f5f7fb" : "#050505");
+    if (persist) {
+      try { localStorage.setItem(THEME_STORAGE_KEY, selected); } catch {}
+    }
+    document.querySelectorAll("[data-theme-choice]").forEach(button => {
+      const active = button.dataset.themeChoice === selected;
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+  let savedAppearance = "dark";
+  try { savedAppearance = localStorage.getItem(THEME_STORAGE_KEY) || "dark"; } catch {}
+  applyAppearance(savedAppearance, false);
   const searchInput = document.getElementById("character-search");
   const grid = document.getElementById("character-grid");
 
@@ -1377,6 +1393,34 @@ document.addEventListener("DOMContentLoaded", () => {
       const session = await window.NiyyaAPI.getSession();
       const user = session.user || {};
       content.replaceChildren();
+
+      const uiLanguage = window.NiyyaI18n?.getLanguage() || "en";
+      const appearancePanel = element("section", "account-appearance-settings");
+      const appearanceTitle = uiLanguage === "fr" ? "Apparence" : "Appearance";
+      const appearanceDescription = uiLanguage === "fr"
+        ? "Choisis le thème de CHARIT.AI. Ton choix sera conservé sur cet appareil."
+        : "Choose the CHARIT.AI theme. Your choice will be saved on this device.";
+      appearancePanel.append(
+        element("h3", "", appearanceTitle),
+        element("p", "account-note", appearanceDescription)
+      );
+      const appearanceChoices = element("div", "appearance-choices");
+      appearanceChoices.setAttribute("role", "group");
+      appearanceChoices.setAttribute("aria-label", appearanceTitle);
+      [
+        ["dark", uiLanguage === "fr" ? "Sombre" : "Dark"],
+        ["light", uiLanguage === "fr" ? "Clair" : "Light"]
+      ].forEach(([theme, label]) => {
+        const choice = element("button", "appearance-choice", label);
+        choice.type = "button";
+        choice.dataset.themeChoice = theme;
+        choice.addEventListener("click", () => applyAppearance(theme));
+        appearanceChoices.append(choice);
+      });
+      appearancePanel.append(appearanceChoices);
+      content.append(appearancePanel);
+      applyAppearance(document.documentElement.dataset.theme || "dark", false);
+
       if (!user.isGuest && user.email) {
         content.append(
           element("p", "account-success", "Ton compte est enregistré et synchronisable sur tes autres appareils."),
