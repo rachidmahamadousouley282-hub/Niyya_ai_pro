@@ -8,6 +8,7 @@ const characterEngine = require("./character.engine");
 const emotionEngine = require("./emotion.engine");
 const memoryEngine = require("./memory.engine");
 const safetyEngine = require("./safety.engine");
+const { analyzeTurn } = require("./turn-analyzer.engine");
 
 const MAX_HISTORY = 30;
 const MAX_MESSAGE_LENGTH = 12000;
@@ -107,6 +108,7 @@ async function processMessage({
   const emotionGuidance = emotionEngine.getResponseGuidance(
     detectedEmotion.emotion
   );
+  const turnAnalysis = analyzeTurn({ message, history: safeHistory });
 
   let memories = [];
 
@@ -163,7 +165,8 @@ async function processMessage({
     ],
     language,
     ageBand,
-    responseLength: account.response_length || "normal"
+    responseLength: account.response_length || "normal",
+    turnType: turnAnalysis.act
   });
 
   if (!reply || typeof reply.reply !== "string" || !reply.reply.trim()) {
@@ -184,6 +187,7 @@ async function processMessage({
     reply: finalReply,
     characterId: character.id,
     emotion: detectedEmotion.emotion,
+    turnType: turnAnalysis.act,
     provider: reply.provider,
     model: reply.model,
     usage: reply.usage || null
