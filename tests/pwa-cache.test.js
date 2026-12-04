@@ -236,7 +236,7 @@ test("Public shell language catalogue covers six languages and keeps private pag
   assert.match(i18n, /translateText/);
   assert.match(i18n, /document\.documentElement\.dir = current === "ar" \? "rtl" : "ltr"/);
   assert.match(html, /i18n\.js\?v=public-i18n-v3-20261201/);
-  assert.match(html, /app\.js\?v=public-ui-i18n-v5-badges/);
+  assert.match(html, /app\.js\?v=character-filter-placement-v1-20261204/);
 });
 
 test("The public support page follows the saved language while private workspaces stay French-only", () => {
