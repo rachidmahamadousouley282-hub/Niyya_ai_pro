@@ -146,6 +146,7 @@ async function processMessage({
       character.personality_prompt,
       `État émotionnel du message : ${detectedEmotion.emotion}.`,
       emotionGuidance,
+      turnAnalysis.guidance,
       memoryContext
         ? `Souvenirs pertinents à prendre en compte :\n${memoryContext}`
         : ""
