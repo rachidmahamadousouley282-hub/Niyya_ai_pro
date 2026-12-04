@@ -161,3 +161,129 @@ html[data-theme="light"] select:focus-visible { outline-color:#bd1f36!important;
     animation-duration:.01ms!important;animation-iteration-count:1!important;
   }
 }
+
+/* Full-screen destinations and secondary panels also follow the selected palette. */
+html[data-theme="light"] .community-page,
+html[data-theme="light"] .community-profile-view,
+html[data-theme="light"] .niyya-account-page,
+html[data-theme="light"] .niyya-messages-page,
+html[data-theme="light"] .creator-fullscreen-modal,
+html[data-theme="light"] .chat-fullscreen-modal {
+  background:#f4f5f8!important;color:#20232a!important;
+}
+html[data-theme="light"] .niyya-account-page .niyya-profile-panel,
+html[data-theme="light"] .niyya-account-page .niyya-profile-header,
+html[data-theme="light"] .niyya-messages-page .modal-panel,
+html[data-theme="light"] .creator-fullscreen-modal .creator-panel {
+  background:#f4f5f8!important;color:#20232a!important;border-color:var(--theme-border)!important;
+}
+html[data-theme="light"] .niyya-account-page .niyya-profile-menu-item,
+html[data-theme="light"] .niyya-account-page .niyya-profile-stat,
+html[data-theme="light"] .niyya-account-page .niyya-profile-stats>div,
+html[data-theme="light"] .niyya-profile-activity-card,
+html[data-theme="light"] .niyya-profile-character-card,
+html[data-theme="light"] .niyya-create-choice,
+html[data-theme="light"] .community-profile-view .community-profile-hero,
+html[data-theme="light"] .community-profile-view .community-profile-stats,
+html[data-theme="light"] .community-profile-view .community-profile-controls,
+html[data-theme="light"] .community-profile-view .community-profile-posts {
+  background:#fff!important;color:#303640!important;border-color:var(--theme-border)!important;
+}
+html[data-theme="light"] .niyya-account-page .niyya-profile-header h2,
+html[data-theme="light"] .niyya-account-page .niyya-profile-section-title,
+html[data-theme="light"] .niyya-profile-activity-section h4,
+html[data-theme="light"] .niyya-profile-character-copy strong,
+html[data-theme="light"] .niyya-create-choice-copy strong,
+html[data-theme="light"] .community-profile-view h2,
+html[data-theme="light"] .community-profile-view h3 {
+  color:#20232a!important;
+}
+html[data-theme="light"] .niyya-account-page .niyya-profile-bio,
+html[data-theme="light"] .niyya-profile-activity-meta,
+html[data-theme="light"] .niyya-profile-post-body,
+html[data-theme="light"] .niyya-profile-activity-note,
+html[data-theme="light"] .niyya-profile-activity-empty,
+html[data-theme="light"] .niyya-profile-character-copy small,
+html[data-theme="light"] .niyya-create-choice-copy small,
+html[data-theme="light"] .niyya-create-choice-arrow {
+  color:#68707d!important;
+}
+html[data-theme="light"] .niyya-account-page .niyya-profile-header {
+  border-color:var(--theme-border)!important;
+}
+html[data-theme="light"] .niyya-account-page .niyya-profile-avatar {
+  background:#fbeaec!important;color:#bd1f36!important;border-color:rgba(197,31,55,.18)!important;
+}
+html[data-theme="light"] .niyya-profile-character-actions button {
+  background:#f0f2f5!important;color:#303640!important;border:1px solid var(--theme-border)!important;
+}
+html[data-theme="light"] .community-page .community-tabs {
+  background:rgba(255,255,255,.96)!important;border-color:var(--theme-border)!important;
+  backdrop-filter:blur(16px);
+}
+html[data-theme="light"] .community-page .community-heading {
+  border-color:var(--theme-border)!important;
+}
+html[data-theme="light"] .community-page .community-heading h2,
+html[data-theme="light"] .community-page .community-composer h3,
+html[data-theme="light"] .community-page .community-section-title,
+html[data-theme="light"] .community-page .community-profile-card h3,
+html[data-theme="light"] .community-profile-view .community-profile-info h3 {
+  color:#20232a!important;
+}
+html[data-theme="light"] .community-page .community-heading .chat-subtitle,
+html[data-theme="light"] .community-page .community-muted,
+html[data-theme="light"] .community-page .community-date,
+html[data-theme="light"] .community-page .community-profile-info p,
+html[data-theme="light"] .community-page .community-author-copy small {
+  color:#68707d!important;
+}
+html[data-theme="light"] .community-page .community-composer,
+html[data-theme="light"] .community-page .community-post,
+html[data-theme="light"] .community-page .community-profile-view,
+html[data-theme="light"] .community-page .community-empty,
+html[data-theme="light"] .community-page .community-notification,
+html[data-theme="light"] .community-profile-view .community-profile-card,
+html[data-theme="light"] .community-profile-view .community-post {
+  background:#fff!important;color:#303640!important;border-color:var(--theme-border)!important;
+}
+html[data-theme="light"] .community-page .community-tab,
+html[data-theme="light"] .community-page .community-secondary,
+html[data-theme="light"] .community-page .community-action,
+html[data-theme="light"] .community-page .community-page-close,
+html[data-theme="light"] .community-profile-view .community-profile-controls button {
+  background:#f0f2f5!important;color:#303640!important;border-color:var(--theme-border)!important;
+}
+html[data-theme="light"] .community-page .community-tab.active,
+html[data-theme="light"] .community-profile-view .community-profile-controls button.active {
+  background:var(--theme-accent-soft)!important;color:#bd1f36!important;border-color:rgba(197,31,55,.3)!important;
+}
+html[data-theme="light"] .community-page .community-post-body,
+html[data-theme="light"] .community-page .community-comment-row p,
+html[data-theme="light"] .community-page .community-comment-row strong,
+html[data-theme="light"] .community-page .community-author-copy strong,
+html[data-theme="light"] .community-page .community-member-details strong,
+html[data-theme="light"] .community-profile-view .community-post-body {
+  color:#303640!important;
+}
+html[data-theme="light"] .community-page .community-comment,
+html[data-theme="light"] .community-page .community-comment-row,
+html[data-theme="light"] .community-page .community-search-result,
+html[data-theme="light"] .community-page .community-profile-stats span {
+  background:#f0f2f5!important;color:#303640!important;border-color:var(--theme-border)!important;
+}
+html[data-theme="light"] .community-page .community-upload-icon,
+html[data-theme="light"] .community-page .community-official-mark {
+  background:#fbeaec!important;color:#bd1f36!important;
+}
+html[data-theme="light"] .niyya-vip-plan,
+html[data-theme="light"] .niyya-vip-featured {
+  background:#fff!important;color:#303640!important;border-color:var(--theme-border)!important;
+}
+html[data-theme="light"] .niyya-vip-plan h3,
+html[data-theme="light"] .niyya-vip-plan p,
+html[data-theme="light"] .niyya-vip-note,
+html[data-theme="light"] .niyya-vip-price { color:#48515e!important; }
+html[data-theme="light"] .community-character-announcement {
+  background:#fff!important;color:#303640!important;border-color:var(--theme-border)!important;
+}
