@@ -44,7 +44,7 @@ async function listDiscoverableCharacters({
     SELECT *
     FROM (
       SELECT
-        c.id, c.slug, c.name, c.tagline, c.avatar_url,
+        c.id, c.slug, c.universe_key, c.name, c.tagline, c.avatar_url,
         c.short_bio, c.backstory, c.profile_i18n, c.personality_traits,
         c.greeting, c.category, c.tags,
         'CHARIT.AI'::varchar AS creator_pseudonym,
@@ -56,7 +56,7 @@ async function listDiscoverableCharacters({
       UNION ALL
 
       SELECT
-        c.id, c.slug, c.name, c.tagline,
+        c.id, c.slug, c.universe_key, c.name, c.tagline,
         CASE WHEN c.avatar_status = 'approved' THEN c.avatar_url ELSE NULL END AS avatar_url,
         c.short_bio, c.backstory, c.profile_i18n, c.personality_traits,
         c.greeting, c.category, c.tags,
@@ -103,6 +103,7 @@ async function getCharacterForConversation({
       c.owner_user_id,
       c.is_system,
       c.slug,
+      c.universe_key,
       c.name,
       c.tagline,
       c.personality_prompt,
@@ -160,6 +161,7 @@ async function getCharacterForOwner({
     SELECT
       id,
       owner_user_id,
+      universe_key,
       name,
       tagline,
       personality_prompt,

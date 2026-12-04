@@ -6,13 +6,14 @@ const { requireAuth, optionalAuth } = require("../middleware/auth.middleware");
 const safetyEngine = require("../engines/safety.engine");
 const { publishCommunityEvent } = require("../services/community-events.service");
 const { requireTeamPermission } = require("../middleware/team-permissions.middleware");
+const { isSupportedUniverse } = require("../universes/registry");
 
 const router = express.Router();
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CATEGORIES = new Set(["original", "anime", "fantasy", "mystery", "comedy", "friendship", "adventure", "science-fiction"]);
 
 const PUBLIC_CHARACTER_FIELDS = [
-  "id", "slug", "name", "tagline", "avatar_url", "short_bio", "view_count", "like_count",
+  "id", "slug", "universe_key", "name", "tagline", "avatar_url", "short_bio", "view_count", "like_count",
   "backstory", "profile_i18n", "personality_traits", "greeting",
   "category", "tags", "creator_pseudonym", "published_at", "created_at", "message_count"
 ];
@@ -119,6 +120,7 @@ async function requireCreatorDraftAccess(userId) {
 function ownCharacter(character) {
   return {
     id: character.id,
+    universe_key: character.universe_key || "characters",
     name: character.name,
     tagline: character.tagline,
     short_bio: character.short_bio,
@@ -152,7 +154,7 @@ router.get("/", optionalAuth, requireNotPending, async (req, res) => {
     }
     const result = await query(
       `SELECT * FROM (
-         SELECT c.id, c.slug, c.name, c.tagline, c.avatar_url, c.short_bio,
+         SELECT c.id, c.slug, c.universe_key, c.name, c.tagline, c.avatar_url, c.short_bio,
                 (SELECT COUNT(*)::bigint FROM public.character_view_events v WHERE v.character_id = c.id) AS view_count,
                 (SELECT COUNT(*)::bigint FROM public.user_favorite_characters f WHERE f.character_id = c.id) AS like_count,
                 (SELECT COUNT(*)::bigint FROM public.conversations cv JOIN public.messages m ON m.conversation_id=cv.id AND m.role='user' WHERE cv.character_id=c.id) AS message_count,
@@ -162,7 +164,7 @@ router.get("/", optionalAuth, requireNotPending, async (req, res) => {
          FROM public.characters c
          WHERE c.is_system = TRUE AND c.status = 'active'
          UNION ALL
-         SELECT c.id, c.slug, c.name, c.tagline,
+         SELECT c.id, c.slug, c.universe_key, c.name, c.tagline,
                 CASE WHEN c.avatar_status = 'approved' THEN c.avatar_url ELSE NULL END AS avatar_url,
                 c.short_bio,
                 (SELECT COUNT(*)::bigint FROM public.character_view_events v WHERE v.character_id = c.id) AS view_count,
@@ -190,7 +192,7 @@ router.get("/", optionalAuth, requireNotPending, async (req, res) => {
 router.get("/mine", requireAuth, requireNotPending, async (req, res) => {
   try {
     const result = await query(
-      `SELECT c.id, c.name, c.tagline, c.short_bio, c.backstory, c.personality_prompt,
+      `SELECT c.id, c.universe_key, c.name, c.tagline, c.short_bio, c.backstory, c.personality_prompt,
               c.scenario, c.greeting, c.category, c.personality_traits, c.tags, c.avatar_url,
               c.visibility, c.publication_status, c.moderation_reason, c.deletion_status, c.deletion_requested_at, c.deletion_decision_reason, c.created_at, c.updated_at,
               (SELECT COUNT(*)::bigint FROM public.conversations cv
@@ -229,6 +231,10 @@ router.post("/", requireAuth, requireNotPending, requireSameOrigin, async (req, 
       });
     }
     const body = req.body || {};
+    const universeKey = body.universeKey === undefined ? "characters" : body.universeKey;
+    if (!isSupportedUniverse(universeKey)) {
+      return res.status(400).json({ error: "Univers invalide.", code: "invalid_universe" });
+    }
     const name = cleanText(body.name, 40, "nom", 2);
     const tagline = cleanText(body.tagline, 100, "description courte", 3);
     const shortBio = cleanText(body.shortBio, 500, "présentation", 10);
@@ -245,15 +251,15 @@ router.post("/", requireAuth, requireNotPending, requireSameOrigin, async (req, 
       `INSERT INTO public.characters
         (owner_user_id, is_system, name, tagline, personality_prompt, scenario,
          visibility, publication_status, avatar_status, avatar_url, short_bio, backstory,
-         personality_traits, greeting, category, tags, profile_i18n)
+         personality_traits, greeting, category, tags, profile_i18n, universe_key)
        VALUES ($1, FALSE, $2, $3, $4, $5, 'private', 'none',
                CASE WHEN $12::text IS NULL THEN 'none' ELSE 'pending' END, $12,
-               $6, $7, $8::text[], $9, $10, $11::text[], '{}'::jsonb)
-       RETURNING id, name, tagline, short_bio, backstory, personality_prompt,
+               $6, $7, $8::text[], $9, $10, $11::text[], '{}'::jsonb, $13)
+       RETURNING id, universe_key, name, tagline, short_bio, backstory, personality_prompt,
                  scenario, greeting, category, personality_traits, tags, avatar_url,
                  visibility, publication_status, created_at, updated_at`,
       [req.user.id, name, tagline, personalityPrompt, scenario, shortBio,
-       backstory, traits, greeting, category, tags, avatarData]
+       backstory, traits, greeting, category, tags, avatarData, universeKey]
     );
     return res.status(201).json({
       success: true,
@@ -680,7 +686,7 @@ router.get("/trending",optionalAuth,requireNotPending,async(req,res)=>{
   try{
     const result=await query(
       `WITH eligible AS (
-        SELECT c.id,c.slug,c.name,c.tagline,
+        SELECT c.id,c.slug,c.universe_key,c.name,c.tagline,
           CASE WHEN c.is_system OR c.avatar_status='approved' THEN c.avatar_url ELSE NULL END AS avatar_url,
           c.short_bio,c.category,c.tags,c.is_system,c.published_at,
           CASE WHEN c.is_system THEN 'CHARIT.AI'::varchar ELSE u.pseudonym END AS creator_pseudonym
@@ -806,7 +812,7 @@ router.get("/:characterId", optionalAuth, requireNotPending, async (req, res) =>
     const { characterId } = req.params;
     if (!UUID_REGEX.test(characterId)) return res.status(400).json({ error: "Identifiant de personnage invalide." });
     const result = await query(
-      `SELECT c.id, c.slug, c.name, c.tagline,
+      `SELECT c.id, c.slug, c.universe_key, c.name, c.tagline,
               CASE WHEN c.is_system OR c.avatar_status = 'approved' THEN c.avatar_url ELSE NULL END AS avatar_url,
               c.short_bio,
               (SELECT COUNT(*)::bigint FROM public.character_view_events v WHERE v.character_id = c.id) AS view_count,

@@ -92,6 +92,7 @@ test("La création enregistre réellement un brouillon privé et renvoie son ide
   assert.equal(res.body.character.visibility, "private");
   assert.equal(res.body.character.publication_status, "none");
   assert.equal(recordedQueries[1].params[11], "data:image/jpeg;base64,QUJD");
+  assert.equal(recordedQueries[1].params[12], "characters");
   assert.match(recordedQueries[1].sql, /avatar_url/);
   assert.equal(res.body.canSubmit, false, "Un compte mineur ne reçoit pas le droit de publier");
   assert.match(recordedQueries[1].sql, /INSERT INTO public\.characters/);
@@ -133,4 +134,57 @@ test("L'accès à un brouillon privé dépend du propriétaire et non de sa visi
   assert.equal(character, null);
   assert.deepEqual(recordedQueries[0].params, [CHARACTER_ID, "another-user-id"]);
   assert.match(recordedQueries[0].sql, /visibility = 'public'[\s\S]*publication_status = 'approved'[\s\S]*owner_user_id = \$2/);
+});
+
+test("La création accepte un univers pris en charge", async () => {
+  queryQueue = [
+    { rows: [{ onboarded_at: new Date(), terms_accepted_at: new Date(), pseudonym: "Membre", age_band: "16_17" }] },
+    { rows: [{ ...savedCharacter(), universe_key: "football" }] },
+    { rows: [{ onboarded_at: new Date(), adult_confirmed_at: null, terms_accepted_at: new Date(), pseudonym: "Membre" }] }
+  ];
+  recordedQueries = [];
+  const req = {
+    user: { id: OWNER_ID, role: "user" },
+    body: { ...validCharacterPayload(), universeKey: "football" },
+    get(name) {
+      return ({ origin: "https://niyya.example", host: "niyya.example", "sec-fetch-site": "same-origin" })[name.toLowerCase()];
+    }
+  };
+  const res = response();
+  await createHandler(req, res);
+  assert.equal(res.statusCode, 201);
+  assert.equal(recordedQueries[1].params[12], "football");
+  assert.match(recordedQueries[1].sql, /universe_key/);
+  assert.equal(res.body.character.universe_key, "football");
+});
+
+test("La création refuse un univers inconnu", async () => {
+  queryQueue = [
+    { rows: [{ onboarded_at: new Date(), terms_accepted_at: new Date(), pseudonym: "Membre", age_band: "16_17" }] }
+  ];
+  recordedQueries = [];
+  const req = {
+    user: { id: OWNER_ID, role: "user" },
+    body: { ...validCharacterPayload(), universeKey: "unknown-universe" },
+    get(name) {
+      return ({ origin: "https://niyya.example", host: "niyya.example", "sec-fetch-site": "same-origin" })[name.toLowerCase()];
+    }
+  };
+  const res = response();
+  await createHandler(req, res);
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.code, "invalid_universe");
+  assert.equal(recordedQueries.length, 1);
+});
+
+test("Le moteur charge la clé d'univers du personnage", async () => {
+  const characterEngine = require("../src/engines/character.engine");
+  queryQueue = [{ rows: [{ ...savedCharacter(), universe_key: "football" }] }];
+  recordedQueries = [];
+  const character = await characterEngine.getCharacterForConversation({
+    characterId: CHARACTER_ID,
+    userId: OWNER_ID
+  });
+  assert.equal(character.universe_key, "football");
+  assert.match(recordedQueries[0].sql, /universe_key/);
 });
