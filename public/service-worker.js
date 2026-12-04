@@ -7,7 +7,7 @@ const SHELL_URLS = [
   "/offline.html",
   "/manifest.webmanifest",
   "/icons/charit-ai-icon.svg",
-  "/styles/main.css?v=niyya-workspace-nav-v3-20261129",
+  "/styles/main.css?v=rewarded-chat-prompt-v1-20261204",
   "/styles/components.css?v=niyya-workspace-nav-v3-20261129",
   "/styles/responsive.css?v=responsive-safe-area-v1-20261127",
   "/scripts/i18n.js?v=public-i18n-v3-20261201",
