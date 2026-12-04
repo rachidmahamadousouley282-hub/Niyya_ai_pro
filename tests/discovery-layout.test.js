@@ -1,24 +1,28 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+"use strict";
 
-const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
-const assets = readFileSync(new URL("../scripts/generate-android-assets.mjs", import.meta.url), "utf8");
-const app = readFileSync(new URL("../public/scripts/app.js", import.meta.url), "utf8");
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 
-test("CHARIT.AI loading screen uses the horizontal logo at full opacity", () => {
+const root = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
+const assets = fs.readFileSync(path.join(root, "scripts/generate-android-assets.mjs"), "utf8");
+const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
+
+test("CHARIT.AI loading screen keeps the horizontal logo fully opaque", () => {
   assert.match(html, /background-image: url\("\/images\/charit-ai-logo\.svg"\)/);
   assert.match(html, /opacity: 1;\s*animation: charitLogoSettle/);
   assert.match(html, /0%, 100% \{ opacity: 1; transform: scale\(\.985\); \}/);
   assert.doesNotMatch(html, /charitLogoPulse|opacity: \.72/);
 });
 
-test("Android splash uses the horizontal CHARIT.AI logo, not the C launcher icon", () => {
+test("Android splash uses the horizontal CHARIT.AI logo instead of the launcher icon", () => {
   assert.match(assets, /readFile\("public\/images\/charit-ai-logo\.svg"\)/);
   assert.match(assets, /resize\(760, 760, \{ fit: "contain" \}\)/);
 });
 
-test("character categories are placed directly after search and remain visible while searching", () => {
+test("character categories appear immediately below search and stay visible during filtering", () => {
   const search = html.indexOf('id="character-search"');
   const categories = html.indexOf('id="character-categories"');
   const grid = html.indexOf('id="character-grid"');
