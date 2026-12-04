@@ -71,3 +71,24 @@ test("detects an opening repeated from recent assistant turns", () => {
   );
   assert.ok(result.reasons.includes("repeated_opening"));
 });
+
+test("detects a response cut off after an unfinished English connector", () => {
+  const result = inspectGeneratedOutput(
+    "The plan has three steps. First, we define the goal and gather the required information. Then we compare the options and",
+    { language: "en" }
+  );
+  assert.ok(result.reasons.includes("truncated_output"));
+});
+
+test("detects a response cut off after an unfinished French connector", () => {
+  const result = inspectGeneratedOutput(
+    "Nous avons déjà défini le projet et identifié les premières étapes. La prochaine chose à faire est de",
+    { language: "fr" }
+  );
+  assert.ok(result.reasons.includes("truncated_output"));
+});
+
+test("does not flag a complete short answer as truncated", () => {
+  const result = inspectGeneratedOutput("That sounds good. Let's do it.", { language: "en" });
+  assert.ok(!result.reasons.includes("truncated_output"));
+});
