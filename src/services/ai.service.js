@@ -564,7 +564,7 @@ async function generateConversationSummary({
 async function generateReply({
   character,
   history = [],
-  language = "fr",
+  language = "en",
   ageBand = "unknown",
   responseLength = "normal",
   turnType = "sharing"

@@ -45,3 +45,30 @@ test("classifies conversation closure and surprise", () => {
 test("uses a safe default token budget for unknown turn types", () => {
   assert.equal(getCompletionTokenBudget("unknown"), 220);
 });
+
+test("uses English guidance by default for the English-first product", () => {
+  const result = analyzeTurn({ message: "Thanks!" });
+  assert.equal(result.act, "ack");
+  assert.match(result.guidance, /^Turn type:/);
+  assert.match(result.guidance, /briefly/);
+});
+
+test("keeps French guidance when the conversation language is French", () => {
+  const result = analyzeTurn({ message: "Merci !", language: "fr" });
+  assert.equal(result.act, "ack");
+  assert.match(result.guidance, /^Type de tour/);
+});
+
+test("recognizes common English closure and topic-change messages", () => {
+  assert.equal(analyzeTurn({ message: "That's all for now." }).act, "closure");
+  assert.equal(analyzeTurn({ message: "By the way, let's talk about football." }).act, "topic_change");
+});
+
+test("recognizes English explicit memory requests", () => {
+  assert.equal(analyzeTurn({ message: "Please remember this preference." }).act, "memory_command");
+});
+
+test("does not misclassify ordinary English questions as surprise", () => {
+  assert.equal(analyzeTurn({ message: "What happened yesterday?" }).act, "question");
+  assert.equal(analyzeTurn({ message: "Wow, that is amazing!" }).act, "surprise");
+});
