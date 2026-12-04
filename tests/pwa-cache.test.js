@@ -40,8 +40,8 @@ test("The create publication option uses a pencil icon", () => {
 });
 
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v14"/);
-  assert.ok(html.includes("/scripts/app.js?v=public-ui-i18n-v5-badges"));
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v15"/);
+  assert.ok(html.includes("/scripts/app.js?v=character-filter-placement-v1-20261204"));
   assert.ok(html.includes("/scripts/community.js?v=community-i18n-v4"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
 });
