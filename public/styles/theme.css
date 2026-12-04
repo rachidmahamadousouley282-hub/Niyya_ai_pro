@@ -1,0 +1,200 @@
+/* CHARIT.AI appearance system — dark remains the default. */
+:root {
+  color-scheme: dark;
+  --appearance-bg: #050505;
+  --appearance-surface: #101010;
+  --appearance-surface-raised: #171717;
+  --appearance-text: #f5f5f5;
+  --appearance-muted: #a1a1a1;
+  --appearance-border: rgba(255,255,255,.11);
+  --appearance-accent: #8bc7ff;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-light: #edf1f7;
+  --text: #202633;
+  --muted: #657084;
+  --border: rgba(31,45,68,.14);
+  --appearance-bg: #f5f7fb;
+  --appearance-surface: #ffffff;
+  --appearance-surface-raised: #edf1f7;
+  --appearance-text: #202633;
+  --appearance-muted: #657084;
+  --appearance-border: rgba(31,45,68,.14);
+  --appearance-accent: #2469a6;
+}
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background: var(--appearance-bg) !important;
+  color: var(--appearance-text) !important;
+}
+html[data-theme="light"] body { background-image: none !important; }
+html[data-theme="light"] .app-shell,
+html[data-theme="light"] main { background: transparent !important; color: var(--appearance-text) !important; }
+html[data-theme="light"] .topbar,
+html[data-theme="light"] .bottom-nav,
+html[data-theme="light"] .header-actions .icon-button,
+html[data-theme="light"] .header-actions .profile-button,
+html[data-theme="light"] .header-actions .vip-header-button {
+  background: rgba(255,255,255,.96) !important;
+  color: var(--appearance-text) !important;
+  border-color: var(--appearance-border) !important;
+  box-shadow: 0 4px 18px rgba(31,45,68,.05);
+}
+html[data-theme="light"] .bottom-nav .nav-item { color: #657084 !important; }
+html[data-theme="light"] .bottom-nav .nav-item.selected,
+html[data-theme="light"] .bottom-nav .nav-item.selected .nav-icon,
+html[data-theme="light"] .brand-ai,
+html[data-theme="light"] .hero h1 span,
+html[data-theme="light"] .section-heading > a,
+html[data-theme="light"] .text-link-button,
+html[data-theme="light"] .eyebrow { color: var(--appearance-accent) !important; }
+html[data-theme="light"] .brand-icon { background: #2469a6 !important; color: #fff !important; }
+html[data-theme="light"] .hero h1,
+html[data-theme="light"] .section-heading h2,
+html[data-theme="light"] .character-info h3,
+html[data-theme="light"] .creator-banner h2,
+html[data-theme="light"] .niyya-profile-header h2,
+html[data-theme="light"] .account-heading h2,
+html[data-theme="light"] .history-heading h2 { color: var(--appearance-text) !important; }
+html[data-theme="light"] .hero > p,
+html[data-theme="light"] .character-info p,
+html[data-theme="light"] .character-tag,
+html[data-theme="light"] .chat-status,
+html[data-theme="light"] .account-note,
+html[data-theme="light"] .account-label,
+html[data-theme="light"] .niyya-profile-activity-note { color: var(--appearance-muted) !important; }
+html[data-theme="light"] .search-box,
+html[data-theme="light"] .search-box input,
+html[data-theme="light"] .category,
+html[data-theme="light"] .character-card,
+html[data-theme="light"] .creator-banner,
+html[data-theme="light"] .icon-button,
+html[data-theme="light"] .history-row,
+html[data-theme="light"] .history-item,
+html[data-theme="light"] .account-memory-settings,
+html[data-theme="light"] .account-appearance-settings,
+html[data-theme="light"] .account-form,
+html[data-theme="light"] .niyya-vip-panel,
+html[data-theme="light"] .niyya-vip-plan {
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  border-color: var(--appearance-border) !important;
+}
+html[data-theme="light"] .category.active,
+html[data-theme="light"] .category:hover {
+  background: #e7f1fb !important;
+  color: #1d5f98 !important;
+  border-color: rgba(36,105,166,.32) !important;
+}
+html[data-theme="light"] .character-art,
+html[data-theme="light"] .character-symbol { background-color: #e8edf4; }
+html[data-theme="light"] .niyya-modal .modal-panel,
+html[data-theme="light"] .modal-panel,
+html[data-theme="light"] .account-panel,
+html[data-theme="light"] .niyya-profile-panel,
+html[data-theme="light"] .niyya-messages-panel {
+  background: #fff !important;
+  color: var(--appearance-text) !important;
+  border-color: var(--appearance-border) !important;
+}
+html[data-theme="light"] .niyya-account-page,
+html[data-theme="light"] .niyya-messages-page,
+html[data-theme="light"] .niyya-modal,
+html[data-theme="light"] .account-modal {
+  background: rgba(245,247,251,.98) !important;
+  color: var(--appearance-text) !important;
+}
+html[data-theme="light"] .chat-fullscreen-panel,
+html[data-theme="light"] .chat-header,
+html[data-theme="light"] .chat-input-area,
+html[data-theme="light"] .chat-input,
+html[data-theme="light"] .chat-messages,
+html[data-theme="light"] .profile-section,
+html[data-theme="light"] .profile-greeting,
+html[data-theme="light"] .community-composer,
+html[data-theme="light"] .community-post,
+html[data-theme="light"] .community-profile-card,
+html[data-theme="light"] .community-comment,
+html[data-theme="light"] .community-textarea,
+html[data-theme="light"] .community-input,
+html[data-theme="light"] .community-comment-input,
+html[data-theme="light"] .account-input,
+html[data-theme="light"] .language-select {
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+  border-color: var(--appearance-border) !important;
+}
+html[data-theme="light"] .chat-message.assistant,
+html[data-theme="light"] .community-comment,
+html[data-theme="light"] .profile-section,
+html[data-theme="light"] .profile-greeting { color: var(--appearance-text) !important; }
+html[data-theme="light"] .chat-message p,
+html[data-theme="light"] .profile-section p,
+html[data-theme="light"] .profile-greeting p,
+html[data-theme="light"] .community-post-body,
+html[data-theme="light"] .community-comment p,
+html[data-theme="light"] .account-content,
+html[data-theme="light"] .account-field,
+html[data-theme="light"] .account-memory-settings,
+html[data-theme="light"] .account-appearance-settings { color: var(--appearance-text) !important; }
+html[data-theme="light"] input,
+html[data-theme="light"] textarea,
+html[data-theme="light"] select { color: var(--appearance-text); }
+html[data-theme="light"] .chat-rewarded-ad-prompt {
+  background: #edf5fc !important;
+  border-color: rgba(36,105,166,.24) !important;
+  color: #202633 !important;
+}
+html[data-theme="light"] .settings-toggle { color: var(--appearance-text) !important; }
+html[data-theme="light"] .niyya-vip-price,
+html[data-theme="light"] .niyya-vip-panel .niyya-profile-header h2 { color: var(--appearance-text) !important; }
+html[data-theme="light"] .niyya-vip-benefits { color: #354154 !important; }
+html[data-theme="light"] .legal-content { background: #fff !important; border-color: var(--appearance-border) !important; }
+html[data-theme="light"] .legal-content h1,
+html[data-theme="light"] .legal-content h2 { color: var(--appearance-text) !important; }
+html[data-theme="light"] .legal-content p,
+html[data-theme="light"] .legal-content li { color: #465267 !important; }
+html[data-theme="light"] .account-appearance-settings {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid var(--appearance-border);
+  border-radius: 16px;
+}
+.account-appearance-settings {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid var(--appearance-border);
+  border-radius: 16px;
+  background: var(--appearance-surface);
+}
+.account-appearance-settings h3 { margin: 0; font-size: 15px; color: var(--appearance-text); }
+.account-appearance-settings .account-note { margin: 0; color: var(--appearance-muted); font-size: 12px; line-height: 1.5; }
+.appearance-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 4px; }
+.appearance-choice {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--appearance-border);
+  border-radius: 12px;
+  background: var(--appearance-surface-raised);
+  color: var(--appearance-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+.appearance-choice[aria-pressed="true"] {
+  border-color: var(--appearance-accent);
+  background: color-mix(in srgb, var(--appearance-accent) 13%, var(--appearance-surface));
+  color: var(--appearance-accent);
+  box-shadow: inset 0 0 0 1px var(--appearance-accent);
+}
+@media (max-width: 520px) {
+  .account-appearance-settings { padding: 14px; }
+  .appearance-choice { min-height: 46px; }
+}
