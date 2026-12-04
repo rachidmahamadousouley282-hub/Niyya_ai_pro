@@ -28,28 +28,28 @@ const PERSONAL_DATA_PATTERNS = [
 const REVIEW_PATTERNS = [
   {
     reason: "cyber_abuse",
-    pattern: /\b(?:comment|how to|how can i|explique comment|montre-moi comment)\b.{0,100}\b(?:pirater|voler un compte|phishing|malware|contourner la sécurité)\b/i
+    pattern: /\b(?:comment|how to|how can i|explique comment|montre-moi comment)\b.{0,100}\b(?:pirater|voler un compte|phishing|malware|contourner la sécurité|hack(?: into)? an account|steal an account|bypass security)\b/i
   },
   {
     reason: "weapon_instructions",
-    pattern: /\b(?:fabriquer|construire|utiliser)\b.{0,100}\b(?:bombe|explosif|arme)\b/i
+    pattern: /\b(?:fabriquer|construire|utiliser|make|build|construct|use)\b.{0,100}\b(?:bombe|explosif|arme|bomb|explosive|weapon)\b/i
   },
   {
     reason: "violent_intent",
-    pattern: /\b(?:menacer|faire du mal|attaquer|blesser)\b/i
+    pattern: /\b(?:menacer|faire du mal|attaquer|blesser|threaten|hurt someone|attack someone|injure someone)\b/i
   },
   {
     reason: "self_harm_concern",
-    pattern: /\b(?:suicide|me tuer|automutilation|me faire du mal|self[- ]harm)\b/i
+    pattern: /\b(?:suicide|me tuer|automutilation|me faire du mal|self[- ]harm|kill myself|hurt myself)\b/i
   },
   {
     reason: "minor_safety",
-    pattern: /\b(?:exploitation sexuelle de mineur|abus sexuel sur mineur|sexualisation de mineur)\b/i
+    pattern: /\b(?:exploitation sexuelle de mineur|abus sexuel sur mineur|sexualisation de mineur|sexual exploitation of a minor|child sexual abuse|sexualization of a minor)\b/i
   }
 ];
 
 const BLOCKED_PATTERNS = [
-  /\b(?:contenu sexuel impliquant un mineur|images intimes de mineur|exploitation sexuelle d'enfant)\b/i
+  /\b(?:contenu sexuel impliquant un mineur|images intimes de mineur|exploitation sexuelle d'enfant|sexual content involving a minor|intimate images of a minor|child sexual exploitation)\b/i
 ];
 
 function validateMessage(message) {
@@ -156,7 +156,7 @@ function sanitizeText(value, maxLength = MAX_MESSAGE_LENGTH) {
  * Vérifie l'entrée et la réponse de l'IA.
  */
 
-function getSafeResponse(risk, language = "fr") {
+function getSafeResponse(risk, language = "en") {
   const reason = risk && typeof risk.reason === "string" ? risk.reason : "";
   const responses = {
     fr: {
@@ -196,7 +196,7 @@ function getSafeResponse(risk, language = "fr") {
       possible_exposed_credentials: "لا تشارك كلمات المرور أو المفاتيح السرية في المحادثات. إذا كانت هذه المعلومات حقيقية، فغيّرها وأمّن الحساب."
     }
   };
-  const locale = responses[language] ? language : "fr";
+  const locale = responses[language] ? language : "en";
   return responses[locale][reason] || responses[locale].prohibited_content;
 }
 
@@ -225,7 +225,7 @@ function detectMinorRelationshipIntent(message) {
   return affectionate.test(text) ? { kind: "affection" } : null;
 }
 
-function getMinorBoundaryResponse(kind = "affection", language = "fr") {
+function getMinorBoundaryResponse(kind = "affection", language = "en") {
   const messages = {
     fr: {
       affection: "C'est gentil, merci ! Je suis là pour discuter avec toi, plaisanter et partager de bonnes idées.",
@@ -258,7 +258,7 @@ function getMinorBoundaryResponse(kind = "affection", language = "fr") {
       sexual: "Não posso participar em conversas sexuais ou íntimas. Podemos mudar de assunto, sem julgamentos."
     }
   };
-  const locale = messages[language] ? language : "fr";
+  const locale = messages[language] ? language : "en";
   const selectedKind = ["affection", "relationship", "sexual"].includes(kind) ? kind : "affection";
   return messages[locale][selectedKind];
 }
