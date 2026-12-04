@@ -45,7 +45,7 @@ function inspectGeneratedOutput(output, options = {}) {
   }
 
   const sentences = output
-    .split(/(?<=[.!?。！？])\\s+/u)
+    .split(/(?<=[.!?。！？])\s+/u)
     .map(normalizeSentence)
     .filter(sentence => sentence.length >= 24);
 
@@ -60,7 +60,7 @@ function inspectGeneratedOutput(output, options = {}) {
   const reasons = [];
   if (repeated.size) reasons.push("repeated_sentence");
 
-  if (/\\b(as an ai(?: language model)?|i am an ai|i'm just an ai|en tant qu'?ia|je suis une ia)\\b/i.test(output)) {
+  if (/\b(as an ai(?: language model)?|i am an ai|i'm just an ai|en tant qu'?ia|je suis une ia)\b/i.test(output)) {
     reasons.push("generic_ai_phrase");
   }
 
