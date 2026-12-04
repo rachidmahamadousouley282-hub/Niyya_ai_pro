@@ -35,6 +35,20 @@ function detectLanguageDrift(output, language) {
   return englishCount >= 3 && englishCount >= frenchCount + 2 && englishCount / words.length >= 0.18;
 }
 
+function detectTruncatedEnding(output, language = "en") {
+  if (typeof output !== "string" || output.trim().length < 80) return false;
+  const trimmed = output.trim();
+  if (/[,:;]$/.test(trimmed) || /[([{]$/.test(trimmed)) return true;
+
+  const locale = String(language || "en").toLowerCase().split("-")[0];
+  if (locale !== "en" && locale !== "fr") return false;
+  const lastWord = normalizeSentence(trimmed).split(" ").filter(Boolean).at(-1);
+  const danglingWords = locale === "fr"
+    ? new Set(["et", "mais", "parce", "avec", "pour", "de", "des", "du", "le", "la", "un", "une", "ou", "que", "qui", "dont"])
+    : new Set(["and", "but", "because", "with", "to", "from", "of", "for", "the", "a", "an", "or", "that", "which", "who", "when", "if"]);
+  return danglingWords.has(lastWord);
+}
+
 function inspectGeneratedOutput(output, options = {}) {
   if (typeof output !== "string" || !output.trim()) {
     return {
@@ -66,6 +80,10 @@ function inspectGeneratedOutput(output, options = {}) {
 
   if (detectLanguageDrift(output, options.language)) {
     reasons.push("language_drift");
+  }
+
+  if (detectTruncatedEnding(output, options.language)) {
+    reasons.push("truncated_output");
   }
 
   const opening = normalizeSentence(output.split(/[.!?。！？]/u)[0] || "");
