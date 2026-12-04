@@ -97,11 +97,12 @@ async function processMessage({
   }
 
   const accountResult = await query(
-    "SELECT age_band, adult_confirmed_at, response_length FROM public.users WHERE id = $1 LIMIT 1",
+    "SELECT age_band, adult_confirmed_at, response_length, memory_enabled FROM public.users WHERE id = $1 LIMIT 1",
     [userId]
   );
   const account = accountResult.rows[0] || {};
   const ageBand = resolveConversationAgeBand(account);
+  const memoryEnabled = account.memory_enabled !== false;
 
   if (ageBand !== "18_plus") {
     const relationshipIntent = safetyEngine.detectMinorRelationshipIntent(message);
@@ -112,7 +113,8 @@ async function processMessage({
         emotion: "neutral",
         provider: "niyya-safety",
         model: "age-appropriate-boundary",
-        usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }
+        usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+        memoryEnabled
       };
     }
   }
@@ -126,6 +128,7 @@ async function processMessage({
 
   let conversationSummary = "";
   if (
+    memoryEnabled &&
     typeof conversationId === "string" &&
     typeof memoryEngine.getConversationSummary === "function"
   ) {
@@ -149,7 +152,7 @@ async function processMessage({
   }
 
   let memories = [];
-  if (typeof memoryEngine.retrieveRelevantMemories === "function") {
+  if (memoryEnabled && typeof memoryEngine.retrieveRelevantMemories === "function") {
     try {
       const memorySearchContext = buildMemorySearchContext({
         message,
@@ -273,7 +276,8 @@ async function processMessage({
     turnType: turnAnalysis.act,
     provider: reply.provider,
     model: reply.model,
-    usage: reply.usage || null
+    usage: reply.usage || null,
+    memoryEnabled
   };
 }
 

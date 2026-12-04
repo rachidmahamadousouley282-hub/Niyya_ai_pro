@@ -370,7 +370,7 @@ router.post("/:conversationId/messages", requireAuth, requireApprovedAccount, re
       client.release();
     }
 
-    if (explicitMemory) {
+    if (explicitMemory && generated.memoryEnabled !== false) {
       try {
         const existingMemories = await memoryEngine.retrieveCharacterMemories({
           userId: req.user.id,
@@ -399,7 +399,7 @@ router.post("/:conversationId/messages", requireAuth, requireApprovedAccount, re
       }
     }
 
-    try {
+    if (generated.memoryEnabled !== false) try {
       await memoryEngine.updateRelationship({
         userId: req.user.id,
         characterId,
@@ -410,7 +410,7 @@ router.post("/:conversationId/messages", requireAuth, requireApprovedAccount, re
       console.warn("Mise à jour relationnelle différée :", relationshipError.message);
     }
 
-    if (history.length >= 18) {
+    if (generated.memoryEnabled !== false && history.length >= 18) {
       try {
         const summaryResult = await maybeSummarizeConversation({
           userId: req.user.id,
