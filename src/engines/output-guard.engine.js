@@ -9,7 +9,33 @@ function normalizeSentence(sentence) {
     .trim();
 }
 
-function inspectGeneratedOutput(output) {
+function detectLanguageDrift(output, language) {
+  const expected = String(language || "en").toLowerCase().split("-")[0];
+  if (!["en", "fr"].includes(expected)) return false;
+
+  const words = normalizeSentence(output).split(" ").filter(Boolean);
+  if (words.length < 8) return false;
+
+  const englishCues = new Set([
+    "the", "and", "you", "your", "with", "because", "what", "this", "that",
+    "can", "will", "from", "have", "are", "for", "not", "just", "but", "about"
+  ]);
+  const frenchCues = new Set([
+    "je", "tu", "vous", "nous", "avec", "mais", "parce", "quoi", "comment",
+    "pourquoi", "une", "des", "les", "dans", "est", "sont", "pas", "mon",
+    "ton", "que", "qui", "pour", "sur"
+  ]);
+
+  const englishCount = words.filter(word => englishCues.has(word)).length;
+  const frenchCount = words.filter(word => frenchCues.has(word)).length;
+
+  if (expected === "en") {
+    return frenchCount >= 3 && frenchCount >= englishCount + 2 && frenchCount / words.length >= 0.18;
+  }
+  return englishCount >= 3 && englishCount >= frenchCount + 2 && englishCount / words.length >= 0.18;
+}
+
+function inspectGeneratedOutput(output, options = {}) {
   if (typeof output !== "string" || !output.trim()) {
     return {
       valid: false,
@@ -19,7 +45,7 @@ function inspectGeneratedOutput(output) {
   }
 
   const sentences = output
-    .split(/(?<=[.!?。！？])\s+/u)
+    .split(/(?<=[.!?。！？])\\s+/u)
     .map(normalizeSentence)
     .filter(sentence => sentence.length >= 24);
 
@@ -31,7 +57,29 @@ function inspectGeneratedOutput(output) {
     seen.add(sentence);
   }
 
-  const reasons = repeated.size ? ["repeated_sentence"] : [];
+  const reasons = [];
+  if (repeated.size) reasons.push("repeated_sentence");
+
+  if (/\\b(as an ai(?: language model)?|i am an ai|i'm just an ai|en tant qu'?ia|je suis une ia)\\b/i.test(output)) {
+    reasons.push("generic_ai_phrase");
+  }
+
+  if (detectLanguageDrift(output, options.language)) {
+    reasons.push("language_drift");
+  }
+
+  const opening = normalizeSentence(output.split(/[.!?。！？]/u)[0] || "");
+  const recentOpenings = Array.isArray(options.recentOpenings) ? options.recentOpenings : [];
+  if (
+    opening.length >= 24 &&
+    recentOpenings.some(item => {
+      const previous = normalizeSentence(item || "");
+      return previous.length >= 24 && (previous === opening || previous.startsWith(opening) || opening.startsWith(previous));
+    })
+  ) {
+    reasons.push("repeated_opening");
+  }
+
   return {
     valid: true,
     shouldRetry: reasons.length > 0,
@@ -55,5 +103,6 @@ function combineUsage(first, second) {
 
 module.exports = {
   inspectGeneratedOutput,
+  detectLanguageDrift,
   combineUsage
 };
