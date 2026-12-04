@@ -23,6 +23,7 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
   assert.ok(assets.includes("/scripts/analytics.js?v=android-api-origin-v1-20261203"));
   assert.ok(assets.includes("/scripts/pwa.js?v=android-disable-pwa-v1-20261203"));
   assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v1-20261128"));
+  assert.ok(assets.includes("/styles/theme.css?v=charit-theme-system-v1-20261204"));
   for (const asset of assets) {
     assert.ok(serviceWorker.includes(JSON.stringify(asset)), "Missing from shell cache: " + asset);
   }
@@ -40,7 +41,7 @@ test("The create publication option uses a pencil icon", () => {
 });
 
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v17"/);
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v18"/);
   assert.ok(html.includes("/scripts/app.js?v=rewarded-after-quota-v2-20261204"));
   assert.ok(html.includes("/scripts/community.js?v=community-i18n-v4"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
@@ -245,4 +246,16 @@ test("The public support page follows the saved language while private workspace
   for (const language of ["fr", "en", "es", "ar", "de", "pt"]) assert.match(supportI18n, new RegExp(language + ": \\{"));
   assert.doesNotMatch(admin, /public-pages-i18n/);
   assert.doesNotMatch(team, /public-pages-i18n/);
+});
+
+
+test("Appearance preference is available in settings and restored before first paint", () => {
+  const i18n = fs.readFileSync(path.join(root, "public/scripts/i18n.js"), "utf8");
+  const theme = fs.readFileSync(path.join(root, "public/styles/theme.css"), "utf8");
+  assert.match(html, /localStorage\.getItem\("niyya-theme"\)/);
+  assert.match(i18n, /niyya-theme-select/);
+  assert.match(i18n, /applyTheme\(themeSelect\.value\)/);
+  assert.match(theme, /html\[data-theme="light"\]/);
+  assert.match(theme, /color-scheme:\s*light/);
+  assert.match(theme, /color-scheme:\s*dark/);
 });
