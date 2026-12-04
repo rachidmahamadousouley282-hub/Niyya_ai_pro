@@ -247,7 +247,8 @@ async function processMessage({
 
   // One bounded repair attempt for clearly repeated full sentences.
   // Never retry mock responses or switch to another provider.
-  const initialOutputCheck = inspectGeneratedOutput(reply.reply);
+  const outputGuardOptions = { language, recentOpenings: conversationState.recent_openings };
+  const initialOutputCheck = inspectGeneratedOutput(reply.reply, outputGuardOptions);
   if (initialOutputCheck.shouldRetry && reply.provider !== "mock") {
     try {
       console.warn("[CHARIT.AI] Répétition détectée ; tentative unique de correction.");
@@ -256,7 +257,7 @@ async function processMessage({
           ...enrichedCharacter,
           personality_prompt: [
             enrichedCharacter.personality_prompt,
-            "Réécris ta réponse en une seule version naturelle. Ne répète aucune phrase ni idée. Réponds précisément au dernier message et conserve les limites de sécurité."
+            "Réécris ta réponse dans la langue demandée en une seule version naturelle. Évite les phrases génériques d’IA, les ouvertures déjà utilisées et les répétitions. Réponds précisément au dernier message et conserve les limites de sécurité."
           ].filter(Boolean).join("\n\n")
         },
         history: generationHistory,
@@ -270,7 +271,7 @@ async function processMessage({
         retry &&
         typeof retry.reply === "string" &&
         retry.reply.trim() &&
-        !inspectGeneratedOutput(retry.reply).shouldRetry
+        !inspectGeneratedOutput(retry.reply, outputGuardOptions).shouldRetry
       ) {
         retry.usage = combineUsage(reply.usage, retry.usage);
         reply = retry;
