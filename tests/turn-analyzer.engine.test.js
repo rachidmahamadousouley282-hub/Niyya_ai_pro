@@ -67,3 +67,8 @@ test("recognizes common English closure and topic-change messages", () => {
 test("recognizes English explicit memory requests", () => {
   assert.equal(analyzeTurn({ message: "Please remember this preference." }).act, "memory_command");
 });
+
+test("does not misclassify ordinary English questions as surprise", () => {
+  assert.equal(analyzeTurn({ message: "What happened yesterday?" }).act, "question");
+  assert.equal(analyzeTurn({ message: "Wow, that is amazing!" }).act, "surprise");
+});
