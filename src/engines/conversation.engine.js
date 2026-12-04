@@ -125,7 +125,7 @@ async function processMessage({
   const emotionGuidance = emotionEngine.getResponseGuidance(
     detectedEmotion.emotion
   );
-  const turnAnalysis = analyzeTurn({ message, history: safeHistory });
+  const turnAnalysis = analyzeTurn({ message, history: safeHistory, language });
 
   let conversationSummary = "";
   let storedSummary = null;
