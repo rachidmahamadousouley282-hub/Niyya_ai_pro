@@ -142,9 +142,9 @@ test("Explorer offers a working reset when search or category filters return no 
 test("Typing a discovery search keeps category filters visible above the search field", () => {
   const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
   const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
-  assert.doesNotMatch(app, /categorySection\\.hidden = searching/);
-  assert.match(app, /homeHero\\?\\.classList\\.toggle\\("is-searching", searching\\)/);
-  assert.match(html, /id="character-categories"[\\s\\S]*id="character-search"/);
+  assert.doesNotMatch(app, /categorySection\.hidden = searching/);
+  assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
+  assert.match(html, /id="character-categories"[\s\S]*id="character-search"/);
   assert.ok(html.includes("app.js?v=discovery-order-rotation-v2-20261204"));
 });
 
@@ -190,8 +190,8 @@ test("Character loading and retry messages are translated in all supported langu
 test("Search keeps categories at the top of the discovery view", () => {
   const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
   const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
-  assert.doesNotMatch(app, /categorySection\\.hidden = searching/);
-  assert.match(html, /id="character-categories"[\\s\\S]*id="character-search"[\\s\\S]*id="character-grid"/);
+  assert.doesNotMatch(app, /categorySection\.hidden = searching/);
+  assert.match(html, /id="character-categories"[\s\S]*id="character-search"[\s\S]*id="character-grid"/);
 });
 
 test("World trend rankings use recent database activity and separate official characters", () => {
