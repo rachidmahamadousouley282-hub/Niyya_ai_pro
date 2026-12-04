@@ -72,7 +72,7 @@ function analyzeTurn({ message, history = [], language = "en" } = {}) {
     /^(ok(ay)?|yes|no|yeah|yep|nope|sure|thanks|thank you|thx|got it|i see|exactly|understood|haha+|lol|d'accord|oui|non|merci|bien sûr|bien sur|exactement|je vois|compris|mdr|ptdr|👍|👌)[.!? ]*$/u.test(normalized)
   ) {
     act = "ack";
-  } else if (/\b(wow|whoa|what|seriously|really|amazing|unbelievable|no way|waouh|hein|quoi|sérieux|serieux|vraiment|incroyable)\b/u.test(normalized)) {
+  } else if (/\b(wow|whoa|seriously|really|amazing|unbelievable|no way|waouh|hein|quoi|sérieux|serieux|vraiment|incroyable)\b/u.test(normalized)) {
     act = "surprise";
   } else if (/[?？]/u.test(text) || /^(why|how|when|where|who|what|which|can you|could you|would you|is it|do you|pourquoi|comment|quand|où|ou|qui|quoi|est-ce que)\b/u.test(normalized)) {
     act = "question";
