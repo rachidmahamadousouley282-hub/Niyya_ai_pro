@@ -14,7 +14,7 @@ test("Saved theme is applied before stylesheets to avoid a light-mode flash",()=
   assert.ok(bootstrap>=0);
   assert.ok(firstStylesheet>bootstrap);
   assert.match(html,/meta name="theme-color"/);
-  assert.match(html,/data-theme = theme/);
+  assert.match(html,/documentElement\.dataset\.theme = theme/);
 });
 
 test("The settings theme selector persists dark and light choices safely",()=>{
