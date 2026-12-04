@@ -43,6 +43,9 @@ jobs:
       - name: Generate native Android project
         run: npx cap add android
 
+      - name: Register custom Unity Ads plugin in Android MainActivity
+        run: npm run android:register-plugins
+
       - name: Generate Android launcher and splash resources
         run: npx capacitor-assets generate --android
 
