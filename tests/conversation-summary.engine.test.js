@@ -37,7 +37,7 @@ const CONVERSATION_ID = "123e4567-e89b-42d3-a456-426614174002";
 function makeRecentRows() {
   return Array.from({ length: 18 }, (_, index) => ({
     id: `123e4567-e89b-42d3-a456-42661417${String(index + 1000).slice(-4)}`,
-    created_at: new Date(Date.UTC(2026, 0, 20 - index))
+    created_at: new Date(Date.UTC(2026, 0, 30 - index))
   }));
 }
 
