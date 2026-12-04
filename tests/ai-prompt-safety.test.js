@@ -55,3 +55,12 @@ test("persona normalization limits nested values and rejects non-object input",(
  assert.equal(normalized.traits.length,8);
  assert.equal(normalized.ignored,undefined);
 });
+
+
+test("Minor physical-affection requests receive a brief in-character boundary, not a canned apology",()=>{
+ const prompt=buildSystemPrompt({name:"Clara"},"fr","16_17");
+ assert.match(prompt,/contact physique simulé/);
+ assert.match(prompt,/sans formule automatique comme « désolé, pas possible »/);
+ assert.match(prompt,/interaction amicale non physique/);
+ assert.match(prompt,/Ne laisse jamais entendre qu'il faut insister/);
+});
