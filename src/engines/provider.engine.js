@@ -129,7 +129,7 @@ function getProviderConfig() {
 
   // Les autres fournisseurs restent désactivés : aucun fallback payant.
   throw new Error(
-    "Cet adaptateur IA n'est pas activé. Aucun fournisseur de secours ne sera appelé."
+    "Le mode gratuit CHARIT.AI actif : les fournisseurs payants sont désactivés."
   );
 }
 
