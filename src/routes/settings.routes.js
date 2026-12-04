@@ -217,6 +217,9 @@ router.delete("/memory", requireAuth, requireSameOrigin, async (req, res) => {
          DELETE FROM public.user_memories WHERE user_id = $1 RETURNING id
        ), deleted_relationships AS (
          DELETE FROM public.character_relationships WHERE user_id = $1 RETURNING id
+       ), reset_conversations AS (
+         UPDATE public.conversations SET conversation_state = '{}'::jsonb, updated_at = NOW()
+         WHERE user_id = $1 RETURNING id
        ), disabled AS (
          UPDATE public.users SET memory_enabled = FALSE, updated_at = NOW()
          WHERE id = $1 RETURNING memory_enabled
@@ -224,6 +227,7 @@ router.delete("/memory", requireAuth, requireSameOrigin, async (req, res) => {
        SELECT
          (SELECT COUNT(*)::integer FROM deleted_personal) AS personal_memories_deleted,
          (SELECT COUNT(*)::integer FROM deleted_relationships) AS character_relationships_deleted,
+         (SELECT COUNT(*)::integer FROM reset_conversations) AS conversations_reset,
          (SELECT memory_enabled FROM disabled) AS memory_enabled`,
       [req.user.id]
     );
