@@ -1,5 +1,7 @@
 "use strict";
 
+process.env.DATABASE_URL ||= "postgresql://test:test@127.0.0.1:5432/test";
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { buildMemorySearchContext } = require("../src/engines/conversation.engine");
