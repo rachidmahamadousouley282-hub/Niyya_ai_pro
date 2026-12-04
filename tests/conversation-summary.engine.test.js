@@ -3,6 +3,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
+process.env.DATABASE_URL ||= "postgres://niyya_test:niyya_test@127.0.0.1:5432/niyya_test";
+
 const database = require("../src/config/database");
 const memoryEngine = require("../src/engines/memory.engine");
 const aiService = require("../src/services/ai.service");
