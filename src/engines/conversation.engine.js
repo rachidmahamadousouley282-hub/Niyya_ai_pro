@@ -8,6 +8,7 @@ const characterEngine = require("./character.engine");
 const emotionEngine = require("./emotion.engine");
 const memoryEngine = require("./memory.engine");
 const safetyEngine = require("./safety.engine");
+const { inspectGeneratedOutput, combineUsage } = require("./output-guard.engine");
 
 const MAX_HISTORY = 30;
 const MAX_MESSAGE_LENGTH = 12000;
@@ -152,15 +153,17 @@ async function processMessage({
       .join("\n\n")
   };
 
-  const reply = await generateReply({
+  const generationHistory = [
+    ...safeHistory,
+    {
+      role: "user",
+      content: message.trim()
+    }
+  ];
+
+  let reply = await generateReply({
     character: enrichedCharacter,
-    history: [
-      ...safeHistory,
-      {
-        role: "user",
-        content: message.trim()
-      }
-    ],
+    history: generationHistory,
     language,
     ageBand,
     responseLength: account.response_length || "normal"
@@ -168,6 +171,40 @@ async function processMessage({
 
   if (!reply || typeof reply.reply !== "string" || !reply.reply.trim()) {
     throw new Error("Le moteur IA n'a pas généré de réponse valide.");
+  }
+
+  // One bounded repair attempt for obvious repeated sentences. Never loop and
+  // never retry mock responses or switch to a different provider.
+  const initialOutputCheck = inspectGeneratedOutput(reply.reply);
+  if (initialOutputCheck.shouldRetry && reply.provider !== "mock") {
+    try {
+      console.warn("[CHARIT.AI] Répétition détectée dans la réponse ; tentative unique de correction.");
+      const retry = await generateReply({
+        character: {
+          ...enrichedCharacter,
+          personality_prompt: [
+            enrichedCharacter.personality_prompt,
+            "Réécris ta réponse en une seule version naturelle. Ne répète aucune phrase ni idée. Réponds précisément au dernier message et conserve les limites de sécurité."
+          ].filter(Boolean).join("\n\n")
+        },
+        history: generationHistory,
+        language,
+        ageBand,
+        responseLength: account.response_length || "normal"
+      });
+
+      if (
+        retry &&
+        typeof retry.reply === "string" &&
+        retry.reply.trim() &&
+        !inspectGeneratedOutput(retry.reply).shouldRetry
+      ) {
+        retry.usage = combineUsage(reply.usage, retry.usage);
+        reply = retry;
+      }
+    } catch (retryError) {
+      console.warn("[CHARIT.AI] Correction de répétition ignorée :", retryError.message);
+    }
   }
 
   const generatedRelationshipIntent = safetyEngine.detectMinorRelationshipIntent(reply.reply);
