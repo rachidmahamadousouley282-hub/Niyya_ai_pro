@@ -258,8 +258,14 @@
     return value;
   }
 
-  let current = supported.includes(localStorage.getItem(STORAGE_KEY))
-    ? localStorage.getItem(STORAGE_KEY) : "fr";
+  // Respect an explicit choice first; otherwise use the device language when supported.
+  // English is the fallback for visitors whose device language is not in the catalogue.
+  const savedLanguage = localStorage.getItem(STORAGE_KEY);
+  const deviceLanguage = (navigator.languages?.[0] || navigator.language || "en")
+    .toLowerCase().split("-")[0];
+  let current = supported.includes(savedLanguage)
+    ? savedLanguage
+    : supported.includes(deviceLanguage) ? deviceLanguage : "en";
 
   function apply(language) {
     current = supported.includes(language) ? language : "fr";
