@@ -9,6 +9,7 @@ on:
       - "package.json"
       - "capacitor.config.ts"
       - "public/**"
+      - "scripts/**"
       - ".github/workflows/android-build.yml"
       - ".gitignore"
       - "ANDROID_SETUP.md"
