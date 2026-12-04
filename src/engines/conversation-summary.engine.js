@@ -111,13 +111,13 @@ async function maybeSummarizeConversation({
       return { status: "provider_unavailable" };
     }
 
-    const lastMessage = olderResult.rows[olderResult.rows.length - 1];
+    const lastMessage = messages[messages.length - 1];
     const saved = await memoryEngine.saveConversationSummary({
       userId,
       characterId,
       conversationId,
       summary: generated.summary,
-      messagesCount: Number(existing?.messages_count || 0) + olderResult.rows.length,
+      messagesCount: Number(existing?.messages_count || 0) + messages.length,
       summaryCoveredAt: lastMessage.created_at,
       summaryCoveredMessageId: lastMessage.id,
       summarySchemaVersion: 1
