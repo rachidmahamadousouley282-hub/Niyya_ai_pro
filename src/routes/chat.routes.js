@@ -331,6 +331,7 @@ router.post("/:conversationId/messages", requireAuth, requireApprovedAccount, re
     const generated = await processMessage({
       userId: req.user.id,
       characterId,
+      conversationId,
       message: message.trim(),
       history,
       language: responseLanguage

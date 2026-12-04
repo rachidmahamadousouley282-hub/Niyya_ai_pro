@@ -89,3 +89,18 @@ If they are missing, the dashboard still approves the account but reports that t
 ## Global AI capacity
 
 Migration `0036_global_ai_daily_limit.sql` adds an atomic platform-wide limit of **10,000 AI responses per UTC day**. It counts free and VIP responses; failed generations release their reservation. Apply this migration to Neon before deploying the application changes. The limit resets automatically at 00:00 UTC.
+
+## Signed public release
+
+The debug APK workflow is for testing only. For a signed release, run the manual GitHub Actions workflow **CHARIT.AI Android signed release** after the release-signing secrets have been configured in the repository:
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+The workflow builds both a signed Android App Bundle (`.aab`) and a signed APK, then uploads them as a 14-day artifact. It does not publish to Google Play automatically.
+
+Keep the release keystore private and backed up securely. The publication account and signing key should be managed by the adult who is legally responsible for the app. Never put the keystore or its passwords in source control, issues, or chat.
+
+A signed package is not by itself launch approval: finish the age-appropriate experience, privacy policy, consent-management flow, Unity audience settings, real-device tests, and store disclosures first.
