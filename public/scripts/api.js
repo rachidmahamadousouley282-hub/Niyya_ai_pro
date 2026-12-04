@@ -160,6 +160,22 @@
     deleteCharacter(characterId) { return request(`/characters/${encodeURIComponent(characterId)}`, { method: "DELETE" }); },
     submitCharacter(characterId) { return request(`/characters/${encodeURIComponent(characterId)}/submit`, { method: "POST" }); },
     getQuota() { return request("/quota"); },
+    async getAdsHealth() {
+      try {
+        const response = await fetch(`${API_BASE}/health/ads`, {
+          credentials: "include",
+          cache: "no-store",
+          headers: { Accept: "application/json" }
+        });
+        const data = await response.json().catch(() => ({}));
+        return {
+          configured: response.ok && data?.ads?.s2sCallbackConfigured === true,
+          status: data?.status || "unavailable"
+        };
+      } catch {
+        return { configured: false, status: "unavailable" };
+      }
+    },
     getSettings() { return request("/settings"); },
     updateSettings(data) { return request("/settings", { method: "PATCH", body: data }); },
     getFavorites() { return request("/favorites"); },

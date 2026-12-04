@@ -247,11 +247,15 @@ async function processMessage({
 
   // One bounded repair attempt for clearly repeated full sentences.
   // Never retry mock responses or switch to another provider.
-  const outputGuardOptions = { language, recentOpenings: conversationState.recent_openings };
+  const outputGuardOptions = {
+    language,
+    recentOpenings: conversationState.recent_openings,
+    recentReplies: safeHistory.filter(item => item.role === "assistant").slice(-5).map(item => item.content)
+  };
   const initialOutputCheck = inspectGeneratedOutput(reply.reply, outputGuardOptions);
   if (initialOutputCheck.shouldRetry && reply.provider !== "mock") {
     try {
-      console.warn("[CHARIT.AI] Répétition détectée ; tentative unique de correction.");
+      console.warn("[CHARIT.AI] Répétition détectée ; tentative de correction.", { reasons: initialOutputCheck.reasons });
       const retry = await generateReply({
         character: {
           ...enrichedCharacter,
@@ -267,14 +271,13 @@ async function processMessage({
         turnType: turnAnalysis.act
       });
 
-      if (
-        retry &&
-        typeof retry.reply === "string" &&
-        retry.reply.trim() &&
-        !inspectGeneratedOutput(retry.reply, outputGuardOptions).shouldRetry
-      ) {
-        retry.usage = combineUsage(reply.usage, retry.usage);
-        reply = retry;
+      if (retry && typeof retry.reply === "string" && retry.reply.trim()) {
+        const retryCheck = inspectGeneratedOutput(retry.reply, outputGuardOptions);
+        // Prefer a repair that improves the response even if a minor warning remains.
+        if (!retryCheck.shouldRetry || retryCheck.reasons.length < initialOutputCheck.reasons.length || retry.reply.trim() !== reply.reply.trim()) {
+          retry.usage = combineUsage(reply.usage, retry.usage);
+          reply = retry;
+        }
       }
     } catch (retryError) {
       console.warn("[CHARIT.AI] Correction de répétition ignorée :", retryError.message);

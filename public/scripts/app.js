@@ -2305,7 +2305,20 @@ function openCreateMenu() {
   }
 
   async function runRewardedAd(button, userId) {
-    if (!button || button.disabled || !userId || !window.CharitUnityAds?.isAvailable?.()) return false;
+    if (!button || button.disabled) return false;
+    if (!userId) {
+      showToast("Connecte-toi pour regarder une publicité.");
+      return false;
+    }
+    if (!window.CharitUnityAds?.isAvailable?.()) {
+      showToast("Le lecteur publicitaire n'est pas disponible sur cet appareil. Utilise l'application Android compatible.");
+      return false;
+    }
+    const adsHealth = await window.NiyyaAPI.getAdsHealth().catch(() => ({ configured: false }));
+    if (!adsHealth.configured) {
+      showToast("Les récompenses publicitaires sont encore en configuration sécurisée. Aucun message bonus ne peut être crédité pour le moment.");
+      return false;
+    }
     button.disabled = true;
     const originalLabel = "Regarder une pub · +10";
     button.textContent = "Chargement de la publicité…";
@@ -2341,33 +2354,43 @@ function openCreateMenu() {
   }
 
   async function appendRewardedAdPrompt(messages, input, send) {
-    if (messages.querySelector(".chat-rewarded-ad-prompt") ||
-        !window.CharitUnityAds?.isAvailable?.()) return;
+    if (messages.querySelector(".chat-rewarded-ad-prompt")) return;
     try {
-      const [session, quota] = await Promise.all([
+      const [session, quota, adsHealth] = await Promise.all([
         window.NiyyaAPI.getSession(),
-        window.NiyyaAPI.getQuota()
+        window.NiyyaAPI.getQuota(),
+        window.NiyyaAPI.getAdsHealth().catch(() => ({ configured: false }))
       ]);
       const userId = session?.user?.id;
       if (!userId || quota.tier === "vip" || Number(quota.remaining) > 0 ||
           Number(quota.rewardedVideosRemaining || 0) <= 0 ||
           Number(quota.globalResponsesRemaining || 0) < 10) return;
       const prompt = element("div", "chat-rewarded-ad-prompt");
-      prompt.append(element("p", "chat-status",
-        "Tu as utilisé tes 30 messages gratuits. Regarde une vidéo pour recevoir 10 messages supplémentaires."));
-      const button = element("button", "chat-send chat-rewarded-ad-button", "Regarder une pub · +10");
+      const playerAvailable = Boolean(window.CharitUnityAds?.isAvailable?.());
+      const rewardReady = playerAvailable && adsHealth.configured === true;
+      const explanation = !playerAvailable
+        ? "Le lecteur vidéo est disponible uniquement dans l'application Android compatible."
+        : !adsHealth.configured
+          ? "La publicité est en cours de configuration sécurisée. Les messages bonus ne sont pas encore activables."
+          : "Tu as utilisé tes 15 messages gratuits. Regarde une vidéo pour recevoir 10 messages supplémentaires.";
+      prompt.append(element("p", "chat-status", explanation));
+      const button = element("button", "chat-send chat-rewarded-ad-button",
+        rewardReady ? "Regarder une pub · +10" : "Publicité momentanément indisponible");
       button.type = "button";
-      button.addEventListener("click", async () => {
-        const granted = await runRewardedAd(button, userId);
-        if (!granted) return;
-        const latest = await window.NiyyaAPI.getQuota().catch(() => null);
-        if (Number(latest?.remaining) > 0) {
-          input.disabled = false;
-          send.disabled = false;
-          prompt.remove();
-          input.focus();
-        }
-      });
+      button.disabled = !rewardReady;
+      if (rewardReady) {
+        button.addEventListener("click", async () => {
+          const granted = await runRewardedAd(button, userId);
+          if (!granted) return;
+          const latest = await window.NiyyaAPI.getQuota().catch(() => null);
+          if (Number(latest?.remaining) > 0) {
+            input.disabled = false;
+            send.disabled = false;
+            prompt.remove();
+            input.focus();
+          }
+        });
+      }
       prompt.append(button);
       messages.append(prompt);
       messages.scrollTop = messages.scrollHeight;
@@ -2381,10 +2404,13 @@ function openCreateMenu() {
     if (!button || quota?.tier === "vip" || !window.CharitUnityAds?.isAvailable?.()) return;
     try {
       await window.CharitUnityAds.initialize(user);
+      const adsHealth = await window.NiyyaAPI.getAdsHealth().catch(() => ({ configured: false }));
       button.dataset.initialized = "true";
       button.hidden = Number(quota?.remaining ?? 1) > 0 ||
         Number(quota?.rewardedVideosRemaining ?? 5) <= 0 ||
         Number(quota?.globalResponsesRemaining ?? 10000) < 10;
+      button.disabled = adsHealth.configured !== true;
+      if (button.disabled) button.title = "La configuration sécurisée des récompenses publicitaires est en attente.";
       if (button.dataset.bound === "true") return;
       button.dataset.bound = "true";
       button.addEventListener("click", () => runRewardedAd(button, user.id));

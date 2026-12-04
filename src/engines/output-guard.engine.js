@@ -73,6 +73,12 @@ function inspectGeneratedOutput(output, options = {}) {
 
   const reasons = [];
   if (repeated.size) reasons.push("repeated_sentence");
+  const normalizedReply = normalizeSentence(output);
+  const recentReplies = Array.isArray(options.recentReplies) ? options.recentReplies : [];
+  if (normalizedReply.length >= 60 && recentReplies.some(previous => {
+    const normalizedPrevious = normalizeSentence(previous || "");
+    return normalizedPrevious.length >= 60 && normalizedPrevious === normalizedReply;
+  })) reasons.push("repeated_reply");
 
   if (/\b(as an ai(?: language model)?|i am an ai|i'm just an ai|en tant qu'?ia|je suis une ia)\b/i.test(output)) {
     reasons.push("generic_ai_phrase");

@@ -12,9 +12,9 @@ test("rewarded video stays hidden until the free message quota is exhausted", ()
   assert.match(app, /button\.hidden = Number\(quota\?\.remaining \?\? 1\) > 0/);
 });
 
-test("conversation offers a voluntary rewarded video when the 30 free messages are used", () => {
+test("conversation offers a voluntary rewarded video when the 15 free messages are used", () => {
   assert.match(app, /async function appendRewardedAdPrompt\(messages, input, send\)/);
-  assert.match(app, /Tu as utilisé tes 30 messages gratuits/);
+  assert.match(app, /Tu as utilisé tes 15 messages gratuits/);
   assert.match(app, /Regarder une pub · \+10/);
   assert.match(app, /if \(Number\(quotaAfterReply\?\.remaining\) === 0\)[\s\S]*appendRewardedAdPrompt/);
   assert.match(app, /if \(Number\(latestQuota\?\.remaining\) === 0\)[\s\S]*appendRewardedAdPrompt/);
@@ -24,4 +24,37 @@ test("reward is granted only after Unity reports completion and the server quota
   assert.match(app, /if \(!outcome\?\.completed\)[\s\S]*Aucun message bonus n’a été ajouté/);
   assert.match(app, /Number\(latest\.bonusMessages \|\| 0\) > Number\(before\.bonusMessages \|\| 0\)/);
   assert.match(app, /grantRewardedAd\w*|runRewardedAd/);
+});
+
+
+test("rewarded CTA checks native plugin availability and server reward configuration", () => {
+  const ads = fs.readFileSync(path.join(__dirname, "../public/scripts/unity-ads.js"), "utf8");
+  const api = fs.readFileSync(path.join(__dirname, "../public/scripts/api.js"), "utf8");
+  assert.match(ads, /isPluginAvailable\("UnityAds"\)/);
+  assert.match(api, /getAdsHealth\(\)/);
+  assert.match(app, /adsHealth\.configured === true/);
+  assert.match(app, /Publicité momentanément indisponible/);
+});
+
+
+test("15 free messages are enforced by the API and database migration", () => {
+  const quota = fs.readFileSync(path.join(__dirname, "../src/routes/quota.routes.js"), "utf8");
+  const migration = fs.readFileSync(path.join(__dirname, "../database/migrations/0042_free_quota_15.sql"), "utf8");
+  assert.match(quota, /Math\.max\(15 \+ bonus - used, 0\)/);
+  assert.match(quota, /dailyBase: 15/);
+  assert.match(migration, /v_limit := 15 \+ v_u\.daily_bonus_messages/);
+  assert.match(migration, /GREATEST\(15 \+ v_bonus \+ 10 - v_used, 0\)/);
+  assert.doesNotMatch(migration, /30 \+/);
+});
+
+
+test("Android build registers the Unity Ads Java plugin in MainActivity", () => {
+  const script = fs.readFileSync(path.join(__dirname, "../scripts/register-android-unity-plugin.js"), "utf8");
+  const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
+  const buildWorkflow = fs.readFileSync(path.join(__dirname, "../.github/workflows/android-build.yml"), "utf8");
+  const releaseWorkflow = fs.readFileSync(path.join(__dirname, "../.github/workflows/android-release.yml"), "utf8");
+  assert.equal(packageJson.scripts["android:register-plugins"], "node scripts/register-android-unity-plugin.js");
+  assert.match(script, /registerPlugin\(UnityAdsPlugin\.class\)/);
+  assert.match(buildWorkflow, /npx cap add android[\s\S]*npm run android:register-plugins[\s\S]*npx cap sync android/);
+  assert.match(releaseWorkflow, /npx cap add android[\s\S]*npm run android:register-plugins[\s\S]*npx cap sync android/);
 });

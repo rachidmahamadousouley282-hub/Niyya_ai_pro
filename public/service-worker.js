@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "charit-ai-shell-v17";
+const CACHE_NAME = "charit-ai-shell-v18";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -11,13 +11,13 @@ const SHELL_URLS = [
   "/styles/components.css?v=niyya-workspace-nav-v3-20261129",
   "/styles/responsive.css?v=responsive-safe-area-v1-20261127",
   "/scripts/i18n.js?v=public-i18n-v3-20261201",
-  "/scripts/api.js?v=android-bundled-api-v1-20261203",
-  "/scripts/unity-ads.js?v=unity-rewarded-android-test-v1",
-  "/scripts/unity-ads.js?v=unity-rewarded-android-test-v1",
+  "/scripts/api.js?v=ads-health-gate-v1-20261204",
+  "/scripts/unity-ads.js?v=unity-rewarded-android-test-v2",
+  "/scripts/unity-ads.js?v=unity-rewarded-android-test-v2",
   "/scripts/analytics.js?v=android-api-origin-v1-20261203",
   "/scripts/onboarding.js?v=charit-ai-onboarding-v1-20261201",
   "/scripts/navigation.js?v=charit-ai-nav-v1-20261201",
-  "/scripts/app.js?v=rewarded-after-quota-v2-20261204",
+  "/scripts/app.js?v=rewarded-after-quota-v3-20261204",
   "/styles/community.css?v=charit-blue-member-badge-v2",
   "/styles/home.css?v=charit-discovery-order-v2-20261204",
   "/styles/experience.css?v=niyya-workspace-nav-v1-20261128",
