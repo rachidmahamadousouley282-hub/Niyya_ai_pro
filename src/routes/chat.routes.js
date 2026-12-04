@@ -9,6 +9,7 @@ const safetyEngine = require("../engines/safety.engine");
 const quotaService = require("../services/quota.service");
 const characterEngine = require("../engines/character.engine");
 const memoryEngine = require("../engines/memory.engine");
+const { maybeSummarizeConversation } = require("../engines/conversation-summary.engine");
 
 const router = express.Router();
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -407,6 +408,28 @@ router.post("/:conversationId/messages", requireAuth, requireApprovedAccount, re
       });
     } catch (relationshipError) {
       console.warn("Mise à jour relationnelle différée :", relationshipError.message);
+    }
+
+    if (history.length >= 18) {
+      try {
+        const summaryResult = await maybeSummarizeConversation({
+          userId: req.user.id,
+          characterId,
+          conversationId,
+          language: responseLanguage
+        });
+        if (summaryResult.status === "saved") {
+          console.info("[CHARIT.AI] Conversation summary updated.", {
+            messagesSummarized: summaryResult.messagesSummarized,
+            provider: summaryResult.provider,
+            model: summaryResult.model,
+            totalTokens: summaryResult.usage?.total_tokens || null
+          });
+        }
+      } catch (summaryError) {
+        // Summary maintenance must never fail an otherwise successful chat turn.
+        console.warn("[CHARIT.AI] Incremental summary deferred:", summaryError.message);
+      }
     }
 
     return res.status(200).json({
