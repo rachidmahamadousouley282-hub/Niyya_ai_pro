@@ -83,7 +83,7 @@ async function processMessage({
   conversationId = null,
   message,
   history = [],
-  language = "fr"
+  language = "en"
 }) {
   validateInput({ userId, characterId, message });
 
