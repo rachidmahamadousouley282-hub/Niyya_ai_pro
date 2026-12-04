@@ -9,7 +9,7 @@ const {
 
 test("detects an exact repeated sentence", () => {
   const sentence = "Je comprends ce que tu veux dire et je vais répondre clairement.";
-  const result = inspectGeneratedOutput(`${sentence} ${sentence}`);
+  const result = inspectGeneratedOutput(`${sentence} ${sentence}`, { language: "fr" });
   assert.equal(result.valid, true);
   assert.equal(result.shouldRetry, true);
   assert.deepEqual(result.reasons, ["repeated_sentence"]);
@@ -17,7 +17,8 @@ test("detects an exact repeated sentence", () => {
 
 test("accepts a natural answer with distinct sentences", () => {
   const result = inspectGeneratedOutput(
-    "Je comprends ton idée. Voici une première piste, puis une autre possibilité."
+    "Je comprends ton idée. Voici une première piste, puis une autre possibilité.",
+    { language: "fr" }
   );
   assert.equal(result.valid, true);
   assert.equal(result.shouldRetry, false);
@@ -37,4 +38,36 @@ test("combines token usage when a repair attempt succeeds", () => {
     ),
     { prompt_tokens: 210, completion_tokens: 65, total_tokens: 275 }
   );
+});
+
+test("detects French language drift in an English conversation", () => {
+  const result = inspectGeneratedOutput(
+    "Je pense que nous pouvons faire cela avec une autre idée parce que c'est important pour vous.",
+    { language: "en" }
+  );
+  assert.ok(result.reasons.includes("language_drift"));
+});
+
+test("detects English language drift in a French conversation", () => {
+  const result = inspectGeneratedOutput(
+    "The idea is good and we can work with it because you have enough time.",
+    { language: "fr" }
+  );
+  assert.ok(result.reasons.includes("language_drift"));
+});
+
+test("detects generic AI phrases", () => {
+  const result = inspectGeneratedOutput(
+    "As an AI language model, I can provide some information about that.",
+    { language: "en" }
+  );
+  assert.ok(result.reasons.includes("generic_ai_phrase"));
+});
+
+test("detects an opening repeated from recent assistant turns", () => {
+  const result = inspectGeneratedOutput(
+    "Absolutely, we can work through this step by step. First, let's define the goal.",
+    { language: "en", recentOpenings: ["Absolutely, we can work through this step by step"] }
+  );
+  assert.ok(result.reasons.includes("repeated_opening"));
 });
