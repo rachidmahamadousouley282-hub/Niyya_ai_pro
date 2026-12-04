@@ -69,6 +69,15 @@
     }
     html.niyya-booting .bottom-nav { visibility: visible; }
   </style>
+  <script>
+    (() => {
+      let theme = "dark";
+      try { theme = localStorage.getItem("niyya-theme") === "light" ? "light" : "dark"; } catch {}
+      document.documentElement.dataset.theme = theme;
+      const color = document.querySelector('meta[name="theme-color"]');
+      if (color) color.content = theme === "light" ? "#f4f5f8" : "#080808";
+    })();
+  </script>
   <link rel="stylesheet" href="/styles/main.css?v=niyya-workspace-nav-v3-20261129">
   <link rel="stylesheet" href="/styles/components.css?v=niyya-workspace-nav-v3-20261129">
   <link rel="stylesheet" href="/styles/responsive.css?v=responsive-safe-area-v1-20261127">
@@ -76,6 +85,7 @@
   <link rel="stylesheet" href="/styles/home.css?v=charit-discovery-order-v2-20261204">
   <link rel="stylesheet" href="/styles/experience.css?v=niyya-workspace-nav-v1-20261128">
   <link rel="stylesheet" href="/styles/comfort.css?v=niyya-editorial-v7-20261130">
+  <link rel="stylesheet" href="/styles/theme.css?v=charit-theme-system-v1-20261204">
   <script>window.setTimeout(() => document.documentElement.classList.remove("niyya-booting"), 7000);</script>
 </head>
 <body>
@@ -184,7 +194,7 @@
     </nav>
 
   </div>
-  <script src="/scripts/i18n.js?v=public-i18n-v3-20261201"></script>
+  <script src="/scripts/i18n.js?v=theme-engine-v1-20261204"></script>
   <script src="/scripts/api.js?v=android-bundled-api-v1-20261203"></script>
   <script src="/scripts/unity-ads.js?v=unity-rewarded-android-test-v1"></script>
   <script src="/scripts/analytics.js?v=android-api-origin-v1-20261203"></script>
