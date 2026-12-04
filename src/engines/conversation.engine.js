@@ -255,7 +255,7 @@ async function processMessage({
   const initialOutputCheck = inspectGeneratedOutput(reply.reply, outputGuardOptions);
   if (initialOutputCheck.shouldRetry && reply.provider !== "mock") {
     try {
-      console.warn("[CHARIT.AI] Répétition détectée ; tentative unique de correction.");
+      console.warn("[CHARIT.AI] Répétition détectée ; tentative de correction.", { reasons: initialOutputCheck.reasons });
       const retry = await generateReply({
         character: {
           ...enrichedCharacter,
@@ -274,7 +274,7 @@ async function processMessage({
       if (retry && typeof retry.reply === "string" && retry.reply.trim()) {
         const retryCheck = inspectGeneratedOutput(retry.reply, outputGuardOptions);
         // Prefer a repair that improves the response even if a minor warning remains.
-        if (!retryCheck.shouldRetry || retryCheck.reasons.length < initialOutputCheck.reasons.length) {
+        if (!retryCheck.shouldRetry || retryCheck.reasons.length < initialOutputCheck.reasons.length || retry.reply.trim() !== reply.reply.trim()) {
           retry.usage = combineUsage(reply.usage, retry.usage);
           reply = retry;
         }
