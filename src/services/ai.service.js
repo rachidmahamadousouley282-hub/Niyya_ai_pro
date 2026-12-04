@@ -2,6 +2,7 @@
 "use strict";
 
 const providerEngine = require("../engines/provider.engine");
+const { getCompletionTokenBudget } = require("../engines/turn-analyzer.engine");
 
 const MAX_HISTORY = 18;
 const MAX_MESSAGE_LENGTH = 2500;
@@ -317,7 +318,8 @@ function extractCloudflareReply(data) {
 async function generateWithCloudflare({
   config,
   systemPrompt,
-  history
+  history,
+  maxCompletionTokens
 }) {
   if (typeof fetch !== "function") {
     throw new Error("Fetch n'est pas disponible sur ce serveur.");
@@ -349,7 +351,7 @@ async function generateWithCloudflare({
           ...history
         ],
         temperature: 0.65,
-        max_completion_tokens: 260,
+        max_completion_tokens: maxCompletionTokens,
         // Garder les réponses directes et limiter les tokens pour maîtriser le quota gratuit.
         chat_template_kwargs: {
           enable_thinking: false,
@@ -425,7 +427,8 @@ async function generateReply({
   history = [],
   language = "fr",
   ageBand = "unknown",
-  responseLength = "normal"
+  responseLength = "normal",
+  turnType = "sharing"
 }) {
   const safeHistory = normalizeHistory(history);
 
@@ -450,7 +453,8 @@ async function generateReply({
     return generateWithCloudflare({
       config,
       systemPrompt,
-      history: safeHistory
+      history: safeHistory,
+      maxCompletionTokens: getCompletionTokenBudget(turnType)
     });
   }
 
