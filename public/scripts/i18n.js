@@ -352,13 +352,15 @@
   const THEME_STORAGE_KEY = "niyya-theme";
 
   function getTheme() {
-    return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
+    try { return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark"; }
+    catch { return "dark"; }
   }
 
   function applyTheme(theme) {
     const selected = theme === "light" ? "light" : "dark";
     document.documentElement.dataset.theme = selected;
-    localStorage.setItem(THEME_STORAGE_KEY, selected);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", selected === "light" ? "#f5f7fb" : "#050505");
+    try { localStorage.setItem(THEME_STORAGE_KEY, selected); } catch {}
     return selected;
   }
 
