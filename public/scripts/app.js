@@ -1894,6 +1894,31 @@ function openCreateMenu() {
     category.value = existingCharacter?.category || "original";
     categoryGroup.append(category);
     form.append(categoryGroup);
+
+    const universeGroup = element("label", "creator-field");
+    universeGroup.append(element("span", "creator-label", "Universe"));
+    const universe = element("select", "creator-control");
+    universe.name = "universeKey";
+    [
+      ["characters", "Characters"],
+      ["football", "Football"],
+      ["cinema", "Cinema"],
+      ["gaming", "Gaming"],
+      ["life", "Life"]
+    ].forEach(([value, label]) => {
+      const option = element("option", "", label);
+      option.value = value;
+      universe.append(option);
+    });
+    universe.value = existingCharacter?.universe_key || "characters";
+    if (existingCharacter) {
+      universe.disabled = true;
+      universeGroup.append(universe, element("span", "account-note", "The universe is fixed when a character is created."));
+    } else {
+      universeGroup.append(universe, element("span", "account-note", "Choose the world this original character belongs to."));
+    }
+    form.append(universeGroup);
+
     const avatarGroup = element("div", "creator-field creator-avatar-field");
     const avatarLabel = element("span", "creator-label", "Photo du personnage (facultatif)");
     const avatarPicker = element("input", "creator-avatar-input");
@@ -2061,6 +2086,7 @@ function openCreateMenu() {
         scenario: existingCharacter?.scenario || "Un univers fictif et bienveillant.",
         greeting: controls.greeting.value.trim(),
         category: category.value,
+        universeKey: universe.value,
         traits: Array.isArray(existingCharacter?.personality_traits) ? existingCharacter.personality_traits : [],
         tags: Array.isArray(existingCharacter?.tags) ? existingCharacter.tags : [],
         avatarData: avatarData || undefined,
