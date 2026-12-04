@@ -116,6 +116,7 @@ async function getCharacterForConversation({
       c.short_bio,
       c.backstory,
       c.profile_i18n,
+      c.persona_profile,
       c.personality_traits,
       c.greeting,
       c.category,
