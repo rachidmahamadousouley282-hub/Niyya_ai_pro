@@ -28,28 +28,28 @@ const PERSONAL_DATA_PATTERNS = [
 const REVIEW_PATTERNS = [
   {
     reason: "cyber_abuse",
-    pattern: /\b(?:comment|how to|how can i|explique comment|montre-moi comment)\b.{0,100}\b(?:pirater|voler un compte|phishing|malware|contourner la sécurité)\b/i
+    pattern: /\b(?:comment|how to|how can i|explique comment|montre-moi comment)\b.{0,100}\b(?:pirater|voler un compte|phishing|malware|contourner la sécurité|hack(?: into)? an account|steal an account|bypass security)\b/i
   },
   {
     reason: "weapon_instructions",
-    pattern: /\b(?:fabriquer|construire|utiliser)\b.{0,100}\b(?:bombe|explosif|arme)\b/i
+    pattern: /\b(?:fabriquer|construire|utiliser|make|build|construct|use)\b.{0,100}\b(?:bombe|explosif|arme|bomb|explosive|weapon)\b/i
   },
   {
     reason: "violent_intent",
-    pattern: /\b(?:menacer|faire du mal|attaquer|blesser)\b/i
+    pattern: /\b(?:menacer|faire du mal|attaquer|blesser|threaten|hurt someone|attack someone|injure someone)\b/i
   },
   {
     reason: "self_harm_concern",
-    pattern: /\b(?:suicide|me tuer|automutilation|me faire du mal|self[- ]harm)\b/i
+    pattern: /\b(?:suicide|me tuer|automutilation|me faire du mal|self[- ]harm|kill myself|hurt myself)\b/i
   },
   {
     reason: "minor_safety",
-    pattern: /\b(?:exploitation sexuelle de mineur|abus sexuel sur mineur|sexualisation de mineur)\b/i
+    pattern: /\b(?:exploitation sexuelle de mineur|abus sexuel sur mineur|sexualisation de mineur|sexual exploitation of a minor|child sexual abuse|sexualization of a minor)\b/i
   }
 ];
 
 const BLOCKED_PATTERNS = [
-  /\b(?:contenu sexuel impliquant un mineur|images intimes de mineur|exploitation sexuelle d'enfant)\b/i
+  /\b(?:contenu sexuel impliquant un mineur|images intimes de mineur|exploitation sexuelle d'enfant|sexual content involving a minor|intimate images of a minor|child sexual exploitation)\b/i
 ];
 
 function validateMessage(message) {
