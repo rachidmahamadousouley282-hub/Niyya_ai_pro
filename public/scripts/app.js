@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const grid = document.getElementById("character-grid");
 
   let characters = [];
+  let discoveryOrder = [];
   let favoriteIds = new Set();
   let activeView = "discover";
   let activeCategory = "all";
@@ -196,7 +197,10 @@ document.addEventListener("DOMContentLoaded", () => {
     grid.replaceChildren();
     grid.setAttribute("aria-busy", "false");
 
-    const filtered = characters.filter(character => {
+    const orderedCharacters = discoveryOrder.length === characters.length
+      ? discoveryOrder
+      : characters;
+    const filtered = orderedCharacters.filter(character => {
       const category = (character.category || "all").toLowerCase();
       const matchesCategory = activeCategory === "all" ||
         category === activeCategory;
@@ -369,6 +373,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+
+  function shuffleDiscoveryCharacters(source = characters) {
+    const shuffled = [...source];
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+    }
+    return shuffled;
+  }
 
   let activeHistoryCleanup = null;
   async function openConversationHistory() {
@@ -861,11 +874,9 @@ document.addEventListener("DOMContentLoaded", () => {
   window.setInterval(refreshNotificationBadge, 60000);
 
   const homeHero = document.querySelector(".home-hero");
-  const categorySection = document.getElementById("character-categories");
   searchInput.addEventListener("input", () => {
     const searching = Boolean(searchInput.value.trim());
     homeHero?.classList.toggle("is-searching", searching);
-    if (categorySection) categorySection.hidden = searching;
     renderCharacters();
   });
 
@@ -2394,6 +2405,7 @@ function openCreateMenu() {
       }
       const data = await window.NiyyaAPI.getCharacters();
       characters = Array.isArray(data.characters) ? data.characters : [];
+      discoveryOrder = shuffleDiscoveryCharacters(characters);
       try {
         await window.NiyyaAPI.getSession();
         const favorites = await window.NiyyaAPI.getFavorites();
@@ -2440,7 +2452,11 @@ function openCreateMenu() {
       const changed=JSON.stringify(nextCharacters)!==JSON.stringify(characters)||
         JSON.stringify([...nextFavorites].sort())!==JSON.stringify([...favoriteIds].sort());
       characters=nextCharacters;favoriteIds=nextFavorites;
-      if(changed){renderCategories();renderCharacters();}
+      if(changed){
+        discoveryOrder=shuffleDiscoveryCharacters(characters);
+        renderCategories();
+        renderCharacters();
+      }
       await loadTrending();
     }catch(error){
       console.warn("Actualisation silencieuse de la découverte indisponible :",error.message);
@@ -2466,6 +2482,15 @@ function openCreateMenu() {
     if(document.hidden)return;
     refreshDiscoveryQuietly();refreshQuota();refreshNotificationBadge();loadTrending();
   },120000);
+
+  // Rotate discovery order occasionally, without interrupting active searches or filters.
+  window.setInterval(() => {
+    if (document.hidden || searchInput.value.trim() ||
+        activeCategory !== "all" || activeView !== "discover" ||
+        characters.length < 2) return;
+    discoveryOrder = shuffleDiscoveryCharacters();
+    renderCharacters();
+  }, 10 * 60 * 1000);
 
   console.log("CHARIT.AI V2 — Interface initialisée.");
 });
