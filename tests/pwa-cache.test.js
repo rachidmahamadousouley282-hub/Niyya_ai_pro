@@ -234,7 +234,7 @@ test("Public shell language catalogue covers six languages and keeps private pag
   }
   assert.match(i18n, /translateText/);
   assert.match(i18n, /document\.documentElement\.dir = current === "ar" \? "rtl" : "ltr"/);
-  assert.match(html, /i18n\.js\?v=public-i18n-v3-20261201/);
+  assert.match(html, /i18n\.js\?v=theme-engine-v1-20261204/);
   assert.match(html, /app\.js\?v=discovery-order-rotation-v2-20261204/);
 });
 
