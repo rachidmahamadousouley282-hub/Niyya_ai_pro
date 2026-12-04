@@ -466,6 +466,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const rewardedButton = document.getElementById("rewarded-ad-button");
       if (rewardedButton?.dataset.initialized === "true") {
         rewardedButton.hidden = data.tier === "vip" ||
+          Number(data.remaining ?? 1) > 0 ||
           Number(data.rewardedVideosRemaining || 0) <= 0 ||
           Number(data.globalResponsesRemaining || 0) < 10;
       }
@@ -488,10 +489,12 @@ document.addEventListener("DOMContentLoaded", () => {
         badge.setAttribute("aria-label", labels[lang] || labels.fr);
         badge.title = labels[lang] || labels.fr;
       }
+      return data;
     } catch {
       badge.textContent = "—";
       badge.setAttribute("aria-label", "Connecte-toi pour voir ton quota.");
       badge.title = "Connecte-toi pour voir ton quota.";
+      return null;
     }
   }
 
@@ -812,12 +815,18 @@ document.addEventListener("DOMContentLoaded", () => {
           waiting?.remove();
           await addMessageTyping(ui.messages, result.reply, character.name);
           if (result.memorySaved) showToast("Souvenir enregistré pour ce personnage.");
-          await refreshQuota();
+          const quotaAfterReply = await refreshQuota();
+          if (Number(quotaAfterReply?.remaining) === 0) {
+            await appendRewardedAdPrompt(ui.messages, ui.input, ui.send);
+          }
         } catch (error) {
           waiting?.remove();
           addMessage(ui.messages, "assistant", error.message, character.name);
           if (/quota/i.test(error.message || "")) {
-            await refreshQuota();
+            const latestQuota = await refreshQuota();
+            if (Number(latestQuota?.remaining) === 0) {
+              await appendRewardedAdPrompt(ui.messages, ui.input, ui.send);
+            }
           }
           if (/quota|18 ans|profil|inscription/i.test(error.message)) {
             ui.input.disabled = true;
@@ -2295,49 +2304,90 @@ function openCreateMenu() {
     document.body.append(modal);
   }
 
+  async function runRewardedAd(button, userId) {
+    if (!button || button.disabled || !userId || !window.CharitUnityAds?.isAvailable?.()) return false;
+    button.disabled = true;
+    const originalLabel = "Regarder une pub · +10";
+    button.textContent = "Chargement de la publicité…";
+    let granted = false;
+    try {
+      const before = await window.NiyyaAPI.getQuota();
+      const outcome = await window.CharitUnityAds.showRewarded(userId);
+      if (!outcome?.completed) {
+        showToast("La publicité n’a pas été terminée. Aucun message bonus n’a été ajouté.");
+        return false;
+      }
+      button.textContent = "Vérification de la récompense…";
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        await new Promise(resolve => window.setTimeout(resolve, 2000));
+        const latest = await window.NiyyaAPI.getQuota();
+        if (Number(latest.bonusMessages || 0) > Number(before.bonusMessages || 0)) {
+          granted = true;
+          break;
+        }
+      }
+      await refreshQuota();
+      showToast(granted
+        ? "10 messages bonus ont été ajoutés à ton compte."
+        : "Publicité terminée. La récompense attend encore la confirmation sécurisée de Unity Ads.");
+      return granted;
+    } catch (error) {
+      showToast(error.message || "Publicité indisponible pour le moment.");
+      return false;
+    } finally {
+      button.disabled = false;
+      button.textContent = originalLabel;
+    }
+  }
+
+  async function appendRewardedAdPrompt(messages, input, send) {
+    if (messages.querySelector(".chat-rewarded-ad-prompt") ||
+        !window.CharitUnityAds?.isAvailable?.()) return;
+    try {
+      const [session, quota] = await Promise.all([
+        window.NiyyaAPI.getSession(),
+        window.NiyyaAPI.getQuota()
+      ]);
+      const userId = session?.user?.id;
+      if (!userId || quota.tier === "vip" || Number(quota.remaining) > 0 ||
+          Number(quota.rewardedVideosRemaining || 0) <= 0 ||
+          Number(quota.globalResponsesRemaining || 0) < 10) return;
+      const prompt = element("div", "chat-rewarded-ad-prompt");
+      prompt.append(element("p", "chat-status",
+        "Tu as utilisé tes 30 messages gratuits. Regarde une vidéo pour recevoir 10 messages supplémentaires."));
+      const button = element("button", "chat-send chat-rewarded-ad-button", "Regarder une pub · +10");
+      button.type = "button";
+      button.addEventListener("click", async () => {
+        const granted = await runRewardedAd(button, userId);
+        if (!granted) return;
+        const latest = await window.NiyyaAPI.getQuota().catch(() => null);
+        if (Number(latest?.remaining) > 0) {
+          input.disabled = false;
+          send.disabled = false;
+          prompt.remove();
+          input.focus();
+        }
+      });
+      prompt.append(button);
+      messages.append(prompt);
+      messages.scrollTop = messages.scrollHeight;
+    } catch (error) {
+      console.warn("Impossible de préparer l’offre publicitaire :", error.message);
+    }
+  }
+
   async function initializeRewardedAds(user, quota) {
     const button = document.getElementById("rewarded-ad-button");
     if (!button || quota?.tier === "vip" || !window.CharitUnityAds?.isAvailable?.()) return;
     try {
       await window.CharitUnityAds.initialize(user);
       button.dataset.initialized = "true";
-      button.hidden = Number(quota?.rewardedVideosRemaining ?? 5) <= 0 ||
+      button.hidden = Number(quota?.remaining ?? 1) > 0 ||
+        Number(quota?.rewardedVideosRemaining ?? 5) <= 0 ||
         Number(quota?.globalResponsesRemaining ?? 10000) < 10;
       if (button.dataset.bound === "true") return;
       button.dataset.bound = "true";
-      button.addEventListener("click", async () => {
-        if (button.disabled) return;
-        button.disabled = true;
-        const originalLabel = "Regarder une pub · +10";
-        button.textContent = "Chargement de la publicité…";
-        try {
-          const before = await window.NiyyaAPI.getQuota();
-          const outcome = await window.CharitUnityAds.showRewarded(user.id);
-          if (!outcome?.completed) {
-            showToast("La publicité n’a pas été terminée. Aucun message bonus n’a été ajouté.");
-            return;
-          }
-          button.textContent = "Vérification de la récompense…";
-          let granted = false;
-          for (let attempt = 0; attempt < 6; attempt += 1) {
-            await new Promise(resolve => window.setTimeout(resolve, 2000));
-            const latest = await window.NiyyaAPI.getQuota();
-            if (Number(latest.bonusMessages || 0) > Number(before.bonusMessages || 0)) {
-              granted = true;
-              break;
-            }
-          }
-          await refreshQuota();
-          showToast(granted
-            ? "10 messages bonus ont été ajoutés à ton compte."
-            : "Publicité terminée. La récompense attend encore la confirmation sécurisée de Unity Ads.");
-        } catch (error) {
-          showToast(error.message || "Publicité indisponible pour le moment.");
-        } finally {
-          button.disabled = false;
-          button.textContent = originalLabel;
-        }
-      });
+      button.addEventListener("click", () => runRewardedAd(button, user.id));
     } catch (error) {
       button.hidden = true;
       console.warn("Unity Ads indisponible :", error.message);
