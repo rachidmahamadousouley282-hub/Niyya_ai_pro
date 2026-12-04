@@ -1,4 +1,3 @@
-
 "use strict";
 
 const express = require("express");
@@ -20,6 +19,7 @@ const supportAdminRoutes = require("./routes/support-admin.routes");
 const analyticsRoutes = require("./routes/analytics.routes");
 const teamRoutes = require("./routes/team.routes");
 const adsRoutes = require("./routes/ads.routes");
+const providerEngine = require("./engines/provider.engine");
 
 const app = express();
 
@@ -114,6 +114,36 @@ app.get("/api/health", (req, res) => {
     application: "CHARIT.AI V2",
     message: "Le serveur fonctionne."
   });
+});
+
+// Exposes operational status only. Never returns provider credentials.
+app.get("/api/health/ai", (req, res) => {
+  try {
+    const provider = providerEngine.getProviderStatus();
+    return res.status(provider.ready ? 200 : 503).json({
+      status: provider.ready ? "ok" : "unavailable",
+      application: "CHARIT.AI V2",
+      ai: {
+        provider: provider.provider,
+        model: provider.model,
+        configured: provider.configured,
+        mode: provider.mode,
+        blocked: provider.blocked,
+        reason: provider.reason
+      }
+    });
+  } catch {
+    return res.status(503).json({
+      status: "unavailable",
+      application: "CHARIT.AI V2",
+      ai: {
+        provider: "unknown",
+        configured: false,
+        blocked: true,
+        reason: "La configuration IA est invalide."
+      }
+    });
+  }
 });
 
 app.use("/api/auth", authRoutes);
