@@ -2404,10 +2404,13 @@ function openCreateMenu() {
     if (!button || quota?.tier === "vip" || !window.CharitUnityAds?.isAvailable?.()) return;
     try {
       await window.CharitUnityAds.initialize(user);
+      const adsHealth = await window.NiyyaAPI.getAdsHealth().catch(() => ({ configured: false }));
       button.dataset.initialized = "true";
       button.hidden = Number(quota?.remaining ?? 1) > 0 ||
         Number(quota?.rewardedVideosRemaining ?? 5) <= 0 ||
         Number(quota?.globalResponsesRemaining ?? 10000) < 10;
+      button.disabled = adsHealth.configured !== true;
+      if (button.disabled) button.title = "La configuration sécurisée des récompenses publicitaires est en attente.";
       if (button.dataset.bound === "true") return;
       button.dataset.bound = "true";
       button.addEventListener("click", () => runRewardedAd(button, user.id));
