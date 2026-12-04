@@ -25,12 +25,20 @@ test("web loading logo remains fully opaque during its subtle animation", () => 
 });
 
 test("character category filters appear directly between search and the character grid", () => {
+  const discoverHeading = html.indexOf('id="discover"');
   const search = html.indexOf('id="character-search"');
   const categories = html.indexOf('id="character-categories"');
   const grid = html.indexOf('id="character-grid"');
-  assert.ok(search >= 0 && categories > search && grid > categories);
+  assert.ok(discoverHeading >= 0 && categories > discoverHeading && search > categories && grid > search);
   assert.equal((html.match(/id="character-categories"/g) || []).length, 1);
   assert.match(app, /const categorySection = document\.getElementById\("character-categories"\)/);
-  assert.match(app, /if \(categorySection\) categorySection\.hidden = searching/);
+  assert.doesNotMatch(app, /categorySection\.hidden/);
   assert.match(home, /#discover \.character-category-filter \.category-list[\s\S]*overflow-x: auto/);
+});
+
+test("discovery characters rotate periodically without interrupting search or category filters", () => {
+  assert.match(app, /function shuffleDiscoveryCharacters\(source = characters\)/);
+  assert.match(app, /discoveryOrder = shuffleDiscoveryCharacters\(characters\)/);
+  assert.match(app, /10 \* 60 \* 1000/);
+  assert.match(app, /searchInput\.value\.trim\(\)[\s\S]*activeCategory !== "all"[\s\S]*activeView !== "discover"/);
 });
