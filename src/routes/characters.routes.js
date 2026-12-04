@@ -686,7 +686,7 @@ router.get("/trending",optionalAuth,requireNotPending,async(req,res)=>{
   try{
     const result=await query(
       `WITH eligible AS (
-        SELECT c.id,c.slug,c.name,c.tagline,
+        SELECT c.id,c.slug,c.universe_key,c.name,c.tagline,
           CASE WHEN c.is_system OR c.avatar_status='approved' THEN c.avatar_url ELSE NULL END AS avatar_url,
           c.short_bio,c.category,c.tags,c.is_system,c.published_at,
           CASE WHEN c.is_system THEN 'CHARIT.AI'::varchar ELSE u.pseudonym END AS creator_pseudonym
@@ -812,7 +812,7 @@ router.get("/:characterId", optionalAuth, requireNotPending, async (req, res) =>
     const { characterId } = req.params;
     if (!UUID_REGEX.test(characterId)) return res.status(400).json({ error: "Identifiant de personnage invalide." });
     const result = await query(
-      `SELECT c.id, c.slug, c.name, c.tagline,
+      `SELECT c.id, c.slug, c.universe_key, c.name, c.tagline,
               CASE WHEN c.is_system OR c.avatar_status = 'approved' THEN c.avatar_url ELSE NULL END AS avatar_url,
               c.short_bio,
               (SELECT COUNT(*)::bigint FROM public.character_view_events v WHERE v.character_id = c.id) AS view_count,
