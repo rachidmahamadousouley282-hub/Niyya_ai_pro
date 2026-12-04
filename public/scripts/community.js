@@ -46,7 +46,7 @@
     const showStandaloneView = view => {
       restoreHome();
       const visibleIds = view === "characters"
-        ? new Set(["discover", "character-categories", "creator-studio"])
+        ? new Set(["discover", "creator-studio"])
         : new Set(["trending"]);
       Array.from(main.children).forEach(section => {
         section.hidden = !visibleIds.has(section.id);

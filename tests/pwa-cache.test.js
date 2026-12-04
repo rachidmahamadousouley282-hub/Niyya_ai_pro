@@ -40,8 +40,8 @@ test("The create publication option uses a pencil icon", () => {
 });
 
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v14"/);
-  assert.ok(html.includes("/scripts/app.js?v=public-ui-i18n-v5-badges"));
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v15"/);
+  assert.ok(html.includes("/scripts/app.js?v=character-filter-placement-v1-20261204"));
   assert.ok(html.includes("/scripts/community.js?v=community-i18n-v4"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
 });
@@ -139,13 +139,13 @@ test("Explorer offers a working reset when search or category filters return no 
 });
 
 
-test("Typing a discovery search filters the category row without moving the discovery section", () => {
+test("Typing a discovery search hides only the category filter below the search field", () => {
   const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
   const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
-  assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
+  assert.match(app, /document\.getElementById\("character-categories"\)/);
   assert.match(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
-  assert.ok(html.includes("app.js?v=public-ui-i18n-v5-badges"));
+  assert.ok(html.includes("app.js?v=character-filter-placement-v1-20261204"));
 });
 
 
@@ -188,10 +188,12 @@ test("Character loading and retry messages are translated in all supported langu
   }
 });
 
-test("Search hides only the category filters and leaves discovery directly below the hero", () => {
+test("Search hides only the category filters and keeps them inside the discovery view", () => {
   const app = fs.readFileSync(path.join(root, "public/scripts/app.js"), "utf8");
-  assert.match(app, /document\.querySelector\("\.category-list"\)\?\.closest\("\.section"\)/);
-  assert.doesNotMatch(app, /homeHero\.after\(discoverSection\)/);
+  const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
+  assert.match(app, /document\.getElementById\("character-categories"\)/);
+  assert.match(app, /categorySection\.hidden = searching/);
+  assert.match(html, /id="character-search"[\s\S]*id="character-categories"[\s\S]*id="character-grid"/);
 });
 
 test("World trend rankings use recent database activity and separate official characters", () => {
@@ -214,7 +216,7 @@ test("Character and trends navigation use separate standalone views", () => {
   const community = fs.readFileSync(path.join(root, "public/scripts/community.js"), "utf8");
   assert.match(community, /showStandaloneView\("characters"\)/);
   assert.match(community, /showStandaloneView\("trending"\)/);
-  assert.match(community, /new Set\(\["discover", "character-categories", "creator-studio"\]\)/);
+  assert.match(community, /new Set\(\["discover", "creator-studio"\]\)/);
   assert.match(community, /Array\.from\(main\.children\)\.forEach\(section => \{ section\.hidden = false; \}\)/);
 });
 
@@ -234,7 +236,7 @@ test("Public shell language catalogue covers six languages and keeps private pag
   assert.match(i18n, /translateText/);
   assert.match(i18n, /document\.documentElement\.dir = current === "ar" \? "rtl" : "ltr"/);
   assert.match(html, /i18n\.js\?v=public-i18n-v3-20261201/);
-  assert.match(html, /app\.js\?v=public-ui-i18n-v5-badges/);
+  assert.match(html, /app\.js\?v=character-filter-placement-v1-20261204/);
 });
 
 test("The public support page follows the saved language while private workspaces stay French-only", () => {
