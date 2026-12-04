@@ -46,3 +46,15 @@ test("15 free messages are enforced by the API and database migration", () => {
   assert.match(migration, /GREATEST\(15 \+ v_bonus \+ 10 - v_used, 0\)/);
   assert.doesNotMatch(migration, /30 \+/);
 });
+
+
+test("Android build registers the Unity Ads Java plugin in MainActivity", () => {
+  const script = fs.readFileSync(path.join(__dirname, "../scripts/register-android-unity-plugin.js"), "utf8");
+  const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
+  const buildWorkflow = fs.readFileSync(path.join(__dirname, "../.github/workflows/android-build.yml"), "utf8");
+  const releaseWorkflow = fs.readFileSync(path.join(__dirname, "../.github/workflows/android-release.yml"), "utf8");
+  assert.equal(packageJson.scripts["android:register-plugins"], "node scripts/register-android-unity-plugin.js");
+  assert.match(script, /registerPlugin\(UnityAdsPlugin\.class\)/);
+  assert.match(buildWorkflow, /npx cap add android[\s\S]*npm run android:register-plugins[\s\S]*npx cap sync android/);
+  assert.match(releaseWorkflow, /npx cap add android[\s\S]*npm run android:register-plugins[\s\S]*npx cap sync android/);
+});
