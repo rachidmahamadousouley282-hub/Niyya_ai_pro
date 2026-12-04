@@ -1420,6 +1420,156 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         content.append(passwordForm);
 
+        const memoryPanel = element("section", "account-memory-settings");
+        const uiLanguage = window.NiyyaI18n?.getLanguage() || "en";
+        const memoryCopy = uiLanguage === "fr" ? {
+          title: "Mémoire et confidentialité",
+          description: "Consulte les souvenirs conservés, mets la mémoire en pause ou efface-les.",
+          enabled: "Autoriser CHARIT.AI à utiliser la mémoire",
+          delete: "Supprimer",
+          clear: "Effacer toute ma mémoire",
+          confirm: "Effacer tous les souvenirs et résumés enregistrés ? Cette action est définitive.",
+          empty: "Aucun souvenir enregistré.",
+          saved: "Préférence mémoire mise à jour.",
+          cleared: "Mémoire effacée et désactivée.",
+          error: "Impossible de charger ou modifier la mémoire."
+        } : {
+          title: "Memory & privacy",
+          description: "Review saved memories, pause memory or delete what has been stored.",
+          enabled: "Allow CHARIT.AI to use memory",
+          delete: "Delete",
+          clear: "Clear all my memory",
+          confirm: "Delete all saved memories and summaries? This cannot be undone.",
+          empty: "No saved memories.",
+          saved: "Memory preference updated.",
+          cleared: "Memory cleared and disabled.",
+          error: "Unable to load or update memory."
+        };
+        memoryPanel.append(
+          element("h3", "", memoryCopy.title),
+          element("p", "account-note", memoryCopy.description)
+        );
+        const memoryToggleLabel = element("label", "account-field account-memory-toggle-label");
+        const memoryToggle = element("input", "account-memory-toggle");
+        memoryToggle.type = "checkbox";
+        const memoryToggleText = element("span", "", memoryCopy.enabled);
+        memoryToggleLabel.append(memoryToggle, memoryToggleText);
+        const memoryStatus = element("p", "chat-status", "");
+        memoryStatus.setAttribute("role", "status");
+        const memoryItems = element("div", "account-memory-list");
+        const clearMemoryButton = element("button", "account-secondary account-memory-clear", memoryCopy.clear);
+        clearMemoryButton.type = "button";
+        memoryPanel.append(memoryToggleLabel, memoryStatus, memoryItems, clearMemoryButton);
+        content.append(memoryPanel);
+
+        const requestMemory = async (path = "", requestOptions = {}) => {
+          const response = await fetch("/api/settings/memory" + path, {
+            credentials: "same-origin",
+            ...requestOptions,
+            headers: {
+              ...(requestOptions.body ? { "Content-Type": "application/json" } : {}),
+              ...(requestOptions.headers || {})
+            }
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || memoryCopy.error);
+          return data;
+        };
+
+        const loadMemory = async () => {
+          const data = await requestMemory();
+          memoryToggle.checked = data.memoryEnabled === true;
+          memoryItems.replaceChildren();
+          const groups = [
+            {
+              title: uiLanguage === "fr" ? "Souvenirs personnels" : "Personal memories",
+              items: (data.personalMemories || []).map(item => ({
+                id: item.id,
+                text: item.fact_text,
+                path: "/" + encodeURIComponent(item.id)
+              }))
+            },
+            {
+              title: uiLanguage === "fr" ? "Souvenirs des personnages" : "Character memories",
+              items: (data.characterMemories || []).map(item => ({
+                id: item.id,
+                text: (item.character_name || "Character") + " · " + item.content,
+                path: "/" + encodeURIComponent(item.id)
+              }))
+            },
+            {
+              title: uiLanguage === "fr" ? "Résumés de conversations" : "Conversation summaries",
+              items: (data.conversationSummaries || []).map(item => ({
+                id: item.conversation_id,
+                text: (item.character_name || "Character") + " · " + item.summary,
+                path: "/summaries/" + encodeURIComponent(item.conversation_id)
+              }))
+            }
+          ];
+          let count = 0;
+          groups.forEach(group => {
+            if (!group.items.length) return;
+            memoryItems.append(element("h4", "account-memory-group-title", group.title));
+            group.items.forEach(item => {
+              count += 1;
+              const row = element("div", "account-memory-item");
+              row.append(element("p", "", item.text || ""));
+              const remove = element("button", "profile-link-button", memoryCopy.delete);
+              remove.type = "button";
+              remove.addEventListener("click", async () => {
+                remove.disabled = true;
+                try {
+                  await requestMemory(item.path, { method: "DELETE" });
+                  await loadMemory();
+                } catch (error) {
+                  memoryStatus.textContent = error.message || memoryCopy.error;
+                  remove.disabled = false;
+                }
+              });
+              row.append(remove);
+              memoryItems.append(row);
+            });
+          });
+          if (!count) memoryItems.append(element("p", "account-note", memoryCopy.empty));
+        };
+
+        memoryToggle.addEventListener("change", async () => {
+          memoryToggle.disabled = true;
+          try {
+            const result = await requestMemory("", {
+              method: "PATCH",
+              body: JSON.stringify({ memoryEnabled: memoryToggle.checked })
+            });
+            memoryToggle.checked = result.memoryEnabled === true;
+            memoryStatus.textContent = memoryCopy.saved;
+          } catch (error) {
+            memoryToggle.checked = !memoryToggle.checked;
+            memoryStatus.textContent = error.message || memoryCopy.error;
+          } finally {
+            memoryToggle.disabled = false;
+          }
+        });
+
+        clearMemoryButton.addEventListener("click", async () => {
+          if (!window.confirm(memoryCopy.confirm)) return;
+          clearMemoryButton.disabled = true;
+          try {
+            await requestMemory("", { method: "DELETE" });
+            memoryToggle.checked = false;
+            memoryStatus.textContent = memoryCopy.cleared;
+            await loadMemory();
+          } catch (error) {
+            memoryStatus.textContent = error.message || memoryCopy.error;
+          } finally {
+            clearMemoryButton.disabled = false;
+          }
+        });
+
+        loadMemory().catch(error => {
+          memoryStatus.textContent = error.message || memoryCopy.error;
+          memoryToggle.disabled = true;
+        });
+
         const logout = element("button", "account-secondary", "Se déconnecter");
         logout.type = "button";
         logout.addEventListener("click", async () => {
