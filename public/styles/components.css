@@ -872,3 +872,18 @@ html[data-theme="light"] .settings-policy-links a { color: #6943b5; }
 
 .creator-delete-button{border-color:rgba(255,91,112,.34);color:#ff7a8d}
 .creator-delete-button:hover{background:rgba(255,91,112,.1);border-color:rgba(255,91,112,.7)}
+
+.account-memory-settings { display:grid; gap:12px; padding-top:16px; border-top:1px solid var(--border); }
+.account-memory-settings h3 { margin:0; font:700 17px 'Space Grotesk',sans-serif; }
+.account-memory-toggle-label { display:flex; grid-template-columns:auto 1fr; align-items:center; gap:10px; }
+.account-memory-toggle { width:18px; height:18px; accent-color:#9b72f5; }
+.account-memory-list { display:grid; gap:9px; }
+.account-memory-group-title { margin:8px 0 0; color:#cbb7ff; font-size:12px; }
+.account-memory-item { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:10px; border:1px solid var(--border); border-radius:11px; background:rgba(12,10,19,.4); }
+.account-memory-item p { flex:1; min-width:0; margin:0; color:#e4deed; font-size:12px; line-height:1.6; overflow-wrap:anywhere; white-space:pre-wrap; }
+.account-memory-item .profile-link-button { width:auto; min-height:32px; flex:0 0 auto; padding:0 10px; }
+.account-memory-clear { border-color:rgba(255,115,115,.35); color:#ffb5b5; }
+@media (max-width:520px) {
+  .account-memory-item { flex-direction:column; }
+  .account-memory-item .profile-link-button { width:100%; }
+}
