@@ -1001,3 +1001,14 @@ body{background:#090909!important;color:#f2f2f2!important}
 .legal-content a{color:#ff8796;text-decoration:underline}
 .legal-warning{padding:13px 15px;border:1px solid rgba(229,43,67,.32);border-radius:12px;background:rgba(229,43,67,.09);color:#ffb0ba!important}
 @media(max-width:600px){.legal-content{margin:20px auto 70px;padding:20px 16px;border-radius:17px}.legal-content h2{font-size:17px}}
+
+/* CHARIT.AI discovery: keep category filters directly under search. */
+.character-category-bar {
+  margin: 14px 0 22px;
+}
+.character-category-bar .category-heading {
+  margin-bottom: 12px;
+}
+.character-category-bar .category-list {
+  align-items: center;
+}
