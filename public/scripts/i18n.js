@@ -259,10 +259,10 @@
   }
 
   let current = supported.includes(localStorage.getItem(STORAGE_KEY))
-    ? localStorage.getItem(STORAGE_KEY) : "fr";
+    ? localStorage.getItem(STORAGE_KEY) : "en";
 
   function apply(language) {
-    current = supported.includes(language) ? language : "fr";
+    current = supported.includes(language) ? language : "en";
     const t = translations[current];
     document.documentElement.lang = current;
     document.documentElement.dir = current === "ar" ? "rtl" : "ltr";

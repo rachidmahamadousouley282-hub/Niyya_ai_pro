@@ -19,8 +19,8 @@ function explicitLanguage(text) {
   return null;
 }
 
-function resolveConversationLanguage(message, history = [], interfaceLanguage = "fr") {
-  let selected = SUPPORTED.has(interfaceLanguage) ? interfaceLanguage : "fr";
+function resolveConversationLanguage(message, history = [], interfaceLanguage = "en") {
+  let selected = SUPPORTED.has(interfaceLanguage) ? interfaceLanguage : "en";
   const turns = [
     ...(Array.isArray(history) ? history : []),
     { role: "user", content: typeof message === "string" ? message : "" }

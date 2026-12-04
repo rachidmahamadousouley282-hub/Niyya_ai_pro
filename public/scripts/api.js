@@ -168,7 +168,7 @@
     getConversations() { return request("/chat/conversations"); },
     createConversation(characterId) { return request("/chat/conversations", { method: "POST", body: { characterId } }); },
     getMessages(conversationId) { return request(`/chat/${encodeURIComponent(conversationId)}/messages`); },
-    sendMessage(conversationId, message, language = "fr") {
+    sendMessage(conversationId, message, language = "en") {
       return request(`/chat/${encodeURIComponent(conversationId)}/messages`, {
         method: "POST", body: { message, language }
       });

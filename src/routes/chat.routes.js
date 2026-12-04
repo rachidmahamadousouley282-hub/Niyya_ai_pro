@@ -261,7 +261,7 @@ router.post("/:conversationId/messages", requireAuth, requireApprovedAccount, re
   const supportedLanguages = ["fr", "en", "es", "ar", "de", "pt"];
   const interfaceLanguage = supportedLanguages.includes(requestedLanguage)
     ? requestedLanguage
-    : "fr";
+    : "en";
   // Honor a language switch immediately, even when the interface itself uses another language.
   let responseLanguage = resolveConversationLanguage(message, [], interfaceLanguage);
 

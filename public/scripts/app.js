@@ -412,7 +412,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
           const details = element("span", "history-details");
           details.append(element("strong", "", conversation.character_name || "Personnage"), element("small", "", conversation.title || "Conversation"));
-          const date = conversation.updated_at ? new Date(conversation.updated_at).toLocaleDateString(window.NiyyaI18n?.getLanguage() || "fr", {day:"numeric",month:"short"}) : "";
+          const date = conversation.updated_at ? new Date(conversation.updated_at).toLocaleDateString(window.NiyyaI18n?.getLanguage() || "en", {day:"numeric",month:"short"}) : "";
           row.append(avatar, details, element("span", "history-date", date));
           row.addEventListener("click", async () => {
             row.disabled = true;
@@ -456,7 +456,7 @@ document.addEventListener("DOMContentLoaded", () => {
           Number(data.rewardedVideosRemaining || 0) <= 0 ||
           Number(data.globalResponsesRemaining || 0) < 10;
       }
-      const lang = window.NiyyaI18n?.getLanguage() || "fr";
+      const lang = window.NiyyaI18n?.getLanguage() || "en";
       if (data.tier === "vip") {
         badge.textContent = lang === "en" ? "VIP · Extended access" :
           lang === "es" ? "VIP · Acceso ampliado" :
@@ -617,8 +617,8 @@ document.addEventListener("DOMContentLoaded", () => {
       art.append(element("span", "profile-monogram",
         (character.name || "N").slice(0, 1).toUpperCase()));
     }
-    const language = window.NiyyaI18n?.getLanguage() || "fr";
-    const localized = character.profile_i18n?.[language] || character.profile_i18n?.fr || {};
+    const language = window.NiyyaI18n?.getLanguage() || "en";
+    const localized = character.profile_i18n?.[language] || character.profile_i18n?.en || character.profile_i18n?.fr || {};
     const topInfo = element("div", "profile-top-info");
     topInfo.append(
       element("span", "eyebrow", localized.category || String(character.category || "original").toUpperCase()),
@@ -795,7 +795,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const waiting = showThinking ? element("p", "chat-status", t("preparing")) : null;
         if (waiting) ui.messages.append(waiting);
         try {
-          const result = await window.NiyyaAPI.sendMessage(conversationId, text, window.NiyyaI18n?.getLanguage() || "fr");
+          const result = await window.NiyyaAPI.sendMessage(conversationId, text, window.NiyyaI18n?.getLanguage() || "en");
           waiting?.remove();
           await addMessageTyping(ui.messages, result.reply, character.name);
           if (result.memorySaved) showToast("Souvenir enregistré pour ce personnage.");
