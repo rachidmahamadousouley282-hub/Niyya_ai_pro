@@ -40,8 +40,8 @@ test("The create publication option uses a pencil icon", () => {
 });
 
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v16"/);
-  assert.ok(html.includes("/scripts/app.js?v=discovery-order-rotation-v2-20261204"));
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v17"/);
+  assert.ok(html.includes("/scripts/app.js?v=rewarded-after-quota-v2-20261204"));
   assert.ok(html.includes("/scripts/community.js?v=community-i18n-v4"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
 });
@@ -145,7 +145,7 @@ test("Typing a discovery search keeps category filters visible above the search 
   assert.doesNotMatch(app, /categorySection\.hidden = searching/);
   assert.match(app, /homeHero\?\.classList\.toggle\("is-searching", searching\)/);
   assert.match(html, /id="character-categories"[\s\S]*id="character-search"/);
-  assert.ok(html.includes("app.js?v=discovery-order-rotation-v2-20261204"));
+  assert.ok(html.includes("app.js?v=rewarded-after-quota-v2-20261204"));
 });
 
 test("Chat composer supports Enter to send, Shift+Enter for a newline, and automatic height", () => {
@@ -234,7 +234,7 @@ test("Public shell language catalogue covers six languages and keeps private pag
   assert.match(i18n, /translateText/);
   assert.match(i18n, /document\.documentElement\.dir = current === "ar" \? "rtl" : "ltr"/);
   assert.match(html, /i18n\.js\?v=public-i18n-v3-20261201/);
-  assert.match(html, /app\.js\?v=discovery-order-rotation-v2-20261204/);
+  assert.match(html, /app\.js\?v=rewarded-after-quota-v2-20261204/);
 });
 
 test("The public support page follows the saved language while private workspaces stay French-only", () => {
