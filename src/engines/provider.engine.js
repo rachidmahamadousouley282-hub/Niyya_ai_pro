@@ -4,10 +4,9 @@
  * CHARIT.AI V2
  * Provider Engine
  *
- * Le mode mock reste le mode par défaut.
- * Cloudflare Workers AI ne s'active que si le déploiement le demande
- * explicitement et si ses deux paramètres secrets sont présents.
- * Aucun fournisseur de secours payant n'est appelé automatiquement.
+ * Le mode mock est réservé au développement.
+ * En production, aucun faux message ne doit être renvoyé à l'utilisateur.
+ * Aucun fournisseur payant de secours n'est appelé automatiquement.
  */
 
 const SUPPORTED_PROVIDERS = Object.freeze([
@@ -19,7 +18,6 @@ const SUPPORTED_PROVIDERS = Object.freeze([
 ]);
 
 const DEFAULT_PROVIDER = "mock";
-
 const CLOUDFLARE_DEFAULT_MODEL = "@cf/zai-org/glm-4.7-flash";
 
 function normalizeProvider(provider) {
@@ -36,12 +34,72 @@ function normalizeProvider(provider) {
   return normalized;
 }
 
+/**
+ * État opérationnel non sensible, utilisable par le health check.
+ * Ne retourne jamais de clé, jeton, identifiant secret ou URL privée.
+ */
+function getProviderStatus() {
+  const provider = normalizeProvider(
+    process.env.AI_PROVIDER || DEFAULT_PROVIDER
+  );
+  const production = process.env.NODE_ENV === "production";
+
+  if (provider === "mock") {
+    return {
+      provider,
+      model: "niyya-mock-v1",
+      configured: true,
+      ready: !production,
+      mode: "development-only",
+      blocked: production,
+      reason: production
+        ? "Le fournisseur mock est interdit en production."
+        : null
+    };
+  }
+
+  if (provider === "cloudflare") {
+    const configured = Boolean(
+      process.env.CLOUDFLARE_ACCOUNT_ID &&
+      process.env.CLOUDFLARE_API_TOKEN
+    );
+
+    return {
+      provider,
+      model: process.env.CLOUDFLARE_MODEL || CLOUDFLARE_DEFAULT_MODEL,
+      configured,
+      ready: configured,
+      mode: "cloudflare-workers-ai",
+      blocked: false,
+      reason: configured
+        ? null
+        : "Cloudflare Workers AI n'est pas entièrement configuré."
+    };
+  }
+
+  return {
+    provider,
+    model: null,
+    configured: false,
+    ready: false,
+    mode: "disabled",
+    blocked: true,
+    reason: "Cet adaptateur IA n'est pas activé."
+  };
+}
+
 function getProviderConfig() {
   const provider = normalizeProvider(
     process.env.AI_PROVIDER || DEFAULT_PROVIDER
   );
 
   if (provider === "mock") {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "Le fournisseur mock est interdit en production. Configure un fournisseur IA réel."
+      );
+    }
+
     return {
       provider: "mock",
       model: "niyya-mock-v1",
@@ -71,7 +129,7 @@ function getProviderConfig() {
 
   // Les autres fournisseurs restent désactivés : aucun fallback payant.
   throw new Error(
-    "Mode gratuit CHARIT.AI actif : les fournisseurs payants sont désactivés."
+    "Le mode gratuit CHARIT.AI actif : les fournisseurs payants sont désactivés."
   );
 }
 
@@ -81,7 +139,7 @@ function getAvailableProviders() {
       return {
         name: "mock",
         configured: true,
-        mode: "free"
+        mode: "development-only"
       };
     }
 
@@ -109,5 +167,6 @@ module.exports = {
   DEFAULT_PROVIDER,
   normalizeProvider,
   getProviderConfig,
+  getProviderStatus,
   getAvailableProviders
 };
