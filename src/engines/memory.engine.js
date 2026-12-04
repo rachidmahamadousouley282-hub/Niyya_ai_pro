@@ -458,7 +458,10 @@ async function saveConversationSummary({
     characterId,
     conversationId,
     summary,
-    messagesCount = 0
+    messagesCount = 0,
+    summaryCoveredAt = null,
+    summaryCoveredMessageId = null,
+    summarySchemaVersion = 1
 }) {
     validateUUID(userId, "userId");
     validateUUID(characterId, "characterId");
@@ -469,16 +472,20 @@ async function saveConversationSummary({
     }
 
     const normalizedSummary = summary.trim();
-
     if (normalizedSummary.length > MAX_SUMMARY_LENGTH) {
         throw new RangeError("Summary is too long.");
     }
-
-    if (
-        !Number.isInteger(messagesCount) ||
-        messagesCount < 0
-    ) {
+    if (!Number.isInteger(messagesCount) || messagesCount < 0) {
         throw new RangeError("Invalid messagesCount.");
+    }
+    if (summaryCoveredAt !== null && !(summaryCoveredAt instanceof Date) && Number.isNaN(Date.parse(summaryCoveredAt))) {
+        throw new TypeError("Invalid summaryCoveredAt.");
+    }
+    if (summaryCoveredMessageId !== null) {
+        validateUUID(summaryCoveredMessageId, "summaryCoveredMessageId");
+    }
+    if (!Number.isInteger(summarySchemaVersion) || summarySchemaVersion < 1) {
+        throw new RangeError("Invalid summarySchemaVersion.");
     }
 
     return withTransaction(async (client) => {
@@ -492,18 +499,29 @@ async function saveConversationSummary({
                 character_id,
                 summary,
                 messages_count,
-                last_summarized_at
+                last_summarized_at,
+                summary_covered_at,
+                summary_covered_message_id,
+                summary_schema_version
             )
-            VALUES ($1, $2, $3, $4, $5, NOW())
+            VALUES ($1, $2, $3, $4, $5, NOW(), $6, $7, $8)
             ON CONFLICT (conversation_id)
             DO UPDATE SET
                 summary = EXCLUDED.summary,
                 messages_count = EXCLUDED.messages_count,
-                last_summarized_at = NOW()
+                last_summarized_at = NOW(),
+                summary_covered_at = COALESCE(EXCLUDED.summary_covered_at, conversation_summaries.summary_covered_at),
+                summary_covered_message_id = COALESCE(EXCLUDED.summary_covered_message_id, conversation_summaries.summary_covered_message_id),
+                summary_schema_version = EXCLUDED.summary_schema_version
             WHERE
                 conversation_summaries.user_id = EXCLUDED.user_id
-                AND conversation_summaries.character_id =
-                    EXCLUDED.character_id
+                AND conversation_summaries.character_id = EXCLUDED.character_id
+                AND (
+                    EXCLUDED.summary_covered_at IS NULL
+                    OR conversation_summaries.summary_covered_at IS NULL
+                    OR (conversation_summaries.summary_covered_at, conversation_summaries.summary_covered_message_id)
+                       < (EXCLUDED.summary_covered_at, EXCLUDED.summary_covered_message_id)
+                )
             RETURNING *
             `,
             [
@@ -511,14 +529,15 @@ async function saveConversationSummary({
                 userId,
                 characterId,
                 normalizedSummary,
-                messagesCount
+                messagesCount,
+                summaryCoveredAt,
+                summaryCoveredMessageId,
+                summarySchemaVersion
             ]
         );
 
-        if (!result.rows[0]) {
-            throw new Error("Conversation summary ownership mismatch.");
-        }
-
+        // A newer worker may have advanced the cursor while this summary was generated.
+        if (!result.rows[0]) return null;
         return result.rows[0];
     });
 }
