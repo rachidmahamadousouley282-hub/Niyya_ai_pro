@@ -352,15 +352,24 @@
   const THEME_STORAGE_KEY = "niyya-theme";
 
   function getTheme() {
-    return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
+    } catch {
+      return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    }
   }
 
   function applyTheme(theme) {
     const selected = theme === "light" ? "light" : "dark";
     document.documentElement.dataset.theme = selected;
-    localStorage.setItem(THEME_STORAGE_KEY, selected);
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = selected === "light" ? "#f4f5f8" : "#080808";
+    try { localStorage.setItem(THEME_STORAGE_KEY, selected); } catch {}
+    document.dispatchEvent(new CustomEvent("niyya:theme-changed", { detail: { theme: selected } }));
     return selected;
   }
+
+  window.NiyyaTheme = Object.freeze({ get: getTheme, apply: applyTheme });
 
   function openSettings() {
     document.querySelector(".niyya-modal")?.remove();
@@ -416,22 +425,26 @@
     const themeSelect = document.createElement("select");
     themeSelect.id = "niyya-theme-select";
     themeSelect.className = "language-select";
-    const themeOptions = current === "en"
-      ? [["dark","Dark"],["light","Light"]]
-      : current === "es"
-        ? [["dark","Oscuro"],["light","Claro"]]
-        : current === "ar"
-          ? [["dark","داكن"],["light","فاتح"]]
-          : current === "de" ? [["dark","Dunkel"],["light","Hell"]]
-          : current === "pt" ? [["dark","Escuro"],["light","Claro"]]
-          : [["dark","Sombre"],["light","Clair"]];
-    themeOptions.forEach(([value,name]) => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = name;
-      option.selected = value === getTheme();
-      themeSelect.append(option);
-    });
+    const renderThemeOptions = () => {
+      const options = current === "en"
+        ? [["dark","Dark"],["light","Light"]]
+        : current === "es"
+          ? [["dark","Oscuro"],["light","Claro"]]
+          : current === "ar"
+            ? [["dark","داكن"],["light","فاتح"]]
+            : current === "de" ? [["dark","Dunkel"],["light","Hell"]]
+            : current === "pt" ? [["dark","Escuro"],["light","Claro"]]
+            : [["dark","Sombre"],["light","Clair"]];
+      themeSelect.replaceChildren();
+      options.forEach(([value,name]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = name;
+        option.selected = value === getTheme();
+        themeSelect.append(option);
+      });
+    };
+    renderThemeOptions();
     themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
 
     const pauseLabel = document.createElement("label");
@@ -502,6 +515,7 @@
         languageLabel.textContent = updated.language;
         lengthLabel.textContent = current === "en" ? "Reply length" : current === "es" ? "Longitud de las respuestas" : current === "ar" ? "طول الردود" : current === "de" ? "Antwortlänge" : current === "pt" ? "Tamanho das respostas" : "Longueur des réponses";
         themeLabel.textContent = current === "en" ? "Appearance" : current === "es" ? "Apariencia" : current === "ar" ? "المظهر" : current === "de" ? "Darstellung" : current === "pt" ? "Aparência" : "Apparence";
+        renderThemeOptions();
         pauseText.textContent = current === "en" ? "Show thinking indicator" : current === "es" ? "Mostrar indicador de reflexión" : current === "ar" ? "إظهار مؤشر التفكير" : current === "de" ? "Denkhinweis anzeigen" : current === "pt" ? "Mostrar indicador de pensamento" : "Afficher l’indicateur de réflexion";
         termsLink.textContent = current === "en" ? "Terms of use" : current === "es" ? "Términos de uso" : current === "ar" ? "شروط الاستخدام" : current === "de" ? "Nutzungsbedingungen" : current === "pt" ? "Termos de uso" : "Conditions d’utilisation";
         privacyLink.textContent = current === "en" ? "Privacy policy" : current === "es" ? "Política de privacidad" : current === "ar" ? "سياسة الخصوصية" : current === "de" ? "Datenschutzerklärung" : current === "pt" ? "Política de privacidade" : "Politique de confidentialité";

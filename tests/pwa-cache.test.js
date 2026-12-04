@@ -19,10 +19,11 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
   const assets = [...html.matchAll(/(?:href|src)="(\/(?:styles|scripts)\/[^"]+)"/g)]
     .map(match => match[1]);
   assert.ok(assets.length > 0);
-  assert.ok(assets.includes("/scripts/i18n.js?v=public-i18n-v3-20261201"));
+  assert.ok(assets.includes("/scripts/i18n.js?v=theme-engine-v1-20261204"));
   assert.ok(assets.includes("/scripts/analytics.js?v=android-api-origin-v1-20261203"));
   assert.ok(assets.includes("/scripts/pwa.js?v=android-disable-pwa-v1-20261203"));
   assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v1-20261128"));
+  assert.ok(assets.includes("/styles/theme.css?v=charit-theme-system-v1-20261204"));
   for (const asset of assets) {
     assert.ok(serviceWorker.includes(JSON.stringify(asset)), "Missing from shell cache: " + asset);
   }
@@ -40,7 +41,7 @@ test("The create publication option uses a pencil icon", () => {
 });
 
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v16"/);
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v17"/);
   assert.ok(html.includes("/scripts/app.js?v=discovery-order-rotation-v2-20261204"));
   assert.ok(html.includes("/scripts/community.js?v=community-i18n-v4"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
@@ -233,7 +234,7 @@ test("Public shell language catalogue covers six languages and keeps private pag
   }
   assert.match(i18n, /translateText/);
   assert.match(i18n, /document\.documentElement\.dir = current === "ar" \? "rtl" : "ltr"/);
-  assert.match(html, /i18n\.js\?v=public-i18n-v3-20261201/);
+  assert.match(html, /i18n\.js\?v=theme-engine-v1-20261204/);
   assert.match(html, /app\.js\?v=discovery-order-rotation-v2-20261204/);
 });
 
