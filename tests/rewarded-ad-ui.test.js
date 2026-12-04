@@ -12,9 +12,9 @@ test("rewarded video stays hidden until the free message quota is exhausted", ()
   assert.match(app, /button\.hidden = Number\(quota\?\.remaining \?\? 1\) > 0/);
 });
 
-test("conversation offers a voluntary rewarded video when the 30 free messages are used", () => {
+test("conversation offers a voluntary rewarded video when the 15 free messages are used", () => {
   assert.match(app, /async function appendRewardedAdPrompt\(messages, input, send\)/);
-  assert.match(app, /Tu as utilisé tes 30 messages gratuits/);
+  assert.match(app, /Tu as utilisé tes 15 messages gratuits/);
   assert.match(app, /Regarder une pub · \+10/);
   assert.match(app, /if \(Number\(quotaAfterReply\?\.remaining\) === 0\)[\s\S]*appendRewardedAdPrompt/);
   assert.match(app, /if \(Number\(latestQuota\?\.remaining\) === 0\)[\s\S]*appendRewardedAdPrompt/);
@@ -24,4 +24,14 @@ test("reward is granted only after Unity reports completion and the server quota
   assert.match(app, /if \(!outcome\?\.completed\)[\s\S]*Aucun message bonus n’a été ajouté/);
   assert.match(app, /Number\(latest\.bonusMessages \|\| 0\) > Number\(before\.bonusMessages \|\| 0\)/);
   assert.match(app, /grantRewardedAd\w*|runRewardedAd/);
+});
+
+
+test("rewarded CTA checks native plugin availability and server reward configuration", () => {
+  const ads = fs.readFileSync(path.join(__dirname, "../public/scripts/unity-ads.js"), "utf8");
+  const api = fs.readFileSync(path.join(__dirname, "../public/scripts/api.js"), "utf8");
+  assert.match(ads, /isPluginAvailable\("UnityAds"\)/);
+  assert.match(api, /getAdsHealth\(\)/);
+  assert.match(app, /adsHealth\.configured === true/);
+  assert.match(app, /Publicité momentanément indisponible/);
 });
