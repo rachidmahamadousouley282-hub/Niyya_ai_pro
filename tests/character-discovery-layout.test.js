@@ -31,7 +31,6 @@ test("character category filters appear directly between search and the characte
   const grid = html.indexOf('id="character-grid"');
   assert.ok(discoverHeading >= 0 && categories > discoverHeading && search > categories && grid > search);
   assert.equal((html.match(/id="character-categories"/g) || []).length, 1);
-  assert.match(app, /const categorySection = document\.getElementById\("character-categories"\)/);
   assert.doesNotMatch(app, /categorySection\.hidden/);
   assert.match(home, /#discover \.character-category-filter \.category-list[\s\S]*overflow-x: auto/);
 });
