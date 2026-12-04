@@ -31,7 +31,9 @@ function createResponse() {
     statusCode: 200,
     body: null,
     contentType: null,
+    headers: {},
     status(code) { this.statusCode = code; return this; },
+    set(name, value) { this.headers[name] = value; return this; },
     type(value) { this.contentType = value; return this; },
     send(value) { this.body = value; return this; }
   };
@@ -40,11 +42,14 @@ function createResponse() {
 test("Unity callback fails closed when the signing secret is missing", async () => {
   const previous = process.env.UNITYADS_S2S_SECRET;
   delete process.env.UNITYADS_S2S_SECRET;
-  const res = createResponse();
-  await handler({ query: { sid: USER_ID, oid: "offer-1", hmac: "0".repeat(32) } }, res);
-  assert.equal(res.statusCode, 503);
-  if (previous === undefined) delete process.env.UNITYADS_S2S_SECRET;
-  else process.env.UNITYADS_S2S_SECRET = previous;
+  try {
+    const res = createResponse();
+    await handler({ query: { sid: USER_ID, oid: "offer-1", hmac: "0".repeat(32) } }, res);
+    assert.equal(res.statusCode, 503);
+  } finally {
+    if (previous === undefined) delete process.env.UNITYADS_S2S_SECRET;
+    else process.env.UNITYADS_S2S_SECRET = previous;
+  }
 });
 
 test("Unity callback rejects an invalid signature without granting a reward", async () => {
@@ -52,11 +57,14 @@ test("Unity callback rejects an invalid signature without granting a reward", as
   const original = quotaService.grantRewardedVideoAfterVerification;
   let called = false;
   quotaService.grantRewardedVideoAfterVerification = async () => { called = true; };
-  const res = createResponse();
-  await handler({ query: { sid: USER_ID, oid: "offer-2", hmac: "0".repeat(32) } }, res);
-  quotaService.grantRewardedVideoAfterVerification = original;
-  assert.equal(res.statusCode, 403);
-  assert.equal(called, false);
+  try {
+    const res = createResponse();
+    await handler({ query: { sid: USER_ID, oid: "offer-2", hmac: "0".repeat(32) } }, res);
+    assert.equal(res.statusCode, 403);
+    assert.equal(called, false);
+  } finally {
+    quotaService.grantRewardedVideoAfterVerification = original;
+  }
 });
 
 test("Unity callback verifies the full sorted parameter string and grants once", async () => {
@@ -67,17 +75,21 @@ test("Unity callback verifies the full sorted parameter string and grants once",
     received = event;
     return { granted: true, messages_added: 10, reason: "ok" };
   };
-  const parameters = { sid: USER_ID, oid: "offer-3" };
-  const res = createResponse();
-  await handler({ query: { ...parameters, hmac: sign(parameters) } }, res);
-  quotaService.grantRewardedVideoAfterVerification = original;
-  assert.equal(res.statusCode, 200);
-  assert.equal(res.body, "1");
-  assert.deepEqual(received, {
-    userId: USER_ID,
-    provider: "unity",
-    providerEventId: "offer-3"
-  });
+  try {
+    const parameters = { sid: USER_ID, oid: "offer-3" };
+    const res = createResponse();
+    await handler({ query: { ...parameters, hmac: sign(parameters) } }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body, "1");
+    assert.equal(res.headers["Cache-Control"], "no-store");
+    assert.deepEqual(received, {
+      userId: USER_ID,
+      provider: "unity",
+      providerEventId: "offer-3"
+    });
+  } finally {
+    quotaService.grantRewardedVideoAfterVerification = original;
+  }
 });
 
 test("Unity callback acknowledges a previously processed offer idempotently", async () => {
@@ -88,10 +100,38 @@ test("Unity callback acknowledges a previously processed offer idempotently", as
     messages_added: 0,
     reason: "duplicate"
   });
-  const parameters = { sid: USER_ID, oid: "offer-4" };
+  try {
+    const parameters = { sid: USER_ID, oid: "offer-4" };
+    const res = createResponse();
+    await handler({ query: { ...parameters, hmac: sign(parameters) } }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body, "1");
+  } finally {
+    quotaService.grantRewardedVideoAfterVerification = original;
+  }
+});
+
+test("Unity callback rejects unexpected parameters before reward processing", async () => {
+  process.env.UNITYADS_S2S_SECRET = SECRET;
+  const original = quotaService.grantRewardedVideoAfterVerification;
+  let called = false;
+  quotaService.grantRewardedVideoAfterVerification = async () => { called = true; };
+  try {
+    const parameters = { sid: USER_ID, oid: "offer-5", productid: "unexpected" };
+    const res = createResponse();
+    await handler({ query: { ...parameters, hmac: sign(parameters) } }, res);
+    assert.equal(res.statusCode, 400);
+    assert.equal(called, false);
+  } finally {
+    quotaService.grantRewardedVideoAfterVerification = original;
+  }
+});
+
+test("Unity callback rejects duplicated query parameters parsed as arrays", async () => {
+  process.env.UNITYADS_S2S_SECRET = SECRET;
   const res = createResponse();
-  await handler({ query: { ...parameters, hmac: sign(parameters) } }, res);
-  quotaService.grantRewardedVideoAfterVerification = original;
-  assert.equal(res.statusCode, 200);
-  assert.equal(res.body, "1");
+  await handler({
+    query: { sid: USER_ID, oid: ["offer-6", "offer-7"], hmac: "0".repeat(32) }
+  }, res);
+  assert.equal(res.statusCode, 400);
 });
