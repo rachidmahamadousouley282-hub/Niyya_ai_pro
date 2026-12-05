@@ -889,12 +889,6 @@ html[data-theme="light"] .settings-policy-links a { color: #6943b5; }
 }
 
 
-/* Preserve the six navigation destinations while a conversation is open. */
-.bottom-nav { z-index: 400 !important; }
-.niyya-modal.chat-fullscreen-modal .chat-fullscreen-panel {
-  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
-}
-
 /* Compact rewarded offer: it stays inside the message scroller and never resizes the screen. */
 .chat-rewarded-ad-prompt {
   display: flex;
