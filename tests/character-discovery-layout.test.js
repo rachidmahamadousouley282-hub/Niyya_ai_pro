@@ -13,14 +13,14 @@ const assets = fs.readFileSync(path.join(root, "scripts/generate-android-assets.
 
 test("native Android splash uses the centered CHARIT.AI wordmark, not the C launcher icon", () => {
   assert.match(assets, /readFile\("public\/images\/charit-ai-logo\.svg"\)/);
-  assert.match(assets, /resize\(1500, 844, \{ fit: "contain" \}\)/);
+  assert.match(assets, /resize\(2100, 1181, \{ fit: "contain" \}\)/);
   assert.match(assets, /width: 2732,[\s\S]*height: 2732/);
 });
 
-test("web loading logo remains fully opaque during its subtle animation", () => {
+test("web loading logo remains full-screen, centered and static", () => {
   assert.match(html, /background-image: url\("\/images\/charit-ai-logo\.svg"\)/);
-  assert.match(html, /opacity: 1;[\s\S]*animation: charitLogoPulse/);
-  assert.match(html, /0%, 100% \{ opacity: 1; transform: scale\(\.985\); \}/);
+  assert.match(html, /background-position: center;[\s\S]*background-size: min\(65vw, 560px\) auto;[\s\S]*opacity: 1;[\s\S]*animation: none;/);
+  assert.doesNotMatch(html, /charitLogoPulse/);
   assert.doesNotMatch(html, /opacity: \.72/);
 });
 
