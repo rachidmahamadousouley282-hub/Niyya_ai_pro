@@ -144,3 +144,250 @@
   .header-actions .messages-button { min-width: 60px; width: auto; }
   .header-action-label { font-size: 8px; }
 }
+
+
+/* ANDROID / SMALL-VIEWPORT COMPATIBILITY
+   Keep the document measured against the actual WebView viewport and prevent
+   flex/grid children from forcing the page wider than the device. */
+html {
+  width: 100%;
+  max-width: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+.app-shell,
+.app-shell > main,
+.app-shell > .topbar,
+main > section,
+.section,
+.character-grid,
+.profile-page,
+.chat-fullscreen-panel {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.app-shell {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+img, video, canvas, svg {
+  max-width: 100%;
+}
+input, textarea, select, button {
+  max-width: 100%;
+  font: inherit;
+}
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+.topbar > *,
+.header-actions > *,
+.chat-rewarded-ad-prompt > * {
+  min-width: 0;
+}
+.character-grid > *,
+.trending-rail > *,
+.chat-starters > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.character-info,
+.character-info h3,
+.character-info p,
+.chat-message,
+.chat-status,
+.profile-section,
+.account-content,
+.account-panel,
+.history-ad-slot {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Narrow Android phones: preserve every navigation destination in one row. */
+@media (max-width: 600px) {
+  .app-shell {
+    width: 100%;
+    max-width: 100%;
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+  }
+  .topbar {
+    width: 100%;
+    max-width: 100%;
+    gap: 6px;
+  }
+  .topbar .charit-brand {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: clamp(88px, 32vw, 116px);
+  }
+  .topbar .charit-brand img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+  .header-actions {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 94px);
+    gap: 4px;
+    justify-content: flex-end;
+  }
+  .header-actions > button,
+  .header-actions > a {
+    flex-shrink: 1;
+  }
+  .header-actions .vip-header-button {
+    min-width: 0;
+    max-width: 104px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bottom-nav {
+    left: 50%;
+    right: auto;
+    width: calc(100% - 16px);
+    max-width: 650px;
+    box-sizing: border-box;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    padding-left: 3px;
+    padding-right: 3px;
+    padding-bottom: max(7px, env(safe-area-inset-bottom, 0px));
+  }
+  .bottom-nav .nav-item {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    gap: 3px;
+  }
+  .bottom-nav .nav-item > .nav-icon {
+    flex: 0 0 31px;
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
+    min-height: 31px;
+  }
+  .bottom-nav .nav-item > .nav-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .bottom-nav .nav-item > .nav-label {
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(6px, 1.8vw, 7.5px) !important;
+    letter-spacing: -.25px;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+  .bottom-nav .nav-item.nav-create {
+    transform: none !important;
+  }
+  .bottom-nav .nav-item.nav-create > .nav-icon {
+    flex-basis: 31px;
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
+    min-height: 31px;
+    border-radius: 11px;
+  }
+  .bottom-nav .nav-item.nav-create > .nav-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .chat-rewarded-ad-prompt {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    align-items: stretch;
+  }
+  .chat-rewarded-ad-prompt .chat-status {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .chat-rewarded-ad-prompt .chat-rewarded-ad-button {
+    flex: 0 1 auto;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .account-panel,
+  .onboarding-panel {
+    width: calc(100% - 20px) !important;
+    max-width: calc(100% - 20px) !important;
+    box-sizing: border-box;
+  }
+}
+
+/* Extra-narrow screens, including older 320px Android devices. */
+@media (max-width: 340px) {
+  .app-shell {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+  .topbar .charit-brand {
+    max-width: 84px;
+  }
+  .header-actions {
+    gap: 3px;
+    max-width: calc(100% - 88px);
+  }
+  .header-actions .vip-header-button {
+    max-width: 82px;
+    padding-left: 5px;
+    padding-right: 5px;
+    font-size: 10px;
+  }
+  .bottom-nav {
+    width: calc(100% - 10px);
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+  .bottom-nav .nav-item > .nav-icon,
+  .bottom-nav .nav-item.nav-create > .nav-icon {
+    flex-basis: 28px;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+  }
+  .bottom-nav .nav-item > .nav-label {
+    font-size: 5.8px !important;
+    letter-spacing: -.35px;
+  }
+}
+
+/* Landscape phones: keep the workspace usable without horizontal scrolling. */
+@media (orientation: landscape) and (max-height: 460px) and (max-width: 900px) {
+  .topbar {
+    height: 50px;
+    min-height: 50px;
+  }
+  .app-shell {
+    padding-bottom: 82px;
+  }
+  .bottom-nav {
+    bottom: max(4px, env(safe-area-inset-bottom, 0px));
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  .bottom-nav .nav-item > .nav-icon,
+  .bottom-nav .nav-item.nav-create > .nav-icon {
+    flex-basis: 27px;
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+    min-height: 27px;
+  }
+}
