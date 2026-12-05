@@ -63,6 +63,9 @@ test("Android build registers the Unity Ads Java plugin in MainActivity", () => 
 test("rewarded offer does not steal chat focus or force a message-list jump", () => {
   assert.match(app, /let quotaExhausted = false/);
   assert.match(app, /!ui\.input\.disabled && !quotaExhausted\) ui\.input\.focus\(\)/);
+  assert.match(app, /if \(quotaExhausted\) \{\s*ui\.input\.disabled = true;\s*ui\.send\.disabled = true;/);
+  const rewardedClick = app.slice(app.indexOf("const granted = await runRewardedAd"), app.indexOf("});\n      }", app.indexOf("const granted = await runRewardedAd")));
+  assert.doesNotMatch(rewardedClick, /input\.focus\(\)/);
   const prompt = app.slice(app.indexOf("async function appendRewardedAdPrompt"), app.indexOf("async function initializeRewardedAds"));
   assert.doesNotMatch(prompt, /messages\.scrollTop\s*=\s*messages\.scrollHeight/);
 });
