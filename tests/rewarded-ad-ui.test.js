@@ -16,8 +16,8 @@ test("conversation offers a voluntary rewarded video when the 15 free messages a
   assert.match(app, /async function appendRewardedAdPrompt\(messages, input, send\)/);
   assert.match(app, /Tu as utilisé tes 15 messages gratuits/);
   assert.match(app, /Regarder une pub · \+10/);
-  assert.match(app, /if \(Number\(quotaAfterReply\?\.remaining\) === 0\)[\s\S]*appendRewardedAdPrompt/);
-  assert.match(app, /if \(Number\(latestQuota\?\.remaining\) === 0\)[\s\S]*appendRewardedAdPrompt/);
+  assert.match(app, /quotaExhausted = Number\(quotaAfterReply\?\.remaining\) === 0;[\s\S]*if \(quotaExhausted\)[\s\S]*appendRewardedAdPrompt/);
+  assert.match(app, /quotaExhausted = Number\(latestQuota\?\.remaining\) === 0;[\s\S]*if \(quotaExhausted\)[\s\S]*appendRewardedAdPrompt/);
 });
 
 test("reward is granted only after Unity reports completion and the server quota confirms it", () => {
