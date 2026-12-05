@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "charit-ai-shell-v19";
+const CACHE_NAME = "charit-ai-shell-v20";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -9,7 +9,7 @@ const SHELL_URLS = [
   "/icons/charit-ai-icon.svg",
   "/images/charit-ai-logo.svg?v=ref-5277-20261205",
   "/styles/main.css?v=rewarded-chat-prompt-v1-20261204",
-  "/styles/components.css?v=chat-focus-stable-v1-20261205",
+  "/styles/components.css?v=compact-header-wordmark-v1-20261205",
   "/styles/responsive.css?v=responsive-safe-area-v1-20261127",
   "/scripts/i18n.js?v=public-i18n-v3-20261201",
   "/scripts/api.js?v=ads-health-gate-v1-20261204",
