@@ -26,7 +26,7 @@ await sharp({
 
 const splashSource = await readFile("public/images/charit-ai-logo.svg");
 const splashLogo = await sharp(splashSource)
-  .resize(2100, 1181, { fit: "contain" })
+  .resize(1800, 1181, { fit: "contain" })
   .png()
   .toBuffer();
 

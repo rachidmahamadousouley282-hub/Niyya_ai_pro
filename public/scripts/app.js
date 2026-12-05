@@ -807,6 +807,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ui.messages.querySelector(".chat-starters")?.remove();
         addMessage(ui.messages, "user", text, character.name);
         ui.send.disabled = true;
+        let quotaExhausted = false;
         const showThinking = localStorage.getItem("niyya-thinking-pause") !== "0";
         const waiting = showThinking ? element("p", "chat-status", t("preparing")) : null;
         if (waiting) ui.messages.append(waiting);
@@ -816,7 +817,10 @@ document.addEventListener("DOMContentLoaded", () => {
           await addMessageTyping(ui.messages, result.reply, character.name);
           if (result.memorySaved) showToast("Souvenir enregistré pour ce personnage.");
           const quotaAfterReply = await refreshQuota();
-          if (Number(quotaAfterReply?.remaining) === 0) {
+          quotaExhausted = Number(quotaAfterReply?.remaining) === 0;
+          if (quotaExhausted) {
+            ui.input.disabled = true;
+            ui.send.disabled = true;
             await appendRewardedAdPrompt(ui.messages, ui.input, ui.send);
           }
         } catch (error) {
@@ -824,7 +828,10 @@ document.addEventListener("DOMContentLoaded", () => {
           addMessage(ui.messages, "assistant", error.message, character.name);
           if (/quota/i.test(error.message || "")) {
             const latestQuota = await refreshQuota();
-            if (Number(latestQuota?.remaining) === 0) {
+            quotaExhausted = Number(latestQuota?.remaining) === 0;
+            if (quotaExhausted) {
+              ui.input.disabled = true;
+              ui.send.disabled = true;
               await appendRewardedAdPrompt(ui.messages, ui.input, ui.send);
             }
           }
@@ -834,7 +841,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         } finally {
           ui.send.disabled = ui.input.disabled;
-          if (ui.modal.isConnected && !ui.input.disabled) ui.input.focus();
+          if (ui.modal.isConnected && !ui.input.disabled && !quotaExhausted) ui.input.focus();
         }
       });
       ui.input.focus();
@@ -2387,13 +2394,11 @@ function openCreateMenu() {
             input.disabled = false;
             send.disabled = false;
             prompt.remove();
-            input.focus();
           }
         });
       }
       prompt.append(button);
       messages.append(prompt);
-      messages.scrollTop = messages.scrollHeight;
     } catch (error) {
       console.warn("Impossible de préparer l’offre publicitaire :", error.message);
     }
