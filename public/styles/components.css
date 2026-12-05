@@ -914,3 +914,28 @@ html[data-theme="light"] .settings-policy-links a { color: #6943b5; }
   padding: 0 12px;
   white-space: nowrap;
 }
+
+
+/* Keep the header wordmark compact without changing the loading splash. */
+.topbar .charit-brand {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 150px;
+}
+.topbar .charit-brand img {
+  display: block;
+  width: clamp(104px, 12vw, 138px);
+  max-width: 100%;
+  height: auto;
+  max-height: 29px;
+  object-fit: contain;
+  object-position: left center;
+}
+@media (max-width: 600px) {
+  .topbar .charit-brand { max-width: 116px; }
+  .topbar .charit-brand img { width: 112px; max-height: 24px; }
+}
+@media (max-width: 380px) {
+  .topbar .charit-brand { max-width: 100px; }
+  .topbar .charit-brand img { width: 98px; max-height: 21px; }
+}
