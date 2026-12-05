@@ -58,3 +58,18 @@ test("Android build registers the Unity Ads Java plugin in MainActivity", () => 
   assert.match(buildWorkflow, /npx cap add android[\s\S]*npm run android:register-plugins[\s\S]*npx cap sync android/);
   assert.match(releaseWorkflow, /npx cap add android[\s\S]*npm run android:register-plugins[\s\S]*npx cap sync android/);
 });
+
+
+test("rewarded offer does not steal chat focus or force a message-list jump", () => {
+  assert.match(app, /let quotaExhausted = false/);
+  assert.match(app, /!ui\.input\.disabled && !quotaExhausted\) ui\.input\.focus\(\)/);
+  const prompt = app.slice(app.indexOf("async function appendRewardedAdPrompt"), app.indexOf("async function initializeRewardedAds"));
+  assert.doesNotMatch(prompt, /messages\.scrollTop\s*=\s*messages\.scrollHeight/);
+});
+
+test("bottom navigation remains above the full-screen chat without changing its viewport height", () => {
+  const css = fs.readFileSync(path.join(__dirname, "../public/styles/components.css"), "utf8");
+  assert.match(css, /\.bottom-nav\s*\{\s*z-index:\s*400\s*!important/);
+  assert.match(css, /chat-fullscreen-panel\s*\{\s*padding-bottom:\s*calc\(82px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(css, /\.chat-rewarded-ad-prompt\s*\{/);
+});
