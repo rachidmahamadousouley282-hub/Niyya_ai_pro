@@ -819,6 +819,8 @@ document.addEventListener("DOMContentLoaded", () => {
           const quotaAfterReply = await refreshQuota();
           quotaExhausted = Number(quotaAfterReply?.remaining) === 0;
           if (quotaExhausted) {
+            ui.input.disabled = true;
+            ui.send.disabled = true;
             await appendRewardedAdPrompt(ui.messages, ui.input, ui.send);
           }
         } catch (error) {
@@ -828,6 +830,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const latestQuota = await refreshQuota();
             quotaExhausted = Number(latestQuota?.remaining) === 0;
             if (quotaExhausted) {
+              ui.input.disabled = true;
+              ui.send.disabled = true;
               await appendRewardedAdPrompt(ui.messages, ui.input, ui.send);
             }
           }
@@ -2390,7 +2394,6 @@ function openCreateMenu() {
             input.disabled = false;
             send.disabled = false;
             prompt.remove();
-            input.focus();
           }
         });
       }
