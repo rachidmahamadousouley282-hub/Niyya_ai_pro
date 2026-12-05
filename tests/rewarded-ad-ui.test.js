@@ -73,6 +73,6 @@ test("rewarded offer does not steal chat focus or force a message-list jump", ()
 test("bottom navigation remains above the full-screen chat without changing its viewport height", () => {
   const css = fs.readFileSync(path.join(__dirname, "../public/styles/components.css"), "utf8");
   assert.match(css, /\.bottom-nav\s*\{\s*z-index:\s*400\s*!important/);
-  assert.match(css, /chat-fullscreen-panel\s*\{\s*padding-bottom:\s*calc\(82px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(css, /chat-fullscreen-panel\s*\{\s*padding-bottom:\s*calc\(88px \+ env\(safe-area-inset-bottom\)\)/);
   assert.match(css, /\.chat-rewarded-ad-prompt\s*\{/);
 });
