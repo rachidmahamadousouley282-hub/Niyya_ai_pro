@@ -2,7 +2,7 @@
   "use strict";
 
   const GAME_ID_ANDROID = "800484890";
-  const REWARDED_AD_UNIT_ID = "e76a17e4-0673-4d65-babb-bf58aacba5cc";
+  const REWARDED_PLACEMENT_ID = "BP_Rewarded_Android";
   const TEST_MODE = true;
 
   let cachedPlugin = null;
@@ -43,7 +43,7 @@
       if (!plugin) throw new Error("Les publicités récompensées sont disponibles uniquement dans l'application Android.");
       if (!userId) throw new Error("Connecte-toi pour regarder une publicité.");
       return plugin.showRewarded({
-        adUnitId: REWARDED_AD_UNIT_ID,
+        adUnitId: REWARDED_PLACEMENT_ID,
         userId
       });
     },
