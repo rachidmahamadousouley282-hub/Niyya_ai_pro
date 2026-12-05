@@ -20,7 +20,7 @@ test("native Android splash uses the centered CHARIT.AI wordmark, not the C laun
 test("web loading logo remains full-screen, centered and static", () => {
   assert.match(html, /background-image: url\("\/images\/charit-ai-logo\.svg"\)/);
   assert.match(html, /background-position: center;[\s\S]*background-size: min\(65vw, 560px\) auto;[\s\S]*opacity: 1;[\s\S]*animation: none;/);
-  assert.match(html, /0%, 100% \{ opacity: 1; transform: scale\(\.985\); \}/);
+  assert.doesNotMatch(html, /charitLogoPulse/);
   assert.doesNotMatch(html, /opacity: \.72/);
 });
 
