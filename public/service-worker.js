@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "charit-ai-shell-v21";
+const CACHE_NAME = "charit-ai-shell-v22";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -11,9 +11,8 @@ const SHELL_URLS = [
   "/styles/main.css?v=rewarded-chat-prompt-v1-20261204",
   "/styles/components.css?v=compact-header-wordmark-v1-20261205",
   "/styles/responsive.css?v=android-small-screen-v1-20261205",
-  "/scripts/i18n.js?v=public-i18n-v3-20261201",
+  "/scripts/i18n.js?v=public-i18n-dark-lock-v1-20261207",
   "/scripts/api.js?v=ads-health-gate-v1-20261204",
-  "/scripts/unity-ads.js?v=unity-rewarded-android-test-v2",
   "/scripts/unity-ads.js?v=unity-rewarded-android-test-v2",
   "/scripts/analytics.js?v=android-api-origin-v1-20261203",
   "/scripts/onboarding.js?v=charit-ai-onboarding-v1-20261201",
