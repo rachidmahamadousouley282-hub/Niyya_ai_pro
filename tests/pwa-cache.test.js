@@ -19,7 +19,7 @@ test("The service worker precaches the exact CSS and JS URLs used by the app", (
   const assets = [...html.matchAll(/(?:href|src)="(\/(?:styles|scripts)\/[^"]+)"/g)]
     .map(match => match[1]);
   assert.ok(assets.length > 0);
-  assert.ok(assets.includes("/scripts/i18n.js?v=public-i18n-v3-20261201"));
+  assert.ok(assets.includes("/scripts/i18n.js?v=public-i18n-dark-lock-v1-20261207"));
   assert.ok(assets.includes("/scripts/analytics.js?v=android-api-origin-v1-20261203"));
   assert.ok(assets.includes("/scripts/pwa.js?v=android-disable-pwa-v1-20261203"));
   assert.ok(assets.includes("/styles/experience.css?v=niyya-workspace-nav-v1-20261128"));
@@ -235,7 +235,7 @@ test("Public shell language catalogue covers six languages and keeps private pag
   }
   assert.match(i18n, /translateText/);
   assert.match(i18n, /document\.documentElement\.dir = current === "ar" \? "rtl" : "ltr"/);
-  assert.match(html, /i18n\.js\?v=public-i18n-v3-20261201/);
+  assert.match(html, /i18n\.js\?v=public-i18n-dark-lock-v1-20261207/);
   assert.match(html, /app\.js\?v=rewarded-after-quota-v3-20261204/);
 });
 
