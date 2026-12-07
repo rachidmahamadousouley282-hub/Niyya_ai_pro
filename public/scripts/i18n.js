@@ -351,15 +351,11 @@
 
   const THEME_STORAGE_KEY = "niyya-theme";
 
-  function getTheme() {
-    return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
-  }
-
-  function applyTheme(theme) {
-    const selected = theme === "light" ? "light" : "dark";
-    document.documentElement.dataset.theme = selected;
-    localStorage.setItem(THEME_STORAGE_KEY, selected);
-    return selected;
+  function applyTheme() {
+    // Launch version: keep the dark appearance fixed until theme customization returns.
+    document.documentElement.dataset.theme = "dark";
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    return "dark";
   }
 
   function openSettings() {
@@ -409,30 +405,6 @@
       option.textContent = name;
       lengthSelect.append(option);
     });
-
-    const themeLabel = document.createElement("label");
-    themeLabel.textContent = current === "en" ? "Appearance" : current === "es" ? "Apariencia" : current === "ar" ? "المظهر" : current === "de" ? "Darstellung" : current === "pt" ? "Aparência" : "Apparence";
-    themeLabel.htmlFor = "niyya-theme-select";
-    const themeSelect = document.createElement("select");
-    themeSelect.id = "niyya-theme-select";
-    themeSelect.className = "language-select";
-    const themeOptions = current === "en"
-      ? [["dark","Dark"],["light","Light"]]
-      : current === "es"
-        ? [["dark","Oscuro"],["light","Claro"]]
-        : current === "ar"
-          ? [["dark","داكن"],["light","فاتح"]]
-          : current === "de" ? [["dark","Dunkel"],["light","Hell"]]
-          : current === "pt" ? [["dark","Escuro"],["light","Claro"]]
-          : [["dark","Sombre"],["light","Clair"]];
-    themeOptions.forEach(([value,name]) => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = name;
-      option.selected = value === getTheme();
-      themeSelect.append(option);
-    });
-    themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
 
     const pauseLabel = document.createElement("label");
     pauseLabel.className = "settings-toggle";
@@ -501,7 +473,6 @@
         title.textContent = updated.settings;
         languageLabel.textContent = updated.language;
         lengthLabel.textContent = current === "en" ? "Reply length" : current === "es" ? "Longitud de las respuestas" : current === "ar" ? "طول الردود" : current === "de" ? "Antwortlänge" : current === "pt" ? "Tamanho das respostas" : "Longueur des réponses";
-        themeLabel.textContent = current === "en" ? "Appearance" : current === "es" ? "Apariencia" : current === "ar" ? "المظهر" : current === "de" ? "Darstellung" : current === "pt" ? "Aparência" : "Apparence";
         pauseText.textContent = current === "en" ? "Show thinking indicator" : current === "es" ? "Mostrar indicador de reflexión" : current === "ar" ? "إظهار مؤشر التفكير" : current === "de" ? "Denkhinweis anzeigen" : current === "pt" ? "Mostrar indicador de pensamento" : "Afficher l’indicateur de réflexion";
         termsLink.textContent = current === "en" ? "Terms of use" : current === "es" ? "Términos de uso" : current === "ar" ? "شروط الاستخدام" : current === "de" ? "Nutzungsbedingungen" : current === "pt" ? "Termos de uso" : "Conditions d’utilisation";
         privacyLink.textContent = current === "en" ? "Privacy policy" : current === "es" ? "Política de privacidad" : current === "ar" ? "سياسة الخصوصية" : current === "de" ? "Datenschutzerklärung" : current === "pt" ? "Política de privacidade" : "Politique de confidentialité";
@@ -532,7 +503,7 @@
     });
     lengthSelect.addEventListener("change", () => save({ responseLength: lengthSelect.value }));
 
-    panel.append(title, languageLabel, languageSelect, lengthLabel, lengthSelect, themeLabel, themeSelect, pauseLabel, policyLinks, note, close);
+    panel.append(title, languageLabel, languageSelect, lengthLabel, lengthSelect, pauseLabel, policyLinks, note, close);
     modal.append(panel);
     modal.addEventListener("click", event => {
       if (event.target === modal) modal.remove();
@@ -563,7 +534,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     apply(current);
-    applyTheme(getTheme());
+    applyTheme();
     document.getElementById("settings-button")?.addEventListener("click", openSettings);
     window.NiyyaAPI?.getSession()
       .then(() => window.NiyyaAPI.getSettings())
