@@ -40,7 +40,7 @@ test("The create publication option uses a pencil icon", () => {
 });
 
 test("The app cache version is advanced when shell assets change", () => {
-  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v21"/);
+  assert.match(serviceWorker, /CACHE_NAME = "charit-ai-shell-v22"/);
   assert.ok(html.includes("/scripts/app.js?v=rewarded-after-quota-v3-20261204"));
   assert.ok(html.includes("/scripts/community.js?v=community-i18n-v4"));
   assert.ok(html.includes("/styles/comfort.css?v=niyya-editorial-v7-20261130"));
@@ -64,7 +64,9 @@ test("VIP offer entry points and settings action are wired", () => {
   assert.match(i18n, /getElementById\("settings-button"\)\?\.addEventListener\("click", openSettings\)/);
   assert.match(i18n, /niyya-language-select/);
   assert.match(i18n, /niyya-response-length/);
-  assert.match(i18n, /niyya-theme-select/);
+  assert.doesNotMatch(i18n, /niyya-theme-select|themeSelect|Appearance|Apparence/);
+  assert.match(i18n, /document\.documentElement\.dataset\.theme = "dark"/);
+  assert.match(i18n, /localStorage\.removeItem\(THEME_STORAGE_KEY\)/);
   assert.match(app, /"Compte et sécurité"/);
   assert.match(app, /Bientôt disponible/);
   assert.doesNotMatch(app, /≈ \$2\.50 \/ mois|≈ \$25 \/ an/);
