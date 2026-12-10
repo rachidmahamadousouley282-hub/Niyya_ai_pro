@@ -2267,7 +2267,7 @@ function openCreateMenu() {
     renderCharacters();
   });
 
-  document.addEventListener("niyya:request-account", async () => {
+  window.addEventListener("niyya:request-account", async () => {
     try {
       await ensureGuest();
       const session = await window.NiyyaAPI.getSession();
