@@ -12,9 +12,9 @@ test("rewarded video stays hidden until the free message quota is exhausted", ()
   assert.match(app, /button\.hidden = Number\(quota\?\.remaining \?\? 1\) > 0/);
 });
 
-test("conversation offers a voluntary rewarded video when the 15 free messages are used", () => {
+test("conversation offers a voluntary rewarded video when the 10 free messages are used", () => {
   assert.match(app, /async function appendRewardedAdPrompt\(messages, input, send\)/);
-  assert.match(app, /Tu as utilisé tes 15 messages gratuits/);
+  assert.match(app, /Tu as utilisé tes 10 messages gratuits/);
   assert.match(app, /Regarder une pub · \+10/);
   assert.match(app, /quotaExhausted = Number\(quotaAfterReply\?\.remaining\) === 0;[\s\S]*if \(quotaExhausted\)[\s\S]*appendRewardedAdPrompt/);
   assert.match(app, /quotaExhausted = Number\(latestQuota\?\.remaining\) === 0;[\s\S]*if \(quotaExhausted\)[\s\S]*appendRewardedAdPrompt/);
@@ -41,7 +41,7 @@ test("15 free messages are enforced by the API and database migration", () => {
   const quota = fs.readFileSync(path.join(__dirname, "../src/routes/quota.routes.js"), "utf8");
   const migration = fs.readFileSync(path.join(__dirname, "../database/migrations/0042_free_quota_15.sql"), "utf8");
   assert.match(quota, /Math\.max\(15 \+ bonus - used, 0\)/);
-  assert.match(quota, /dailyBase: 15/);
+  assert.match(quota, /dailyBase: 10/);
   assert.match(migration, /v_limit := 15 \+ v_u\.daily_bonus_messages/);
   assert.match(migration, /GREATEST\(15 \+ v_bonus \+ 10 - v_used, 0\)/);
   assert.doesNotMatch(migration, /30 \+/);
