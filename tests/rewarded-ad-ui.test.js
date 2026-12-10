@@ -37,13 +37,13 @@ test("rewarded CTA checks native plugin availability and server reward configura
 });
 
 
-test("15 free messages are enforced by the API and database migration", () => {
+test("10 free messages are enforced by the API and database migration", () => {
   const quota = fs.readFileSync(path.join(__dirname, "../src/routes/quota.routes.js"), "utf8");
-  const migration = fs.readFileSync(path.join(__dirname, "../database/migrations/0042_free_quota_15.sql"), "utf8");
-  assert.match(quota, /Math\.max\(15 \+ bonus - used, 0\)/);
+  const migration = fs.readFileSync(path.join(__dirname, "../database/migrations/0043_free_quota_10.sql"), "utf8");
+  assert.match(quota, /Math\\.max\\(10 \\+ bonus - used, 0\\)/);
   assert.match(quota, /dailyBase: 10/);
-  assert.match(migration, /v_limit := 15 \+ v_u\.daily_bonus_messages/);
-  assert.match(migration, /GREATEST\(15 \+ v_bonus \+ 10 - v_used, 0\)/);
+  assert.match(migration, /v_limit := 10 \\+ v_u.daily_bonus_messages/);
+  assert.match(migration, /GREATEST\\(10 \\+ v_bonus \\+ 10 - v_used, 0\\)/);
   assert.doesNotMatch(migration, /30 \+/);
 });
 
