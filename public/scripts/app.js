@@ -2379,7 +2379,7 @@ function openCreateMenu() {
         ? "Le lecteur vidéo est disponible uniquement dans l'application Android compatible."
         : !adsHealth.configured
           ? "La publicité est en cours de configuration sécurisée. Les messages bonus ne sont pas encore activables."
-          : "Tu as utilisé tes 15 messages gratuits. Regarde une vidéo pour recevoir 10 messages supplémentaires.";
+          : "Tu as utilisé tes 10 messages gratuits. Regarde une vidéo pour recevoir 10 messages supplémentaires.";
       prompt.append(element("p", "chat-status", explanation));
       const button = element("button", "chat-send chat-rewarded-ad-button",
         rewardReady ? "Regarder une pub · +10" : "Publicité momentanément indisponible");
