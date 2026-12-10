@@ -101,7 +101,7 @@ public class UnityAdsPlugin extends Plugin {
         RewardedAd.load(loadConfiguration, (rewardedAd, loadError) -> {
             if (rewardedAd == null) {
                 adInProgress.set(false);
-                String message = loadError == null ? "Aucune publicité disponible (erreur inconnue)." : loadError.getErrorCode() + " — " + loadError.getMessage();
+                String message = loadError == null ? "Aucune publicité disponible (erreur inconnue)." : loadError.getMessage();
                 Log.e(TAG, "Rewarded ad load failed: " + message);
                 call.reject("Échec du chargement Unity Ads : " + message);
                 return;
