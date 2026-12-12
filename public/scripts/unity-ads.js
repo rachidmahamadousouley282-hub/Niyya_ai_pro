@@ -2,7 +2,9 @@
   "use strict";
 
   const GAME_ID_ANDROID = "800484890";
-  const REWARDED_AD_UNIT_ID = "e76a17e4-0673-4d65-babb-bf58aacba5cc";
+  // Unity dashboard: Monetization > Placements > BP_Rewarded_Android.
+  // The app UUID is not the rewarded Ad Unit ID.
+  const REWARDED_AD_UNIT_ID = "BP_Rewarded_Android";
   const TEST_MODE = true;
 
   let cachedPlugin = null;
