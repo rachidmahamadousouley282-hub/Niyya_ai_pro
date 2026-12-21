@@ -28,7 +28,7 @@ public class UnityAdsPlugin extends Plugin {
     @PluginMethod
     public void initialize(PluginCall call) {
         String gameId = call.getString("gameId");
-        boolean testMode = call.getBoolean("testMode", true);
+        boolean testMode = call.getBoolean("testMode", false);
         boolean nonBehavioral = call.getBoolean("nonBehavioral", false);
 
         if (gameId == null || gameId.trim().isEmpty()) {
