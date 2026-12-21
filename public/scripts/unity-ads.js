@@ -5,7 +5,7 @@
   // Unity dashboard: Monetization > Placements > BP_Rewarded_Android.
   // The app UUID is not the rewarded Ad Unit ID.
   const REWARDED_AD_UNIT_ID = "BP_Rewarded_Android";
-  const TEST_MODE = true;
+  const TEST_MODE = false;
 
   let cachedPlugin = null;
   function nativePlugin() {
