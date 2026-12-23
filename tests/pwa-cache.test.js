@@ -64,7 +64,7 @@ test("VIP offer entry points and settings action are wired", () => {
   assert.match(i18n, /getElementById\("settings-button"\)\?\.addEventListener\("click", openSettings\)/);
   assert.match(i18n, /niyya-language-select/);
   assert.match(i18n, /niyya-response-length/);
-  assert.match(i18n, /niyya-theme-select/);
+  assert.doesNotMatch(i18n, /niyya-theme-select/);
   assert.match(app, /"Compte et sécurité"/);
   assert.match(app, /Bientôt disponible/);
   assert.doesNotMatch(app, /≈ \$2\.50 \/ mois|≈ \$25 \/ an/);
