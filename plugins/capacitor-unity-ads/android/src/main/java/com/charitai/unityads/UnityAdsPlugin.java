@@ -28,7 +28,6 @@ public class UnityAdsPlugin extends Plugin {
     @PluginMethod
     public void initialize(PluginCall call) {
         String gameId = call.getString("gameId");
-        boolean testMode = call.getBoolean("testMode", false);
         boolean nonBehavioral = call.getBoolean("nonBehavioral", false);
 
         if (gameId == null || gameId.trim().isEmpty()) {
@@ -40,7 +39,6 @@ public class UnityAdsPlugin extends Plugin {
             if (nonBehavioral) UnityAds.setNonBehavioral(true);
             JSObject result = new JSObject();
             result.put("initialized", true);
-            result.put("testMode", testMode);
             call.resolve(result);
             return;
         }
@@ -48,7 +46,7 @@ public class UnityAdsPlugin extends Plugin {
         InitializationConfiguration configuration =
             new InitializationConfiguration.Builder(gameId.trim())
                 .withContext(getContext())
-                .withTestMode(testMode)
+                .withTestMode(false)
                 .build();
 
         InitializationListener listener = error -> {
@@ -56,7 +54,6 @@ public class UnityAdsPlugin extends Plugin {
                 if (nonBehavioral) UnityAds.setNonBehavioral(true);
                 JSObject result = new JSObject();
                 result.put("initialized", true);
-                result.put("testMode", testMode);
                 call.resolve(result);
             } else {
                 Log.e(TAG, "Initialization failed: " + error.getMessage());
