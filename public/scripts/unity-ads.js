@@ -5,7 +5,6 @@
   // Unity dashboard: Monetization > Placements > BP_Rewarded_Android.
   // The app UUID is not the rewarded Ad Unit ID.
   const REWARDED_AD_UNIT_ID = "BP_Rewarded_Android";
-  const TEST_MODE = false;
 
   let cachedPlugin = null;
   function nativePlugin() {
@@ -35,7 +34,6 @@
       if (!plugin) return { available: false };
       const result = await plugin.initialize({
         gameId: GAME_ID_ANDROID,
-        testMode: TEST_MODE,
         nonBehavioral: user?.ageBand !== "18_plus"
       });
       return { available: true, ...result };
@@ -49,8 +47,5 @@
         userId
       });
     },
-    getTestMode() {
-      return TEST_MODE;
-    }
   });
 })();
